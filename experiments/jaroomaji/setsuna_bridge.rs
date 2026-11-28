@@ -27,6 +27,12 @@ pub struct Worker {
     busy: Arc<AtomicBool>,
     thread: Option<thread::JoinHandle<()>>,
     completed: Arc<Mutex<Option<Completed>>>,
+    trace: bool,
+}
+
+// Sandbox only. No readings, candidates, or committed context go to stderr.
+fn trace_event(enabled: bool, event: &str) {
+    if enabled { eprintln!("jp-worker\t{event}"); }
 }
 
 impl Worker {
@@ -36,11 +42,13 @@ impl Worker {
         let running = Arc::clone(&busy);
         let completed = Arc::new(Mutex::new(None));
         let cache = Arc::clone(&completed);
+        let trace = std::env::var("RIME_SETSUNA_TRACE").as_deref() == Ok("1");
         let handle = thread::Builder::new().name("jp-setsuna".into()).spawn(move || {
             while let Ok(job) = rx.recv() {
                 let output = if Instant::now() < job.expires {
                     catch_unwind(AssertUnwindSafe(|| decode(&job.reading, &job.context)))
                 } else {
+                    trace_event(trace, "expired-before-start");
                     Ok(Vec::new())
                 };
                 match output {
@@ -49,6 +57,9 @@ impl Worker {
                             if let Ok(mut slot) = cache.lock() {
                                 *slot = Some(Completed { reading: job.reading, context: job.context, output: output.clone() });
                             }
+                            if Instant::now() >= job.expires { trace_event(trace, "late-result"); }
+                        } else {
+                            trace_event(trace, "empty-result");
                         }
                         running.store(false, Ordering::Release);
                         let _ = job.reply.send(output);
@@ -58,7 +69,7 @@ impl Worker {
                 }
             }
         }).ok()?;
-        Some(Self { tx: Some(tx), busy, thread: Some(handle), completed })
+        Some(Self { tx: Some(tx), busy, thread: Some(handle), completed, trace })
     }
 
     fn cached(&self, reading: &str, context: &str) -> Option<Vec<String>> {
@@ -70,15 +81,30 @@ impl Worker {
     fn convert(&self, reading: &str, context: &str, wait: Duration) -> Option<Vec<String>> {
         if let Some(hit) = self.cached(reading, context) { return Some(hit); }
         let expires = Instant::now() + wait;
-        if self.busy.swap(true, Ordering::AcqRel) { return None; }
+        if self.busy.swap(true, Ordering::AcqRel) {
+            trace_event(self.trace, "busy-skip");
+            return None;
+        }
         let (reply, response) = mpsc::channel();
         if self.tx.as_ref()?.send(Job { reading: reading.to_owned(), context: context.to_owned(), expires, reply }).is_err() {
             self.busy.store(false, Ordering::Release);
             return None;
         }
         // Each job has its own channel; cache access also requires exact reading and context.
-        let output = response.recv_timeout(expires.saturating_duration_since(Instant::now())).ok()?;
-        (Instant::now() < expires).then_some(output)
+        match response.recv_timeout(expires.saturating_duration_since(Instant::now())) {
+            Ok(output) if Instant::now() < expires => {
+                trace_event(self.trace, "reply");
+                Some(output)
+            }
+            Ok(_) | Err(mpsc::RecvTimeoutError::Timeout) => {
+                trace_event(self.trace, "deadline");
+                None
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                trace_event(self.trace, "disconnected");
+                None
+            }
+        }
     }
 }
 
