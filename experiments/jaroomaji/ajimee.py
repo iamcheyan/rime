@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Replay AJIMEE JWTD kana input through jaroomaji, without supplying left context."""
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -37,6 +38,26 @@ def romaji(kana):
                    for j, part in enumerate(out))
 
 
+def verify_frozen(provenance, paths):
+    raw = provenance.read_bytes()
+    manifest = json.loads(raw.decode('utf-8'))
+    found = {}
+    for group, path in zip(('daily', 'long'), paths, strict=True):
+        data = path.read_bytes()
+        entry = manifest['files'][group + '.tsv']
+        digest = hashlib.sha256(data).hexdigest()
+        count = sum(bool(line and not line.startswith('#')) for line in data.decode('utf-8').splitlines())
+        if digest != entry['sha256'] or count != entry['cases']:
+            raise ValueError(f'{group}: frozen suite hash or row count mismatch')
+        found[group] = {'sha256': digest, 'cases': count}
+    return {'provenance_sha256': hashlib.sha256(raw).hexdigest(), 'files': found}
+
+
+def validate_timings(times, count):
+    if len(times) != count or any(not math.isfinite(t) or t < 0 for t in times):
+        raise ValueError('missing, negative or non-finite per-key timings')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ('replay', 'sandbox', 'shared', 'report'):
@@ -50,7 +71,16 @@ def main():
     p.add_argument('--min-kana', type=int, default=1, help='minimum reading length after removing punctuation')
     p.add_argument('--include-candidates', action='store_true',
                    help='include keys, reference answers and candidates for local error analysis')
+    p.add_argument('--provenance', type=Path, help='freeze_acceptance provenance.json; verifies both release suites')
     a = p.parse_args()
+    if a.provenance and not a.release:
+        p.error('--provenance requires --release')
+    frozen = None
+    if a.provenance:
+        try:
+            frozen = verify_frozen(a.provenance, a.release)
+        except (ValueError, KeyError, OSError) as error:
+            p.error(str(error))
     if a.min_kana < 1 or (a.release and (a.context_rows or a.min_kana != 1)):
         p.error('--context-rows and --min-kana apply only to --dataset; length must be positive')
     sandbox = a.sandbox.resolve()
@@ -93,8 +123,9 @@ def main():
                             text=True, encoding='utf-8', capture_output=True, check=True, timeout=180,
                             env={**os.environ, 'RIME_REPLAY_KEY_TIMES': '1'})
     times = [float(s.split('\t')[1]) for s in result.stderr.splitlines() if s.startswith('key-ms\t')]
-    if len(times) != sum(len(keys) for _, keys, _ in cases):
-        raise RuntimeError('missing per-key timings')
+    validate_timings(times, sum(len(keys) for _, keys, _ in cases))
+    if frozen != (verify_frozen(a.provenance, a.release) if a.provenance else None):
+        raise ValueError('frozen provenance changed during replay')
     rows = []
     for (index, keys, expected), line in zip(cases, result.stdout.splitlines(), strict=True):
         fields = line.split('\t')
@@ -123,7 +154,7 @@ def main():
         summary['accuracy_latency_passed'] = (summary['p95_key_ms'] <= 20 and
                                                all(s['passed'] for s in summary['suites'].values()))
     with a.report.open('x', encoding='utf-8') as f:
-        json.dump({'summary': summary, 'rows': rows, 'skipped': skipped}, f, ensure_ascii=False, indent=2)
+        json.dump({'summary': summary, 'rows': rows, 'skipped': skipped, 'frozen': frozen}, f, ensure_ascii=False, indent=2)
     print(json.dumps(summary))
     return 2 if suites and not summary['accuracy_latency_passed'] else 0
 
