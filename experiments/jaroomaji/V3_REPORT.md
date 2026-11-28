@@ -304,6 +304,8 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 小样本复核还发现一次测试命令错误：直接把 `long.tsv` 的“编码<TAB>参考答案”整行输入回放器，导致参考答案也被当成按键；这解释了此前出现的 `3781` 次计时而非预期 `1205` 次。修正为只输入第一列编码后，12 段长文、1,205 个按键均完整对齐：15 ms 为首选 4/12、前列表覆盖 5/12、P95 16.517 ms；18 ms 为首选 8/12、前列表覆盖 11/12、P95 16.056 ms。该样本很小，不能替代 200/60 独立验收，但说明等待上限值得在正确输入格式下继续做受控对照。
 
+扩大到正确编码列的 20 段长文、2,032 个实际按键后，15 ms 为首选 8/20、前列表覆盖 10/20、P95 16.303 ms；18 ms 为首选 11/20、覆盖 14/20、P95 16.816 ms。两组输入、输出及计时数量完全一致。该受控诊断支持继续验证 18 ms，但 20 段不是 60 段独立发布验收，尚不改日用默认值或宣称达标。原始文件：`~/development/nova-ime/jp-bench/v3-route-yiG0/medium-wait-lfA5/`。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
