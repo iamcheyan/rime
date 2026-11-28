@@ -58,6 +58,8 @@ function M.decode(code, env, policy)
   local per_shape = policy and policy.per_shape or default_per_shape
   local per_tail = policy and policy.per_tail
   local per_head = policy and policy.per_head
+  local lookahead = bigrams and (policy.lookahead or 0) or 0
+  local horizon = lookahead > 0 and 8 or 0
   local trace = policy and policy.trace
   local previous = not trace and policy and policy.incremental and env.sentence_search
   if previous and previous.policy == policy and previous.max_keys == max_keys
@@ -66,12 +68,17 @@ function M.decode(code, env, policy)
       and previous.trigram_weight == trigram_weight and previous.beam == beam
       and previous.options == options and previous.per_shape == per_shape
       and previous.per_tail == per_tail and previous.per_head == per_head
-      and previous.reverse == reverse then
+      and previous.reverse == reverse and previous.lookahead == lookahead then
     if previous.code == code then return previous.final end
     -- The last beam forbids single-token paths; it cannot serve as an
     -- intermediate beam. Reuse only unchanged, previously interior prefixes.
-    for right = 2, math.min(#code, #previous.code) - 2, 2 do
+    local common = 0
+    for right = 2, math.min(#code, #previous.code), 2 do
       if code:sub(right - 1, right) ~= previous.code:sub(right - 1, right) then break end
+      common = right
+    end
+    -- A changed key can also affect the lookahead of earlier beams.
+    for right = 2, math.min(common - horizon, #code - 2, #previous.code - 2), 2 do
       paths[right] = previous.paths[right]
       first = right + 2
     end
@@ -130,8 +137,34 @@ function M.decode(code, env, policy)
         end
       end
     end
+    if horizon > 0 and right < #code and #nexts > beam then
+      local continuations, by_tail = {}, {}
+      for _, width in ipairs(widths) do
+        if right + width <= #code then
+          local entries = lookup(code:sub(right + 1, right + width), env, options, reverse)
+          for rank, entry in ipairs(entries) do
+            continuations[#continuations + 1] = {entry.text:sub(1, 3), math.log(rank) * 0.25}
+          end
+        end
+      end
+      if #continuations > 0 then
+        for _, row in ipairs(nexts) do
+          local tail = row.text:sub(-3)
+          local bonus = by_tail[tail]
+          if not bonus then
+            bonus = 0
+            for _, edge in ipairs(continuations) do
+              bonus = math.max(bonus, (bigrams[tail .. edge[1]] or 0) - edge[2])
+            end
+            by_tail[tail] = bonus
+          end
+          row.priority = row.cost - lookahead * bonus
+        end
+      end
+    end
     table.sort(nexts, function(a, b)
-      if a.cost ~= b.cost then return a.cost < b.cost end
+      local x, y = a.priority or a.cost, b.priority or b.cost
+      if x ~= y then return x < y end
       return a.text < b.text
     end)
     local kept, seen, counts, groups = {}, {}, {}, {}
@@ -169,7 +202,8 @@ function M.decode(code, env, policy)
     env.sentence_search = {code = code, paths = paths, final = final, policy = policy,
       max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight,
       bigrams = bigrams, bigram_weight = bigram_weight, trigram_weight = trigram_weight,
-      beam = beam, options = options, per_shape = per_shape, per_tail = per_tail, per_head = per_head, reverse = reverse}
+      beam = beam, options = options, per_shape = per_shape, per_tail = per_tail, per_head = per_head, reverse = reverse,
+      lookahead = lookahead}
   end
   return final
 end

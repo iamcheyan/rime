@@ -81,4 +81,15 @@ for _, field in ipairs({'per_head', 'per_tail'}) do
   end
   policy[field], baseline[field] = nil, nil
 end
-print('Incremental parity, diversity quotas and bidirectional trigram accounting passed')
+-- A narrow beam forces pruning, so later edits can change earlier lookahead.
+policy.beam, baseline.beam = 1, 1
+policy.bigram_weight, baseline.bigram_weight = 0.16, 0.16
+policy.lookahead, baseline.lookahead = 0.48, 0.48
+for _, keys in ipairs(inputs) do
+  local x, y = decoder.decode(keys, cached, policy), decoder.decode(keys, fresh, baseline)
+  assert(#x == #y, keys)
+  for i, row in ipairs(x) do
+    assert(row.text == y[i].text and row.cost == y[i].cost and row.shape == y[i].shape, keys)
+  end
+end
+print('Incremental parity, lookahead invalidation, diversity quotas and bidirectional trigram accounting passed')

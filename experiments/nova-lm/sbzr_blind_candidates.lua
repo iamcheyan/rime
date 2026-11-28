@@ -17,6 +17,7 @@ function M.init(env)
     env.search_policy.per_shape = math.max(1, math.min(24, cfg:get_int('blind_probe/per_shape') or 5))
     local per_tail = cfg:get_int('blind_probe/per_tail')
     if per_tail and per_tail > 0 then env.search_policy.per_tail = math.min(24, per_tail) end
+    env.search_policy.lookahead = math.max(0, math.min(1, tonumber(cfg:get_string('blind_probe/lookahead')) or 0))
     local per_head = cfg:get_int('blind_probe/per_head')
     if per_head and per_head > 0 then env.search_policy.per_head = math.min(24, per_head) end
   end
