@@ -120,6 +120,14 @@ AJIMEE 去标点组：无前文 68/100，整段 CPU 推理 P95 93.63 ms；提供
 
 同一冻结诊断集：条件评分首选 184/205、32/60（基线 185/205、34/60），新增 5/3、退步 6/5；纯语言评分为 179/205、31/60，新增 9/5、退步 15/8。四候选批评分 P95 分别为条件 48.24/70.57 ms、纯语言 42.80/65.16 ms，不含候选生成或 Rime。评分比贪心生成更快，但准确率退步且不满足逐键预算，不接入。
 
+## Setsuna 官方读音词典与连词成本（不接入）
+
+取上游目录固定的 `esehe/setsuna-ime-dict@a211a4a57a589eb3ef1404a4a4863c755702f1e3` 的 `lexicon-v2.lexicon`，SHA-256 `d7148093f33c1ebd4dcd84ee411a8b38287e439d2dd4d91b6c9506d4edea0da8`。先在上游 harness 给 day/long 开词典：100/60 条首选仍为 89/56，与未加载相同。检查实现发现上游默认显式保护模型首选，词典主要补充及排序后面的候选，因此相同不是词典未工作。
+
+再绕开这层首选保护，用原生 `Lexicon::cost` 对快模型前六完整候选求词和连接成本。将 `lexicon_score_probe.rs` 复制到 Setsuna `crates/ime-core/examples/`，构建 `cargo build --offline --release -p setsuna-core --example lexicon_score_probe`，用 `lexicon_rank_probe.py ENGINE MANIFEST SCORER LEXICON REPORT TRACE` 对照（仍为诊断权重扫描，非发布验收）。
+
+冻结短句基线 185/205，词典权重 0.05/0.1/0.2/0.4/0.8 时为 183/185/184/184/182；长段基线 34/60，依次为 33/32/32/31/30。词典成本计算 P95 约 0.45 ms 和 1.12 ms，不含模型及 Rime。这一带读音和词连接的词典约束没有提高长段首选，不移除原型的保护规则、不接入日用。
+
 ## 隔离的 Rime 原型
 
 `setsuna_filter.lua` 用 `translator/preedit_format` 转换罗马字，调用本地 Lua 模块提供至多六个整句候选。保留首位简码和学习词条、原有 Rime 候选；短码、未完音节、ASCII 和缺模块时走原路径。当前在进程内用单个工作线程推理。每键最多等待 15 ms（不含 Rime 本身的处理及系统调度）；超时或线程忙时立刻走原候选，不积压请求、不返回迟到结果。首次加载仍是同步的，关闭 Lua 模块时也会等待正在运行的推理收尾；尚无跨平台发布包。
