@@ -1,0 +1,40 @@
+# Common modern grammatical forms, not full sentences.
+---
+name: sbzr.chrome.extension/dicts.jp/jaroomaji.auxiliaries
+version: '1.0'
+sort: by_weight
+use_preset_vocabulary: false
+...
+おきます	o ki ma su	64000
+います	i ma su	66000
+みます	mi ma su	65000
+# Reusable readings with particles and ordinary inflected expressions.
+本を	ho nn wo	71500
+手を	te wo	71500
+家に	i e ni	71500
+駅に	e ki ni	71500
+どこに	do ko ni	71500
+学校に	ga xtu ko u ni	71500
+電車に	de nn sya ni	71500
+今日は	kyo u ha	71500
+明日には	a si ta ni ha	71500
+今朝	ke sa	71500
+話題の	wa da i no	71500
+話を	ha na si wo	71500
+少し	su ko si	71500
+もう	mo u	71000
+また	ma ta	71000
+確認	ka ku ni nn	71500
+いいですか	i i de su ka	71500
+今	i ma	69000
+会いましょう	a i ma syo u	71500
+確認します	ka ku ni nn si ma su	71500
+起きました	o ki ma si ta	71500
+持って行って	mo xtu te i xtu te	71500
+電車に乗る	de nn sya ni no ru	71500
+もうすぐ	mo u su gu	71000
+手を洗って	te wo a ra xtu te	71500
+また会いましょう	ma ta a i ma syo u	71500
+少し待ってください	su ko si ma xtu te ku da sa i	71500
+電車に乗りました	de nn sya ni no ri ma si ta	71500
+もう電車	mo u de nn sya	71500

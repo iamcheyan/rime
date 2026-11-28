@@ -57,6 +57,7 @@ engine:
     - echo_translator
     - punct_translator
     - lua_translator@shift_ascii_translator
+    - lua_translator@*jaroomaji_shortcut
     - script_translator
     - lua_translator@lower_ascii_translator
   filters:
