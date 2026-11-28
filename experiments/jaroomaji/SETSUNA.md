@@ -144,7 +144,9 @@ v2 复测曾有一轮长文从 53 降为 51；连续两轮又恢复 53，提示�
 
 `setsuna_filter.lua` 用 `translator/preedit_format` 转换罗马字，调用本地 Lua 模块提供至多六个整句候选。保留首位简码和学习词条、原有 Rime 候选；短码、未完音节、ASCII 和缺模块时走原路径。当前在进程内用单个工作线程推理。每键最多等待 15 ms（不含 Rime 本身的处理及系统调度）；超时或线程忙时立刻走原候选，不积压请求。后台只保留最近一条已完成结果，后续渲染可无等待轮询；只有读音与前文完全相同时才可取回，绝不把上一条迟到结果用于新输入。首次加载仍是同步的，关闭 Lua 模块时也会等待正在运行的推理收尾；尚无跨平台发布包。
 
-在专供实验的 Setsuna 源码副本中添加 `crates/rime-probe/src/lib.rs`（复制 `setsuna_bridge.rs`），添加包名 `rime-probe`、版本 `0.1.0`、edition `2021`、`[lib] crate-type=["cdylib"]`，依赖 `setsuna-engine={path="../engine"}` 和 `setsuna-artifact={path="../artifact"}`。构建 `cargo build --offline --release -p rime-probe`（先用原版 `--locked` 构建拉取依赖）；Linux 下以 `cc -O2 -fPIC -shared` 将 `setsuna_lua.c` 与 `librime_probe.so` 及本机 librime-lua 所用同一 ABI 的 Lua 库链接，并设置能找到 Rust 库的 rpath。
+现在可用 `build_setsuna_bridge.py SETSUNA_CHECKOUT LUA_INCLUDE LUA_LIBRARY NEW_OUTPUT` 自动构建隔离的 Linux 包。脚本从指定固定提交导出全新源码，不读工作树的未提交改动；校验除新增桥接 crate 外原 Cargo 依赖锁定版本与 checksum 未变，跑后台线程测试，拷贝 Rust / Lua 动态库、滤镜、授权声明，并输出来源和文件 SHA-256。Lua 库必须匹配 librime-lua ABI；不会下载模型、部署或切换输入法。包用 `$ORIGIN` 查找相邻 Rust 库，已实际改目录名后验证加载，104 项回归通过；v2 回放仍为 195/200、53/60，短句／长文逐键 P95 为 4.12/8.38 ms，尚未达发布条件。包只在本机 Linux 试过，不意味着其他发行版或 Windows 可直接加载。
+
+手动构建时，在专供实验的 Setsuna 源码副本中添加 `crates/rime-probe/src/lib.rs`（复制 `setsuna_bridge.rs`），添加包名 `rime-probe`、版本 `0.1.0`、edition `2021`、`[lib] crate-type=["cdylib"]`，依赖 `setsuna-engine={path="../engine"}` 和 `setsuna-artifact={path="../artifact"}`。构建 `cargo build --offline --release -p rime-probe`（先用原版 `--locked` 构建拉取依赖）；Linux 下以 `cc -O2 -fPIC -shared` 将 `setsuna_lua.c` 与 `librime_probe.so` 及本机 librime-lua 所用同一 ABI 的 Lua 库链接，并设置能找到 Rust 库的 rpath。
 
 将滤镜复制到独立的 Rime 测试目录 `lua/`，在生成的 `build/jaroomaji.schema.yaml` 的 `engine/filters` 首位添加 `lua_filter@*setsuna_filter`，并在顶层 `setsuna/library`、`setsuna/manifest` 指定本机绝对路径。这些是临时沙箱改动，不能直接改日用 build。然后运行 `ajimee.py --dataset` 和 `check_sentences.py`。
 
