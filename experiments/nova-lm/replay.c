@@ -32,6 +32,7 @@ int main(int argc, char **argv) {
   RimeSessionId sid = r->create_session();
   if (!sid || !r->select_schema(sid, argv[3])) return 3;
   const int report_keys = getenv("RIME_REPLAY_KEY_TIMES") != NULL;
+  const int report_composition = getenv("RIME_REPLAY_COMPOSITION_TRACE") != NULL;
   char line[1024];
   while (fgets(line, sizeof line, stdin)) {
     line[strcspn(line, "\r\n")] = 0;
@@ -68,6 +69,14 @@ int main(int argc, char **argv) {
         clock_gettime(CLOCK_MONOTONIC, &b);
         double ms = elapsed(a, b);
         if (ms > max_ms) max_ms = ms;
+        if (report_composition) {
+          const char *raw = r->get_input(sid);
+          RIME_STRUCT(RimeCommit, commit);
+          int committed = r->get_commit(sid, &commit);
+          if (committed) r->free_commit(&commit);
+          fprintf(stderr, "composition\t%zu\t%zu\t%d\n", (size_t)(p - (unsigned char*)line + 1),
+                  raw ? strlen(raw) : 0, committed);
+        }
         if (report_keys) fprintf(stderr, "key-ms\t%.6f\n", ms);
       }
       printf("%s\t%.3f", line, max_ms);

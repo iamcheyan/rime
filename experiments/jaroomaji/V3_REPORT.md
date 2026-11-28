@@ -266,6 +266,19 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 这是有限的短句收益，长文没有新增正确首选；同音异义词和多处表记差异不在规则范围内。未测逐键耗时，未接入 Rime，也未修改 v3 参考。结合错因复核，下一步优先定位离线候选在 Rime 路径消失的环节，而不是继续在 v3 上调表记偏好。原始输出：`~/development/nova-ime/jp-bench/spelling-preference-DeLP.jsonl`。
 
+## 优化实验 17：定位 Rime 末键候选缺失
+
+对同一束宽 4 的 Diphylleia 沙箱，在 v3 的 60 段长文上追踪每个按键后的组合缓冲区长度，以及 Lua 滤镜本次是拿到模型候选还是回退。跟踪只记录长度、计数、提交标志和路径类别，不输出输入或提交正文，默认关闭。`RIME_REPLAY_COMPOSITION_TRACE=1` 的 `get_commit` 会读取并清除待取提交，所以只用于隔离回放；它发生在按键计时结束后。最初尝试把 Rust 和 Lua 的跟踪混写时出现日志交错，未用该次数据做逐键归因；下表关闭 Rust 跟踪，检查了全部 5,876 个按键标记。
+
+| 等待上限 | 严格首选 | 前 30 覆盖 | 离线有而 Rime 无的正确候选 | 逐键 P95（带追踪） |
+|---|---:|---:|---:|---:|
+| 15 ms | 20/60 | 25/60 | 29 段 | 17.71 ms |
+| 18 ms | 33/60 | 42/60 | 12 段 | 19.10 ms |
+
+两轮均无提前提交或组合长度异常。所有离线有而 Rime 无的段落，末键的滤镜都收到完整输入，却走了 `fallback`，未拿到可用模型候选。这排除了这两轮中的截断、提前提交和候选去重作为这些缺失的直接原因。`fallback` 本身不区分超时、忙碌或空结果；结合此前桥接追踪可优先调查期限，但不能把两轮差值全归因于上限调整。18 ms 的带追踪对照仍未找回 12 段，且离 20 ms 预算不到 1 ms；不修改默认等待。下一步在不延长阻塞等待的条件下验证结果交付，特别是末键之后、真正选词提交之前能否安全刷新与当前读音及上下文完全匹配的结果。
+
+原始对照：`~/development/nova-ime/jp-bench/v3-route-yiG0/route-{15,18}.{tsv,log}`。复现时用本次编译的 `replay.c`，同时启用 `RIME_REPLAY_KEY_TIMES=1 RIME_REPLAY_COMPOSITION_TRACE=1 RIME_SETSUNA_ROUTE_TRACE=1`，关闭 `RIME_SETSUNA_TRACE`。此为长文诊断，不是独立验收。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。

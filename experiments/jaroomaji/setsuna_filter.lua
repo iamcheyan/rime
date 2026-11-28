@@ -2,7 +2,14 @@
 local M = {}
 local models = {}
 
+local function trace(env, keys, status, count)
+  if env.route_trace then
+    io.stderr:write(('jp-route\t%d\t%s\t%d\n'):format(#keys, status, count or 0))
+  end
+end
+
 function M.init(env)
+  env.route_trace = os.getenv('RIME_SETSUNA_ROUTE_TRACE') == '1'
   local cfg = env.engine.schema.config
   local lib = cfg:get_string('setsuna/library')
   local manifest = cfg:get_string('setsuna/manifest')
@@ -49,6 +56,7 @@ function M.func(input, env)
   -- Pass through without lookahead when the backend is unavailable or input is ineligible.
   if not env.decoder or #keys < 8 or #keys > 240 or ctx:get_option('ascii_mode') or
       not keys:match('^[a-z-]+$') or not keys:match('[aeioun-]$') then
+    trace(env, keys, env.decoder and 'ineligible' or 'no-decoder')
     for c in input:iter() do yield(c) end
     return
   end
@@ -56,6 +64,7 @@ function M.func(input, env)
   local first = iter(state, var)
   -- Preserve explicit abbreviations and learned phrases.
   if first and (first.start ~= 0 or first.type == 'jp_shortcut' or first.type == 'user_phrase') then
+    trace(env, keys, 'preserved-source')
     if first then yield(first) end
     if first then for c in iter, state, first do yield(c) end end
     return
@@ -72,6 +81,8 @@ function M.func(input, env)
     local ok, results = pcall(env.decoder.poll, env.decoder, reading, context)
     env.last_results = ok and results or nil
   end
+  local count = env.last_results and #env.last_results or 0
+  trace(env, keys, count > 0 and 'model' or 'fallback', count)
   local emitted = {}
   if first and first.start == 0 and first._end == #keys and env.anchors and
       env.anchor_module.supported_source(env.anchors, reading, first.text, env.last_results) then
