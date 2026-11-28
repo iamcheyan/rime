@@ -166,6 +166,12 @@ v2 复测曾有一轮长文从 53 降为 51；连续两轮又恢复 53，提示�
 
 为了避免拿平均时间代替延迟，在隔离 Swift `EvaluateCommand.swift` 中给每个 `requestCandidates` 调用前后的原有计时附加 `FileHandle.standardError.write(Data("case-ms\\t\\(elapsed * 1000)\\n".utf8))`。rich_n_best 的 260 条重跑仍 190/200、52/60，完整转换的逐条 P95 为 100.59 ms（短句）、183.26 ms（长文），不包含容器启动但也不是增量逐键延迟。用 `azookey_probe.py score INPUT OUTPUT --timing-log LOG` 检查计时行数和分组。即使前六覆盖充分，这组搜索仍无法把正解稳定提到首选，不接入 Rime。
 
+### 完整 Zenzai 换用 small 模型（不接入）
+
+保持词典、Swift 容器和搜索实现不变，换为 `Miwa-Keita/zenz-v3.2-small-gguf@ef3e66e3665fe6a19598e6578e9b88a994b647fd` 的 Q5_K_M，SHA-256 `29c223d4c23327b80fd13ebb5ab2555057a46317997d5da391584ffbef0db673`。在完整转换器挂载该模型后：rich_n_best 首选 192/200、53/60，前六 196/200、56/60，完整转换 P95 77.76/172.64 ms。对照 xsmall rich 的 190/200、52/60，短句改对 5、改错 3；长文改对 2、改错 1。用 `azookey_probe.py score INPUT RESULT --baseline PREVIOUS_RESULT --timing-log LOG` 可检查配对增减。
+
+标准搜索和 inference_limit=3 均保持 192/200、53/60，标准搜索完整转换 P95 72.49/129.91 ms。测量不是增量逐键延迟，且长文准确率未达门槛，不接 Rime，也不把这些用于比较过配置的 v2 结果当作新独立验收。
+
 ## 隔离的 Rime 原型
 
 `setsuna_filter.lua` 用 `translator/preedit_format` 转换罗马字，调用本地 Lua 模块提供至多六个整句候选。保留首位简码和学习词条、原有 Rime 候选；短码、未完音节、ASCII 和缺模块时走原路径。当前在进程内用单个工作线程推理。每键最多等待 15 ms（不含 Rime 本身的处理及系统调度）；超时或线程忙时立刻走原候选，不积压请求。后台只保留最近一条已完成结果，后续渲染可无等待轮询；只有读音与前文完全相同时才可取回，绝不把上一条迟到结果用于新输入。首次加载仍是同步的，关闭 Lua 模块时也会等待正在运行的推理收尾；尚无跨平台发布包。

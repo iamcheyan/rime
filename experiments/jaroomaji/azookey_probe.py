@@ -44,6 +44,7 @@ def main():
     compare = command.add_parser('score')
     compare.add_argument('source', type=Path)
     compare.add_argument('result', type=Path)
+    compare.add_argument('--baseline', type=Path, help='paired prior azooKey evaluation for gains/losses')
     compare.add_argument('--timing-log', type=Path,
                          help='case-ms instrumentation from the isolated Evaluate command')
     args = parser.parse_args()
@@ -51,6 +52,20 @@ def main():
         export(args.output)
     else:
         result = summarize(args.source, args.result)
+        if args.baseline:
+            summarize(args.source, args.baseline)  # Validate matching queries and references first.
+            src = json.loads(args.source.read_text(encoding='utf-8'))
+            old, new = [json.loads(p.read_text(encoding='utf-8'))['items'] for p in (args.baseline, args.result)]
+            changes = {}
+            for reference, a, b in zip(src, old, new, strict=True):
+                group = reference['tag'][0]
+                counts = changes.setdefault(group, Counter())
+                before = bool(a['outputs']) and a['outputs'][0]['text'] in reference['answer']
+                after = bool(b['outputs']) and b['outputs'][0]['text'] in reference['answer']
+                counts['gained'] += after and not before
+                counts['lost'] += before and not after
+                counts['changed'] += [r['text'] for r in a['outputs'][:1]] != [r['text'] for r in b['outputs'][:1]]
+            result['baseline_changes'] = changes
         if args.timing_log:
             times = [float(line.split('\t')[1]) for line in args.timing_log.read_text().splitlines()
                      if line.startswith('case-ms\t')]
