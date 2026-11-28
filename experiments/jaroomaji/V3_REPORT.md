@@ -320,6 +320,12 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 新增 `corpus_quality_gate.py`，在任何词频、组词或模型调参前检查：JSONL 字段和 reviewed 标志、纯片假名读音、唯一读音、答案唯一性、长句最低假名长度，以及粗粒度 Sudachi 词性形状不能被少数模板垄断。v3 作为现有合格对照通过：200 条 daily、60 条 long、260 个唯一读音、0 个错误；测试样本也覆盖坏读音和过短长句的拒绝。此前 v4 草稿未通过读音审计，因此不能进入这个门槛或影响调参。
 
+## v3 错误分类与下一步
+
+新增 `error_taxonomy.py` 对 v3 Rime 报告的 54 个严格首选错误分类：短句／长文合计 `orthographic_variant=13`、`ranked_lower=16`、`missing=25`。其中长文错例包含「廃車／歯医者」等真实词义错误，以及「箱／はこ」「かご／カゴ」等表记差异；`missing` 表示正确答案不在 Rime 前 30，不能靠词频重排解决。此分类只读取既有报告，不修改参考答案，也不参与调参。
+
+报告显示当前最值得做的不是继续盲目抬高用户词频：应先针对 25 个候选缺失样本检查分词／后端候选生成，再对 16 个已在前 30 的候选做保守排序；13 个表记差异应允许经过质量审计的标准变体，而不是制造整句词条。实验结果已写入本机 `acceptance-v3-AYk9/error-taxonomy.json`，不进 Git。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
