@@ -41,7 +41,6 @@ clone = (dst / 'sbzr.schema.yaml').read_text().replace('schema_id: sbzr\n', 'sch
 if a.dictionary:
     clone = clone.replace('  dictionary: sbzr\n', '  dictionary: sbzr_nova\n  prism: sbzr_nova\n', 1).replace('  user_dict: sbzr\n', '  user_dict: sbzr_nova\n', 1)
 if a.library:
-    shutil.copyfile(Path(__file__).with_name('sbzr_nova_rank.lua'), dst / 'lua/sbzr_nova_rank.lua')
     clone = clone.replace('    - uniquifier\n', '    - uniquifier\n    - lua_filter@*sbzr_nova_rank\n', 1)
     clone = clone.replace('switches:\n', 'switches:\n  - name: sbzr_nova_on\n    reset: 1\n    states: [Nova关, Nova开]\n', 1)
     clone += f'\nsbzr_nova:\n  library: {json.dumps(str(a.library.resolve()), ensure_ascii=False)}\n  model: {json.dumps(str(a.model.resolve()), ensure_ascii=False)}\n'
@@ -52,4 +51,6 @@ if a.library:
     custom = custom.replace('  "key_binder/bindings":\n', '  "key_binder/bindings":\n    - { when: always, accept: "Control+Shift+F8", toggle: sbzr_nova_on }\n', 1)
 (dst / 'sbzr_nova.custom.yaml').write_text(custom)
 default = dst / 'default.custom.yaml'
-default.write_text(default.read_text().replace('    - schema: sbzr\n', '    - schema: sbzr\n    - schema: sbzr_nova\n', 1))
+default_text = default.read_text()
+if '    - schema: sbzr_nova\n' not in default_text:
+    default.write_text(default_text.replace('    - schema: sbzr\n', '    - schema: sbzr\n    - schema: sbzr_nova\n', 1))

@@ -1,0 +1,73 @@
+-- Bounded full-coverage SBZR decoder. No new codes or free-form generation.
+local M = {}
+local widths = {2, 4, 6, 8}
+local beam, options = 10, 6
+
+function M.init(env)
+  env.sentence_memory = Memory(env.engine, env.engine.schema, 'translator')
+  env.sentence_cache = {}
+end
+
+function M.fini(env)
+  if env.sentence_memory then env.sentence_memory:disconnect() end
+end
+
+local function lookup(code, env)
+  local cache, memory = env.sentence_cache, env.sentence_memory
+  if cache[code] then return cache[code] end
+  if env.sentence_cache_size == 512 then
+    cache = {}; env.sentence_cache = cache; env.sentence_cache_size = 0
+  end
+  local entries, seen = {}, {}
+  if memory:dict_lookup(code, false, options * 2) then
+    for e in memory:iter_dict() do
+      if not seen[e.text] and e.text:match('^[\228-\233\128-\191]+$') and #e.text % 3 == 0 then
+        seen[e.text] = true
+        entries[#entries + 1] = e.text
+        if #entries == options then break end
+      end
+    end
+  end
+  cache[code] = entries
+  env.sentence_cache_size = (env.sentence_cache_size or 0) + 1
+  return entries
+end
+
+function M.decode(code, env)
+  if not env.sentence_memory or #code < 8 or #code > 48 or #code % 2 ~= 0 then return {} end
+  local paths = {[0] = {{text = '', cost = 0, parts = 0}}}
+  for right = 2, #code, 2 do
+    local nexts = {}
+    for _, width in ipairs(widths) do
+      local left = right - width
+      if paths[left] then
+        local entries = lookup(code:sub(left + 1, right), env)
+        for _, prefix in ipairs(paths[left]) do
+          for rank, text in ipairs(entries) do
+            if #prefix.text + #text <= 96 then
+              nexts[#nexts + 1] = {text = prefix.text .. text,
+                cost = prefix.cost + 0.8 + math.log(rank) * 0.55,
+                parts = prefix.parts + 1}
+            end
+          end
+        end
+      end
+    end
+    table.sort(nexts, function(a, b)
+      if a.cost ~= b.cost then return a.cost < b.cost end
+      return a.text < b.text
+    end)
+    local kept, seen = {}, {}
+    for _, row in ipairs(nexts) do
+      if not seen[row.text] and (right < #code or row.parts > 1) then
+        seen[row.text] = true
+        kept[#kept + 1] = row
+        if #kept == beam then break end
+      end
+    end
+    if #kept > 0 then paths[right] = kept end
+  end
+  return paths[#code] or {}
+end
+
+return M

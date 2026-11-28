@@ -2,6 +2,7 @@
 local M = {}
 local shared = {}
 local limit = 12
+local sentence = require('sbzr_nova_sentence')
 local function eligible(c, n)
   if c.start ~= 0 or c._end ~= n or c.type == 'zdy' then return false end
   local chars = 0
@@ -15,6 +16,7 @@ local function eligible(c, n)
 end
 
 function M.init(env)
+  sentence.init(env)
   local cfg = env.engine.schema.config
   local home = os.getenv('HOME') or ''
   local lib = cfg:get_string('sbzr_nova/library') or (home .. '/.local/share/sbzr-nova/lib/sbzr_nova_native.so')
@@ -32,29 +34,61 @@ function M.init(env)
   env.nova = shared[key]
 end
 
+M.fini = sentence.fini
+
 function M.func(input, env)
   local code = env.engine.context.input
-  if not env.nova or not env.engine.context:get_option('sbzr_nova_on') or #code < 4 or not code:match('^[a-z]+$') then
+  if not env.nova or not env.engine.context:get_option('sbzr_nova_on') or #code < 4 or #code % 2 ~= 0 or not code:match('^[a-z]+$') then
     for c in input:iter() do yield(c) end
     return
   end
   local first, positions, texts, seen = {}, {}, {}, {}
+  local long = #code >= 8 and #code % 2 == 0
+  local score_limit = long and 3 or limit
   local function flush()
+    if long and #texts > 0 then
+      for _, row in ipairs(sentence.decode(code, env)) do
+        if #texts >= score_limit then break end
+        if #row.text == #texts[1] and not seen[row.text] then
+          seen[row.text] = true
+          first[#first + 1] = Candidate('nova_sentence', 0, #code, row.text, '〔组句〕')
+          positions[#positions + 1] = #first
+          texts[#texts + 1] = row.text
+        end
+      end
+    end
     if #texts > 1 then
       local ok, scores = pcall(env.nova.score, env.nova, texts)
       if ok and type(scores) == 'table' then
         local best = 1
         for i = 2, #texts do
-          if scores[i] and scores[best] and scores[i] > scores[best] then best = i end
+          if (not long or #texts[i] == #texts[1]) and scores[i] and scores[best] and scores[i] > scores[best] then
+            best = i
+          end
         end
         local p = positions[best]
         if p > 1 and scores[best] - scores[1] >= 0.35 then
           -- ShadowCandidate keeps the genuine candidate for Rime learning.
           local c = first[p]
           yield(ShadowCandidate(c, c.type, c.text, '〔Nova〕'))
+        else
+          p = 1
+          yield(first[1])
+        end
+        if not long then
           for i, c in ipairs(first) do if i ~= p then yield(c) end end
           return
         end
+        -- Keep full-sentence alternatives together before partial candidates.
+        local emitted = {}
+        for _, i in ipairs(positions) do
+          emitted[i] = true
+          if i ~= p then yield(first[i]) end
+        end
+        for i, c in ipairs(first) do
+          if not emitted[i] then yield(c) end
+        end
+        return
       end
     end
     for _, c in ipairs(first) do yield(c) end
@@ -69,7 +103,7 @@ function M.func(input, env)
       yield(c)
     else
       first[#first + 1] = c
-      if eligible(c, #code) and not seen[c.text] then
+      if #texts < score_limit and eligible(c, #code) and not seen[c.text] then
         seen[c.text] = true
         positions[#positions + 1] = #first
         texts[#texts + 1] = c.text

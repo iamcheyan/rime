@@ -7,6 +7,8 @@ version: "1"
 sort: by_weight
 use_preset_vocabulary: false
 ...
+下班路上	xbls	7200
+晚点回复	wdhf	7200
 如果你	rgni	100
 如果是	rgsi	100
 相关的	xgde	100
