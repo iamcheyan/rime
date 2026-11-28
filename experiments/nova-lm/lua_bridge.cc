@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Uses Nova IME's upstream GPT-2 scorer; see README for source revision.
 #include <cstdint>
+#include <chrono>
+#include <future>
+#include <thread>
 #include "tree_lm.h"
 #include <map>
 #include <unordered_map>
@@ -15,6 +18,11 @@ struct Scorer {
   nova_lm::TreeLM lm;
   std::unordered_map<std::string, int> ids;
   int cls = -1;
+  using Batch = std::vector<std::vector<int>>;
+  std::future<std::vector<double>> pending;
+  std::thread worker;
+  ~Scorer() { if (worker.joinable()) worker.join(); }
+  std::vector<double> evaluate(const Batch &inputs);
   bool load(const char *path, int threads) {
     if (!lm.load(path, threads, 512)) return false;
     int i = 0;
@@ -46,14 +54,20 @@ int load(lua_State *L) {
   lua_pushnil(L);
   return 1;
 }
-int score(lua_State *L) {
+int score_impl(lua_State *L, bool bounded) {
   auto h = static_cast<Holder>(luaL_checkudata(L, 1, tag));
   luaL_checktype(L, 2, LUA_TTABLE);
   const auto count = lua_rawlen(L, 2);
+  const auto wait_ms = bounded ? luaL_checkinteger(L, 3) : 0;
+  if (bounded && (wait_ms < 1 || wait_ms > 16)) return 0;
   if (!*h || count < 2 || count > 12) return 0;
   auto &s = **h;
   try {
-    std::vector<std::vector<int>> inputs;
+    if (s.worker.joinable()) {
+      if (s.pending.wait_for(std::chrono::milliseconds(0)) != std::future_status::ready) return 0;
+      s.worker.join();
+    }
+    Scorer::Batch inputs;
     for (size_t i = 1; i <= count; ++i) {
       lua_rawgeti(L, 2, i);
       size_t n = 0;
@@ -67,9 +81,36 @@ int score(lua_State *L) {
       }
       lua_pop(L, 1);
     }
-    s.lm.truncate(0);
-    const int root = s.lm.add(-1, s.cls);
-    if (root < 0) return 0;
+    std::vector<double> scores;
+    if (wait_ms) {
+      const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(wait_ms);
+      std::packaged_task<std::vector<double>()> task([&s, batch = std::move(inputs)] { return s.evaluate(batch); });
+      s.pending = task.get_future();
+      s.worker = std::thread(std::move(task));
+      if (s.pending.wait_until(deadline) != std::future_status::ready) return 0;
+      s.worker.join();
+      if (std::chrono::steady_clock::now() >= deadline) return 0;
+      scores = s.pending.get();
+    } else {
+      scores = s.evaluate(inputs);
+    }
+    if (scores.size() != count) return 0;
+    lua_createtable(L, count, 0);
+    for (size_t i = 0; i < count; ++i) {
+      lua_pushnumber(L, scores[i]);
+      lua_rawseti(L, -2, i + 1);
+    }
+    return 1;
+  } catch (...) { return 0; }
+}
+
+int score(lua_State *L) { return score_impl(L, false); }
+int score_bounded(lua_State *L) { return score_impl(L, true); }
+
+std::vector<double> Scorer::evaluate(const Batch &inputs) {
+    lm.truncate(0);
+    const int root = lm.add(-1, cls);
+    if (root < 0) return {};
     std::map<std::pair<int, int>, int> tree;
     std::vector<std::vector<int>> parents;
     for (const auto &ids : inputs) {
@@ -81,22 +122,20 @@ int score(lua_State *L) {
         if (j + 1 == ids.size()) break;
         const int tok = ids[j];
         auto [it, insert] = tree.emplace(std::make_pair(parent, tok), -1);
-        if (insert) it->second = s.lm.add(parent, tok);
-        if (it->second < 0) return 0;
+        if (insert) it->second = lm.add(parent, tok);
+        if (it->second < 0) return {};
         parent = it->second;
       }
     }
-    s.lm.flush();
-    lua_createtable(L, count, 0);
-    for (size_t i = 0; i < count; ++i) {
+    lm.flush();
+    std::vector<double> scores;
+    for (size_t i = 0; i < inputs.size(); ++i) {
       double sum = 0;
-      for (size_t j = 0; j < inputs[i].size(); ++j) sum += s.lm.logp(parents[i][j], inputs[i][j]);
-      if (!std::isfinite(sum)) return 0;
-      lua_pushnumber(L, sum / inputs[i].size());
-      lua_rawseti(L, -2, i + 1);
+      for (size_t j = 0; j < inputs[i].size(); ++j) sum += lm.logp(parents[i][j], inputs[i][j]);
+      if (!std::isfinite(sum)) return {};
+      scores.push_back(sum / inputs[i].size());
     }
-    return 1;
-  } catch (...) { return 0; }
+    return scores;
 }
 }
 
@@ -108,6 +147,8 @@ extern "C" int luaopen_sbzr_nova_native(lua_State *L) {
     lua_setfield(L, -2, "__index");
     lua_pushcfunction(L, score);
     lua_setfield(L, -2, "score");
+    lua_pushcfunction(L, score_bounded);
+    lua_setfield(L, -2, "score_bounded");
   }
   lua_pop(L, 1);
   lua_newtable(L);

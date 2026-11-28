@@ -12,9 +12,11 @@ function M.init(env)
   end
   env.score_limit = math.max(2, math.min(6, cfg:get_int('blind_probe/score_limit') or 2))
   env.max_score_keys = math.max(8, math.min(48, cfg:get_int('blind_probe/max_score_keys') or 12))
+  env.wait_ms = math.max(0, math.min(16, cfg:get_int('blind_probe/wait_ms') or 0))
   if library and model then
     local ok, scorer = pcall(function()
-      return assert(package.loadlib(library, 'luaopen_sbzr_nova_native'))().load(model)
+      local threads = cfg:get_int('blind_probe/threads') == 6 and 6 or 4
+      return assert(package.loadlib(library, 'luaopen_sbzr_nova_native'))().load(model, threads)
     end)
     if ok then env.scorer = scorer end
   end
@@ -24,7 +26,10 @@ local function promote(batch, env, key_count)
   if not env.scorer or #batch < 2 or key_count > env.max_score_keys then return end
   local texts = {}
   for i = 1, math.min(env.score_limit, #batch) do texts[i] = batch[i].text end
-  local ok, scores = pcall(env.scorer.score, env.scorer, texts)
+  local method = env.scorer.score
+  if env.wait_ms > 0 then method = env.scorer.score_bounded end
+  if not method then return end
+  local ok, scores = pcall(method, env.scorer, texts, env.wait_ms)
   if not ok or type(scores) ~= 'table' or #scores ~= #texts then return end
   local best = 1
   for i = 2, #scores do
