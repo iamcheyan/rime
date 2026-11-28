@@ -298,6 +298,10 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 因此不把定时器、伪造按键或反复 `set_input` 接入日用：它们要么没有公开入口，要么可能改变组合状态，不能保证迟到结果与当前输入严格对应。当前可交付的安全边界仍是：桥接线程只缓存精确匹配的结果，滤镜在下一次合法渲染时取回；要支持“末键后自动出现”，需要 librime 客户端提供显式刷新机制，或新增经过上游审查的原生扩展，而不是继续在 Lua 层猜测。
 
+## 等待上限复跑记录
+
+随后尝试重新跑完整 15/18 ms 对照时，回放进程超过本轮工具时限；生成的 `daily-18.tsv` 只有部分行，`daily-15`/`long-15` 的诊断日志也没有完整逐键计时。它们不满足“输入行数、输出行数、逐键计时三者一致”的验收条件，已全部排除，不写入准确率或 P95 统计，也没有据此改变默认等待上限。此前报告中完整的 15/18 ms 长文诊断仍是唯一有效对照。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
