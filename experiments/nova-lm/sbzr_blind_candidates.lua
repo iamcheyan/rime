@@ -3,6 +3,11 @@ local decoder = require('sbzr_nova_sentence')
 local M = {}
 function M.fini(env)
   decoder.fini(env)
+  if env.score_stats and env.scorer and env.scorer.stats then
+    local stats = env.scorer:stats()
+    io.stderr:write('sbzr-score-stats\t', stats.calls, '\t', stats.hits, '\t',
+      stats.busy_skips, '\t', stats.timeouts, '\t', stats.launched, '\n')
+  end
   if env.prefix_stats then
     io.stderr:write('sbzr-prefix-stats\t', env.prefix_stats.calls, '\t',
       env.prefix_stats.success, '\n')
@@ -14,6 +19,7 @@ function M.init(env)
   local cfg = env.engine.schema.config
   local library = cfg:get_string('blind_probe/library')
   local model = cfg:get_string('blind_probe/model')
+  env.score_stats = cfg:get_string('blind_probe/score_stats') == 'true'
   if cfg:get_string('blind_probe/search_policy') == 'lexical' then
     env.search_policy = {max_keys = 112, max_chars = 65, absolute_weight = 0.30,
       incremental = cfg:get_string('blind_probe/incremental') ~= 'false'}

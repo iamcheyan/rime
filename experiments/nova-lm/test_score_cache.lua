@@ -28,4 +28,13 @@ assert(result and #result == 2)
 assert(result[1] == reference[1] and result[2] == reference[2])
 assert(fresh:score_bounded({'混入ASCII abc', c[1]}, 1) == nil)
 assert(scorer:score_bounded(a, 1)[1] == expected[1])
+local stats = scorer:stats()
+assert(stats.hits >= 11 and stats.launched >= 3 and stats.calls >= stats.hits)
+-- Keep an unrelated long batch in flight; an already cached batch remains usable.
+local long = {}
+for i = 1, 12 do long[i] = string.rep('今天打字很舒服', 3) .. '好' end
+scorer:score_bounded(long, 1)
+local before = scorer:stats().hits
+local hot = assert(scorer:score_bounded(a, 1))
+assert(hot[1] == expected[1] and scorer:stats().hits == before + 1)
 print('Score cache PASS: exact repeat, batch order, cold timeout retry and invalid candidate rejection')

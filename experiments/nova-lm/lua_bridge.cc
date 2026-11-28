@@ -23,6 +23,7 @@ struct Scorer {
   std::thread worker;
   Batch pending_inputs;
   std::map<Batch, std::vector<double>> cache;
+  size_t calls = 0, hits = 0, busy_skips = 0, timeouts = 0, launched = 0;
   void remember(const Batch &inputs, const std::vector<double> &scores) {
     if (inputs.size() != scores.size()) return;
     if (cache.size() >= 32 && cache.find(inputs) == cache.end()) cache.clear();
@@ -70,8 +71,8 @@ int score_impl(lua_State *L, bool bounded) {
   if (!*h || count < 2 || count > 12) return 0;
   auto &s = **h;
   try {
-    if (s.worker.joinable()) {
-      if (s.pending.wait_for(std::chrono::milliseconds(0)) != std::future_status::ready) return 0;
+    ++s.calls;
+    if (s.worker.joinable() && s.pending.wait_for(std::chrono::milliseconds(0)) == std::future_status::ready) {
       s.worker.join();
       auto completed = s.pending.get();
       s.remember(s.pending_inputs, completed);
@@ -94,21 +95,27 @@ int score_impl(lua_State *L, bool bounded) {
     std::vector<double> scores;
     const auto cached = s.cache.find(inputs);
     if (cached != s.cache.end()) {
+      ++s.hits;
       scores = cached->second;
+    } else if (s.worker.joinable()) {
+      ++s.busy_skips;
+      return 0;
     } else if (wait_ms) {
+      ++s.launched;
       s.pending_inputs = inputs;
       const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(wait_ms);
       std::packaged_task<std::vector<double>()> task([&s, batch = std::move(inputs)] { return s.evaluate(batch); });
       s.pending = task.get_future();
       s.worker = std::thread(std::move(task));
-      if (s.pending.wait_until(deadline) != std::future_status::ready) return 0;
+      if (s.pending.wait_until(deadline) != std::future_status::ready) { ++s.timeouts; return 0; }
       s.worker.join();
       const bool late = std::chrono::steady_clock::now() >= deadline;
       scores = s.pending.get();
       s.remember(s.pending_inputs, scores);
       s.pending_inputs.clear();
-      if (late) return 0;
+      if (late) { ++s.timeouts; return 0; }
     } else {
+      ++s.launched;
       scores = s.evaluate(inputs);
       s.remember(inputs, scores);
     }
@@ -120,6 +127,16 @@ int score_impl(lua_State *L, bool bounded) {
     }
     return 1;
   } catch (...) { return 0; }
+}
+
+int stats(lua_State *L) {
+  auto h = static_cast<Holder>(luaL_checkudata(L, 1, tag));
+  if (!*h) return 0;
+  lua_newtable(L);
+  auto field = [&](const char *key, size_t value) { lua_pushinteger(L, value); lua_setfield(L, -2, key); };
+  field("calls", (*h)->calls); field("hits", (*h)->hits); field("busy_skips", (*h)->busy_skips);
+  field("timeouts", (*h)->timeouts); field("launched", (*h)->launched);
+  return 1;
 }
 
 int score(lua_State *L) { return score_impl(L, false); }
@@ -167,6 +184,8 @@ extern "C" int luaopen_sbzr_nova_native(lua_State *L) {
     lua_setfield(L, -2, "score");
     lua_pushcfunction(L, score_bounded);
     lua_setfield(L, -2, "score_bounded");
+    lua_pushcfunction(L, stats);
+    lua_setfield(L, -2, "stats");
   }
   lua_pop(L, 1);
   lua_newtable(L);
