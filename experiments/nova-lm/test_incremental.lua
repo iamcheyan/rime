@@ -127,4 +127,12 @@ for _, keys in ipairs(inputs) do
   assert(#x == #y, keys)
   for i, row in ipairs(x) do assert(row.text == y[i].text and row.cost == y[i].cost, keys) end
 end
-print('Incremental parity, prefix scoring, exact alternatives and boundary scoring passed')
+dictionary.abc = {{text = '你', weight = -7}}
+local odd_env = environment()
+local legacy = decoder.decode('abcdefghabc', odd_env, {max_keys = 112})
+assert(#legacy == 0)
+local odd = decoder.decode('abcdefghabc', odd_env, {all_codes = true, max_keys = 112})
+local found = false
+for _, row in ipairs(odd) do if row.text == '你好吗呀你' then found = true end end
+assert(found)
+print('Incremental parity, explicit odd codes, prefix scoring and boundary scoring passed')

@@ -51,9 +51,12 @@ function M.decode(code, env, policy)
   local bigram_weight = policy and policy.bigram_weight or 0
   local trigram_weight = policy and policy.trigram_weight or 0
   local word_weight = bigrams and (policy.word_weight or 0) or 0
-  if not env.sentence_memory or #code < 8 or #code > max_keys or #code % 2 ~= 0 then return {} end
+  local all_codes = policy and policy.all_codes
+  local steps = all_codes and {1, 2, 3, 4, 5, 6, 7, 8} or widths
+  local stride = all_codes and 1 or 2
+  if not env.sentence_memory or #code < 8 or #code > max_keys or (not all_codes and #code % 2 ~= 0) then return {} end
   local paths = {[0] = {{text = '', cost = 0, parts = 0, shape = ''}}}
-  local first = 2
+  local first = stride
   local beam = policy and policy.beam or default_beam
   local options = policy and policy.options or default_options
   local per_shape = policy and policy.per_shape or default_per_shape
@@ -67,7 +70,7 @@ function M.decode(code, env, policy)
   local horizon = lookahead > 0 and 8 or 0
   local expansions = 0
   local trace = policy and policy.trace
-  local previous = not exact_k and not trace and policy and policy.incremental and env.sentence_search
+  local previous = not all_codes and not exact_k and not trace and policy and policy.incremental and env.sentence_search
   if previous and previous.policy == policy and previous.max_keys == max_keys
       and previous.max_bytes == max_bytes and previous.absolute_weight == absolute_weight
       and previous.bigrams == bigrams and previous.bigram_weight == bigram_weight
@@ -91,9 +94,9 @@ function M.decode(code, env, policy)
       first = right + 2
     end
   end
-  for right = first, #code, 2 do
+  for right = first, #code, stride do
     local nexts = {}
-    for _, width in ipairs(widths) do
+    for _, width in ipairs(steps) do
       local left = right - width
       local entries
       if left >= 0 and (paths[left] or trace) then
@@ -268,7 +271,7 @@ function M.decode(code, env, policy)
     end
     final = restored
   end
-  if not exact_k and not trace and policy and policy.incremental then
+  if not all_codes and not exact_k and not trace and policy and policy.incremental then
     paths[#code] = nil
     env.sentence_search = {code = code, paths = paths, final = final, policy = policy,
       max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight,
