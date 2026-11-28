@@ -316,6 +316,10 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 因此 v4 **没有用于调参、没有冻结、没有验收、没有改词频**。`audit_repair_acceptance.py` 只生成本机 `repaired.jsonl` 和 `repair-audit.json` 供人工复核，不自动替换发布样本；它会在答案读音唯一且可分析时修正显式假名，否则丢弃并记录理由。当前 v4 草稿不能证明模型准确率，也不能作为发布门槛。后续应重新编写自然、独立、答案与读音逐条校对的短句／长文，再冻结后才开始词频或 Setsuna 对照。
 
+## 验收集质量门槛
+
+新增 `corpus_quality_gate.py`，在任何词频、组词或模型调参前检查：JSONL 字段和 reviewed 标志、纯片假名读音、唯一读音、答案唯一性、长句最低假名长度，以及粗粒度 Sudachi 词性形状不能被少数模板垄断。v3 作为现有合格对照通过：200 条 daily、60 条 long、260 个唯一读音、0 个错误；测试样本也覆盖坏读音和过短长句的拒绝。此前 v4 草稿未通过读音审计，因此不能进入这个门槛或影响调参。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
