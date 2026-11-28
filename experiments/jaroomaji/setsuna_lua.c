@@ -7,6 +7,8 @@ extern void jp_decoder_close(void *session);
 extern int jp_decoder_convert_with_context(void *session, const char *reading,
                                            const char *context,
                                            void (*emit)(const char *, void *), void *data);
+extern int jp_decoder_poll(void *session, const char *reading, const char *context,
+                           void (*emit)(const char *, void *), void *data);
 static const char *type = "jaroomaji.setsuna";
 
 static int close_session(lua_State *L) {
@@ -34,12 +36,15 @@ static void copy_candidate(const char *text, void *data) {
     ++b->count;
 }
 
-static int convert(lua_State *L) {
+static int convert_impl(lua_State *L, int poll_only) {
     void **s = luaL_checkudata(L, 1, type);
     const char *reading = luaL_checkstring(L, 2);
     const char *context = luaL_optstring(L, 3, "");
     struct batch b = {0};
-    if (!*s || !jp_decoder_convert_with_context(*s, reading, context, copy_candidate, &b)) return 0;
+    if (!*s) return 0;
+    int ok = poll_only ? jp_decoder_poll(*s, reading, context, copy_candidate, &b)
+                       : jp_decoder_convert_with_context(*s, reading, context, copy_candidate, &b);
+    if (!ok) return 0;
     lua_createtable(L, b.count, 0);
     for (int i = 0; i < b.count; ++i) {
         lua_pushstring(L, b.text[i]);
@@ -47,6 +52,9 @@ static int convert(lua_State *L) {
     }
     return 1;
 }
+
+static int convert(lua_State *L) { return convert_impl(L, 0); }
+static int poll(lua_State *L) { return convert_impl(L, 1); }
 
 #ifdef _WIN32
 __declspec(dllexport)
@@ -59,6 +67,8 @@ int luaopen_jaroomaji_setsuna(lua_State *L) {
     lua_setfield(L, -2, "__index");
     lua_pushcfunction(L, convert);
     lua_setfield(L, -2, "convert");
+    lua_pushcfunction(L, poll);
+    lua_setfield(L, -2, "poll");
     lua_pop(L, 1);
     lua_newtable(L);
     lua_pushcfunction(L, open_session);

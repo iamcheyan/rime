@@ -59,6 +59,11 @@ function M.func(input, env)
     env.last_reading, env.last_context = reading, context
     local ok, results = pcall(env.decoder.convert, env.decoder, reading, context)
     env.last_results = ok and results or nil
+  elseif not env.last_results then
+    -- Repeated rendering may collect a completed exact-reading result, but
+    -- never submits another blocking request for a timed-out key.
+    local ok, results = pcall(env.decoder.poll, env.decoder, reading, context)
+    env.last_results = ok and results or nil
   end
   local emitted = {}
   for _, text in ipairs(env.last_results or {}) do

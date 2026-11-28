@@ -6,7 +6,7 @@ use std::{
     panic::{catch_unwind, AssertUnwindSafe},
     path::Path,
     ptr,
-    sync::{atomic::{AtomicBool, Ordering}, mpsc, Arc},
+    sync::{atomic::{AtomicBool, Ordering}, mpsc, Arc, Mutex},
     thread,
     time::{Duration, Instant},
 };
@@ -19,10 +19,14 @@ struct Job {
     reply: mpsc::Sender<Vec<String>>,
 }
 
+#[derive(Clone)]
+struct Completed { reading: String, context: String, output: Vec<String> }
+
 pub struct Worker {
     tx: Option<mpsc::Sender<Job>>,
     busy: Arc<AtomicBool>,
     thread: Option<thread::JoinHandle<()>>,
+    completed: Arc<Mutex<Option<Completed>>>,
 }
 
 impl Worker {
@@ -30,6 +34,8 @@ impl Worker {
         let (tx, rx) = mpsc::channel::<Job>();
         let busy = Arc::new(AtomicBool::new(false));
         let running = Arc::clone(&busy);
+        let completed = Arc::new(Mutex::new(None));
+        let cache = Arc::clone(&completed);
         let handle = thread::Builder::new().name("jp-setsuna".into()).spawn(move || {
             while let Ok(job) = rx.recv() {
                 let output = if Instant::now() < job.expires {
@@ -37,18 +43,32 @@ impl Worker {
                 } else {
                     Ok(Vec::new())
                 };
-                running.store(false, Ordering::Release);
                 match output {
-                    Ok(output) => { let _ = job.reply.send(output); }
+                    Ok(output) => {
+                        if !output.is_empty() {
+                            if let Ok(mut slot) = cache.lock() {
+                                *slot = Some(Completed { reading: job.reading, context: job.context, output: output.clone() });
+                            }
+                        }
+                        running.store(false, Ordering::Release);
+                        let _ = job.reply.send(output);
+                    }
                     // Don't reuse a session after a panic partway through inference.
-                    Err(_) => break,
+                    Err(_) => { running.store(false, Ordering::Release); break; }
                 }
             }
         }).ok()?;
-        Some(Self { tx: Some(tx), busy, thread: Some(handle) })
+        Some(Self { tx: Some(tx), busy, thread: Some(handle), completed })
+    }
+
+    fn cached(&self, reading: &str, context: &str) -> Option<Vec<String>> {
+        let slot = self.completed.try_lock().ok()?;
+        let done = slot.as_ref()?;
+        (done.reading == reading && done.context == context).then(|| done.output.clone())
     }
 
     fn convert(&self, reading: &str, context: &str, wait: Duration) -> Option<Vec<String>> {
+        if let Some(hit) = self.cached(reading, context) { return Some(hit); }
         let expires = Instant::now() + wait;
         if self.busy.swap(true, Ordering::AcqRel) { return None; }
         let (reply, response) = mpsc::channel();
@@ -56,7 +76,7 @@ impl Worker {
             self.busy.store(false, Ordering::Release);
             return None;
         }
-        // Each job has its own response channel. No late result can affect another reading.
+        // Each job has its own channel; cache access also requires exact reading and context.
         let output = response.recv_timeout(expires.saturating_duration_since(Instant::now())).ok()?;
         (Instant::now() < expires).then_some(output)
     }
@@ -96,13 +116,25 @@ pub unsafe extern "C" fn jp_decoder_close(worker: *mut Worker) {
 #[no_mangle]
 pub unsafe extern "C" fn jp_decoder_convert_with_context(worker: *mut Worker, reading: *const c_char, context: *const c_char,
     emit: extern "C" fn(*const c_char, *mut c_void), data: *mut c_void) -> c_int {
+    convert_impl(worker, reading, context, emit, data, false)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn jp_decoder_poll(worker: *mut Worker, reading: *const c_char, context: *const c_char,
+    emit: extern "C" fn(*const c_char, *mut c_void), data: *mut c_void) -> c_int {
+    convert_impl(worker, reading, context, emit, data, true)
+}
+
+unsafe fn convert_impl(worker: *mut Worker, reading: *const c_char, context: *const c_char,
+    emit: extern "C" fn(*const c_char, *mut c_void), data: *mut c_void, poll: bool) -> c_int {
     catch_unwind(AssertUnwindSafe(|| {
         if worker.is_null() || reading.is_null() || context.is_null() { return 0; }
         let Ok(reading) = CStr::from_ptr(reading).to_str() else { return 0; };
         if reading.is_empty() || reading.chars().count() > 96 || !reading.chars().all(|c| ('ぁ'..='ゖ').contains(&c) || c == 'ー') { return 0; }
         let Ok(context) = CStr::from_ptr(context).to_str() else { return 0; };
         if context.len() > 192 { return 0; }
-        let Some(entries) = (*worker).convert(reading, context, WAIT) else { return 0; };
+        let result = if poll { (*worker).cached(reading, context) } else { (*worker).convert(reading, context, WAIT) };
+        let Some(entries) = result else { return 0; };
         for entry in entries {
             if let Ok(text) = CString::new(entry) { emit(text.as_ptr(), data); }
         }
@@ -133,7 +165,11 @@ mod tests {
         release.send(()).unwrap();
         let deadline = Instant::now() + Duration::from_secs(1);
         while worker.busy.load(Ordering::Acquire) && Instant::now() < deadline { thread::yield_now(); }
+        assert_eq!(worker.cached("slow", "old:"), Some(vec!["old:slow".into()]));
+        assert_eq!(worker.cached("slow", "new:"), None);
+        assert_eq!(worker.cached("fresh", "old:"), None);
         assert_eq!(worker.convert("fresh", "new:", Duration::from_secs(1)), Some(vec!["new:fresh".into()]));
+        assert_eq!(worker.cached("slow", "old:"), None);
     }
 
     #[test]
