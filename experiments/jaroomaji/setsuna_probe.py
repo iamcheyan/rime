@@ -15,11 +15,17 @@ def main():
     for name in ('engine', 'manifest', 'dataset'):
         parser.add_argument(name, type=Path)
     parser.add_argument('--keep-punctuation', action='store_true')
+    parser.add_argument('--context-rows', action='store_true')
+    parser.add_argument('--feed-context', action='store_true', help='feed benchmark-supplied left context')
     a = parser.parse_args()
-    rows = [row for row in json.loads(a.dataset.read_text(encoding='utf-8')) if not row['context_text']]
+    if a.feed_context and not a.context_rows:
+        parser.error('--feed-context requires --context-rows')
+    rows = [row for row in json.loads(a.dataset.read_text(encoding='utf-8'))
+            if bool(row['context_text']) == a.context_rows]
     normalize = (lambda value: value) if a.keep_punctuation else (lambda value: PUNCT.sub('', value))
     requests = [{'id': i, 'reading': normalize(row['input']).translate(
-        {i: i - 96 for i in range(0x30A1, 0x30F7)})} for i, row in enumerate(rows)]
+        {cp: cp - 96 for cp in range(0x30A1, 0x30F7)}),
+        'context': row['context_text'] if a.feed_context else ''} for i, row in enumerate(rows)]
     with tempfile.TemporaryDirectory(prefix='setsuna-probe-') as work:
         run = subprocess.run([str(a.engine.resolve()), 'daemon', '--manifest', str(a.manifest.resolve())],
                              input=''.join(json.dumps(item, ensure_ascii=False) + '\n' for item in requests),
