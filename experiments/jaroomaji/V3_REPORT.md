@@ -149,6 +149,21 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 这轮的实际改进是补上无神经/后端缺失基线并修正错误归因。下一步只保留来源可追溯的基线，再针对候选遗漏或正确候选降序做优化，不根据混合候选报告推导词典规则。原始两份报告位于 `~/development/nova-ime/jp-bench/v3-fallback-VaTF/{disabled,missing}.json`。
 
+## 优化实验 9：保留模型前半句，重解码后半句
+
+`suffix_context_probe.py ENGINE MANIFEST SOURCE` 在已冻结的 v3 长文上做离线诊断，不改参考。使用同一束宽 4 的 Diphylleia。先从整句首选取前缀，然后用同样的后半段读音各解码一次：不传上下文，或把模型生成的前缀作为左上下文。两组都把同一个前缀拼回候选，只把新后缀的前三个加入原候选集。
+
+虽然传入 `--emit-alignment`，这个模型的 60 条首选都没有返回字到读音的对齐位置。默认严格模式因此没有执行任何切分，不能把它当成重解码失败。可选 `--kana-anchors` 在没有对齐时查找少量固定假名串：读音和首选里必须各出现一次，两边至少留 8 个假名，取最靠近中点的切分。这只是启发式，不保证读音和表记的边界严格对齐。
+
+| 切分后的前文条件 | 实际切分 | 其中原首选错误 | 替换后整体首选 | 加入候选后覆盖 | 后半句引擎 P95 |
+|---|---:|---:|---:|---:|---:|
+| 不传前文 | 10/60 | 2 | 42/60 | 54/60 | 10.46 ms |
+| 传模型生成的前文 | 10/60 | 2 | 42/60 | 54/60 | 12.34 ms |
+
+两组都没有新增正确候选，也没有首选得失。后半句计时只统计 10 次额外离线推理，不含整句推理、Rime 或逐键等待。这个结果只排除当前假名切分规则：它只覆盖 18 个首选错例中的 2 个，不能据此否定上下文对其他边界的作用。不开启、不部署；如果再做分段，先找能产生可信读音对齐的路径，再测错例覆盖与端到端代价，不继续堆假名切分标记。
+
+复现报告：`~/development/nova-ime/jp-bench/suffix-context-final-MmTS.jsonl`（严格模式）和 `suffix-context-final-0IGU.jsonl`（`--kana-anchors`）。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
