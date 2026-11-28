@@ -28,7 +28,13 @@ class Decoder {
   std::map<std::pair<int, int>, float> prefix_probabilities;
 public:
   bool load(const char *file) {
-    if (!lm.load(file, 6, 4096)) return false;
+    int threads = 6;
+    if (const char *value = std::getenv("NOVA_LATTICE_THREADS")) {
+      const std::string option(value);
+      if (option != "1" && option != "2" && option != "4" && option != "6" && option != "8") return false;
+      threads = std::stoi(option);
+    }
+    if (!lm.load(file, threads, 4096)) return false;
     int i = 0;
     for (const auto &token : lm.tokens()) {
       if (token == "[CLS]") cls = i;

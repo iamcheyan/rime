@@ -50,6 +50,12 @@ def main():
     assert repeated.returncode == 0
     repeated_rows = [line.split('\t') for line in repeated.stdout.splitlines()]
     assert [(r[0], r[2:]) for r in repeated_rows] == results[0] * 3
+    for threads in ('1', '2', '4', '6', '8'):
+        result = run(fixture, NOVA_LATTICE_THREADS=threads, NOVA_LATTICE_REUSE_PREFIXES='1')
+        assert result.returncode == 0
+        assert [(r[0], r[2:]) for r in (s.split('\t') for s in result.stdout.splitlines())] == results[0]
+    for threads in ('0', '3', '9', '-1', 'abc', '6x'):
+        assert run(fixture, NOVA_LATTICE_THREADS=threads).returncode == 3
     accepted = run(fixture, NOVA_LATTICE_DUMP_ACCEPTED='1')
     assert accepted.returncode == 0 and accepted.stdout == fixture
     scoring = run('你好世界\n你好世界\n', NOVA_LATTICE_SCORE_TEXT='1')
