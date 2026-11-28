@@ -219,4 +219,10 @@ Lua桥现保留最多32个完整token批次的分数，仅内存，不写输入�
 
 `test_score_cache.lua` 增加2–6项批次的分数一致性检查，同一句在不同批次打分允许1e-4浮点误差。下一步应降低每次模型评分实际计算量或改为可靠的一次性提交策略；本次仅记录对照，不将更大评分批次设为默认。
 
+## 评分桥跨批次复用前缀（未部署）
+
+`blind_probe/reuse_model_prefix: "true"` 将新模块的第三个load参数设为true，默认关闭。评分线程保留已算的 `(parent,token)` 树节点，同样文字前缀跨候选批次共享；按本次最长可能新增节点数预留容量，512节点不够就整体清空树和索引。完整批次缓存、限时评分及候选约束不变，仍只在模型线程访问树。首次加载和GC不在逐键预算内。
+
+新226条即时空格，原桥档94/200口语、6/26文章，键P95 19.79ms、空格0.19ms；前缀档102/200、6/26，13.77/0.13ms。旧180聊天句原档140、前缀档142，键P95 16.27/8.42ms。限时调度仍可能影响准确率，不能单轮证明提高8句；文章未改善。`test_model_prefix.lua MODULE MODEL` 用90批变化和候选顺序检查前缀复用与重新前向分数差小于1e-4；评分批次缓存测试同时通过。不部署为日用更新，下一步应重复即时提交、检查真实用户回归与长句候选覆盖。
+
 编译：`c++ -std=c++17 -O3 -I<PINNED_NOVA/nova-lm> -I<GGML/include> nova_lattice.cc -L<GGML_LIB> -Wl,-rpath,<GGML_LIB> -Wl,--no-as-needed -lggml-cpu -lggml -lggml-base -o nova-lattice`。运行 `nova-lattice GPT2_GGUF BEAM < lattice.tsv`。`test_export_lattice.py` 检查只导出所选输入的精确边，单路径中文词图也验证了输出必须完整覆盖编码。

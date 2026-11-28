@@ -18,6 +18,8 @@ struct Scorer {
   nova_lm::TreeLM lm;
   std::unordered_map<std::string, int> ids;
   int cls = -1;
+  bool reuse_prefix = false;
+  std::map<std::pair<int, int>, int> prefix_tree;
   using Batch = std::vector<std::vector<int>>;
   std::future<std::vector<double>> pending;
   std::thread worker;
@@ -57,6 +59,7 @@ int load(lua_State *L) {
   lua_setmetatable(L, -2);
   try {
     *h = new Scorer;
+    (*h)->reuse_prefix = lua_toboolean(L, 3);
     if ((*h)->load(path, threads)) return 1;
   } catch (...) {}
   lua_pushnil(L);
@@ -143,10 +146,15 @@ int score(lua_State *L) { return score_impl(L, false); }
 int score_bounded(lua_State *L) { return score_impl(L, true); }
 
 std::vector<double> Scorer::evaluate(const Batch &inputs) {
-    lm.truncate(0);
-    const int root = lm.add(-1, cls);
+    size_t reserve = 0;
+    for (const auto &ids : inputs) reserve += ids.size() - 1;
+    if (!reuse_prefix || lm.size() + reserve + 1 > 512) {
+      lm.truncate(0);
+      prefix_tree.clear();
+    }
+    const int root = lm.size() ? 0 : lm.add(-1, cls);
     if (root < 0) return {};
-    std::map<std::pair<int, int>, int> tree;
+    auto &tree = prefix_tree;
     std::vector<std::vector<int>> parents;
     for (const auto &ids : inputs) {
       auto &chain = parents.emplace_back();

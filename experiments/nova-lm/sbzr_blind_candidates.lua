@@ -89,7 +89,8 @@ function M.init(env)
   if library and model then
     local ok, scorer = pcall(function()
       local threads = cfg:get_int('blind_probe/threads') == 6 and 6 or 4
-      return assert(package.loadlib(library, 'luaopen_sbzr_nova_native'))().load(model, threads)
+      return assert(package.loadlib(library, 'luaopen_sbzr_nova_native'))().load(model, threads,
+        cfg:get_string('blind_probe/reuse_model_prefix') == 'true')
     end)
     if ok then env.scorer = scorer end
   end
