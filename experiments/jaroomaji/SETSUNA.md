@@ -108,6 +108,12 @@ Python 束搜索另需 76.02 / 112.77 ms（P95），不可用来估算原生实�
 
 AJIMEE 去标点组：无前文 68/100，整段 CPU 推理 P95 93.63 ms；提供参考前文的另一组 66/99，P95 109.04 ms。第一组 1 条未在生成预算内达到 EOS。首选与延迟均无优势，没有接入 Rime。实验结束后关闭了临时服务。
 
+## EncDec-35M 独立转换（不接入）
+
+[EncDec-35M](https://huggingface.co/yuuki14202028/kanakanji-encdec-35m) revision `865fe24f5dc2e318e0e684f6e9a220b1cbe3ce4b`。`encdec_probe.py MODEL_DIR RIME_DIAGNOSTIC_JSON READING_TRACE` 在隔离环境用该 revision 的模型代码和 tokenizer，校验 safetensors 哈希，先验证 `ニホンゴ` → `日本語`，再用同一批 Rime 投影假名做无前文贪心转换。环境为 PyTorch 2.10.0 CPU、safetensors 0.8.0、tokenizers 0.23.3，两个推理线程；脚本会导入 `MODEL_DIR` 下的 Python 源码，只能对已审查的信任目录运行。
+
+短句首选 181/205（当前基线 185，改对 7、改错 11），长段 30/60（基线 34，改对 5、改错 9）；所有生成均到达 EOS。单次整段转换 P95 分别为 131.02 和 251.68 ms，不经过 Rime。该结果只评价此权重和 CPU 运行路径；准确率与速度均无替换优势，不接入。它有少量独立正确答案，但这不表示组合后就能可靠挑中正解。
+
 ## 隔离的 Rime 原型
 
 `setsuna_filter.lua` 用 `translator/preedit_format` 转换罗马字，调用本地 Lua 模块提供至多六个整句候选。保留首位简码和学习词条、原有 Rime 候选；短码、未完音节、ASCII 和缺模块时走原路径。当前在进程内用单个工作线程推理。每键最多等待 15 ms（不含 Rime 本身的处理及系统调度）；超时或线程忙时立刻走原候选，不积压请求、不返回迟到结果。首次加载仍是同步的，关闭 Lua 模块时也会等待正在运行的推理收尾；尚无跨平台发布包。
