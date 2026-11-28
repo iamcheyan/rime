@@ -41,6 +41,19 @@
 
 用 `prepare_prior_manifest.py MANIFEST BLETILLA_DIR NEW_MODEL_DIR` 在实验目录复制现有 Cymbidium 模型并挂载经 SHA-256 校验的 Bletilla 字对表。用输出 manifest 替换隔离方案的 `setsuna/manifest`；不修改原模型及日用方案。`--pair-weight` / `--word-weight` 可对照两种统计项。用完整假名做探索后，再对字对权重 0.25、词频权重 0 做 Rime 逐键回放：短句 185/205 → 186/205，长段 34/60 → 36/60，P95 分别为 4.56、8.75 ms。两组准确率仍未达标，原有 104 项日语回归通过。此处在同一批诊断样本上比较设置，不能当作独立验收。
 
+## Diphylleia 低束宽逐键对照（不接入）
+
+此前默认束宽 20 的整段推理过慢。此轮复用现有隔离滤镜与 15 ms 超时，只在沙箱中把 `setsuna/manifest` 指向一份 Diphylleia int8 模型副本，并令其 `decode_defaults.beam_width` 与 `decode_defaults.top_k` 均取 1、2 或 4；句子、参考写法及其哈希不变。
+
+| 隔离逐键回放 | 短句首选 | 长段首选 | 短句 / 长段逐键 P95 |
+|---|---:|---:|---:|
+| Cymbidium 基线 | 185/205 | 34/60 | 4.51 / 8.97 ms |
+| Diphylleia 宽度 1 | 188/205 | 39/60 | 4.18 / 7.53 ms |
+| Diphylleia 宽度 2 | 188/205 | 39/60 | 4.54 / 8.69 ms |
+| Diphylleia 宽度 4 | 188/205 | 39/60 | 5.57 / 10.83 ms |
+
+宽度 4 和基线各取前六候选时，合并覆盖为 203/205、56/60；事后只在两个首选中择对，最多 190/205、40/60。更换模型虽提高首选，但未达门槛。三种宽度的既有回归均通过 102/104：`ringowotabete` 仅是正常的「リンゴを食べて」写法未列入原参考；`madakiteimasen` 从「まだ来ていません」变成「まだ着ていません」，是真正的语义回退。保留原基线，不部署。
+
 ## 公共压力测试（不是发布验收集）
 
 [AJIMEE-Bench](https://github.com/azooKey/AJIMEE-Bench) `401666cd56d1a570c2021798b64b6da4396bfd45` 的 JWTD_v2/v1：用无左文 100 条，去掉输入和目标标点，转换为罗马字后逐键回放。修改后的输入使这组分数不能和上游原始协议直接比较。测试数据不在本仓库；上游数据授权 CC BY-SA 3.0。用 `ajimee.py` 和当前 `../nova-lm/replay.c` 构建的回放器：
