@@ -234,6 +234,21 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 原始输出：`~/development/nova-ime/jp-bench/ctc-internal-EUMK.jsonl`。评分器构建说明见 [SETSUNA.md](SETSUNA.md)。
 
+## 优化实验 15：按两种分词粒度核对读音
+
+`reading_consensus_probe.py SOURCE DECODED` 不再调用模型：对已有前六候选使用同一个 Sudachi core 词典的 A、C 两种分词模式。若两个模式都能读出首选、且给出相同但与输入不同的读音，才尝试提升列表中第一个在两种模式下都匹配输入的候选。分析失败或两个模式不一致时不干预。两种模式共用词典，不是两份独立证据；同音词也不能用此方法区分。规则固定，v3 仅作诊断，不改参考、不扫参数。
+
+| v3 离线候选 | 首选（前 → 后） | 新对 / 新错 | 首选被判读音不符 | 其中原首选正确 | 读音检查 P95 |
+|---|---:|---:|---:|---:|---:|
+| Cymbidium 短句 | 174 → 174 / 200 | 2 / 2 | 15 | 8 | 0.43 ms |
+| Cymbidium 长文 | 41 → 40 / 60 | 0 / 1 | 15 | 11 | 1.31 ms |
+| Diphylleia 短句 | 172 → 168 / 200 | 0 / 4 | 8 | 7 | 0.25 ms |
+| Diphylleia 长文 | 42 → 42 / 60 | 0 / 0 | 15 | 10 | 0.77 ms |
+
+低开销没有换来净收益。两个模型各有 15 段长文首选被判为读音不符，但其中分别有 11、10 段符合预先冻结的参考。分词粒度一致不足以支持否决；两种模式可能同时遗漏合理读法。计时只包括离线读音检查，不是 Rime 逐键延迟。不开启、不部署；不再把单词典读音误判当作排序证据。后续可先诊断长文中的真实同音词误选与表记差异各占多少，再决定是否值得训练新的评分器。
+
+原始输出：`~/development/nova-ime/jp-bench/reading-consensus-lvw6/{cymbidium,diphylleia}.jsonl`。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
