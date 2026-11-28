@@ -70,6 +70,22 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 复现材料：`~/development/nova-ime/jp-bench/v3-zenz-la7E/` 下的配对 `diphylleia.json`、`cymbidium.json`、`trace.tsv` 和三份 `depth-*.log`。运行 `zenz_rank_probe.py SCORER MODEL diphylleia.json cymbidium.json trace.tsv --depth 4 --disagreement-only` 可重跑最后一行。
 
+## 优化实验 4：轻量成对排序器
+
+`pairwise_rank_probe.py TRAIN_GSD DEV_GSD ENGINE DIPHYLLEIA_MANIFEST CYMBIDIUM_MANIFEST V3_DIR` 用 GSD train 的前 1,200 条符合读音条件的句子训练，在 GSD dev 的 390 条上比较保留原首选所需的分差，最后只把选定的规则原样用于 v3 诊断。GSD 训练和开发文件均校验散列；训练排除开发集与 v3 参考的完全相同文本，不用 v3 结果训练或选阈值。GSD 读音由 Sudachi 推出，因此开发集绝对命中率不等同于显式假名验收。
+
+排序器在双模型前六并集上学习正确与错误候选的特征差。八项特征是两个模型各自的归一化分数和倒数名次、是否共同支持、文本长度及汉字和片假名占比。用岭回归拟合；同条输入的候选对权重总和相同。基线为实验 1 的等权分数融合，不是 Rime 日用方案。开发集比较分差门槛 0、0.05、0.10、0.20、0.35，命中数和净变化都相同；按预设的保守平手规则取 0.35 供诊断，不作为默认值。
+
+| 数据 | 基线首选 | 排序后 | 新正确 / 新错误 | 特征提取及评分 P95 |
+|---|---:|---:|---:|---:|
+| GSD dev | 191/390 | 181/390 | 9 / 19 | 0.135 ms |
+| v3 短句 | 175/200 | 172/200 | 4 / 7 | 0.097 ms |
+| v3 长文 | 43/60 | 42/60 | 1 / 2 | 0.158 ms |
+
+取得了低成本重排，但在三组数据上都丢掉了更多原本正确的首选。计时只包括候选特征及评分，不含两个模型推理、Rime 或桥接等待；不据此宣称逐键达标。拒绝接入。下一轮不再只拟合模型名次和书写比例，优先验证能区分同音词义的上下文特征；候选缺失仍作为独立问题跟踪。
+
+原始指标及全部分差对照：`~/development/nova-ime/jp-bench/pairwise-rank-QkNi.jsonl`。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
