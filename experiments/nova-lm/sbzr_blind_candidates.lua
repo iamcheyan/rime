@@ -85,7 +85,7 @@ function M.init(env)
   env.freeze_order = cfg:get_string('blind_probe/freeze_order') == 'true'
   env.same_length_scores = cfg:get_string('blind_probe/same_length_scores') == 'true'
   env.score_limit = math.max(2, math.min(6, cfg:get_int('blind_probe/score_limit') or 2))
-  env.max_score_keys = math.max(8, math.min(48, cfg:get_int('blind_probe/max_score_keys') or 12))
+  env.max_score_keys = math.max(8, math.min(112, cfg:get_int('blind_probe/max_score_keys') or 12))
   env.wait_ms = math.max(0, math.min(16, cfg:get_int('blind_probe/wait_ms') or 0))
   if library and model then
     local ok, scorer = pcall(function()

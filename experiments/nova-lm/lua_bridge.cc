@@ -82,11 +82,16 @@ int score_impl(lua_State *L, bool bounded) {
       s.pending_inputs.clear();
     }
     Scorer::Batch inputs;
+    size_t required_nodes = 1;
     for (size_t i = 1; i <= count; ++i) {
       lua_rawgeti(L, 2, i);
       size_t n = 0;
       const char *text = lua_tolstring(L, -1, &n);
-      if (!text || n < 12 || n > 96 || n % 3) return 0;
+      if (!text || n < 12 || n > 195 || n % 3) return 0;
+      // The model tree has 512 cells. Reject the whole batch before touching
+      // it if even the conservative no-sharing bound exceeds capacity.
+      required_nodes += n / 3 - 1;
+      if (required_nodes > 512) return 0;
       auto &ids = inputs.emplace_back();
       for (size_t at = 0; at < n; at += 3) {
         auto it = s.ids.find(std::string(text + at, 3));
