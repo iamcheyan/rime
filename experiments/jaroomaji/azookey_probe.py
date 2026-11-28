@@ -11,10 +11,11 @@ from freeze_acceptance import compile_rows, load_extra
 HERE = Path(__file__).resolve().parent
 
 
-def export(path):
-    rows = [json.loads(line) for line in (HERE / 'acceptance-draft.jsonl').read_text().splitlines()]
-    rows.extend(load_extra(HERE / 'acceptance-daily-extra.tsv'))
-    rows.extend(load_extra(HERE / 'acceptance-long.tsv', 1, 'long'))
+def export(path, source=None):
+    rows = [json.loads(line) for line in (source or HERE / 'acceptance-draft.jsonl').read_text(encoding='utf-8').splitlines()]
+    if source is None:
+        rows.extend(load_extra(HERE / 'acceptance-daily-extra.tsv'))
+        rows.extend(load_extra(HERE / 'acceptance-long.tsv', 1, 'long'))
     compile_rows(rows)
     result = [dict(query=row['kana'], answer=row['answers'], tag=[row['group']]) for row in rows]
     with path.open('x', encoding='utf-8') as out:
@@ -37,10 +38,36 @@ def summarize(source, result):
     return dict(groups=groups, total_conversion_seconds=output['execution_time'])
 
 
+def coverage(fixtures, exported, models, converters):
+    groups = {}
+    for i, (ref, query, a, b, dictionary, zenz) in enumerate(zip(fixtures, exported, *models, *converters, strict=True)):
+        if query != dict(query=ref['kana'], answer=ref['answers'], tag=[ref['group']]):
+            raise ValueError(f'export does not match fixture at row {i}')
+        if a['id'] != i or b['id'] != i or any(
+            row['query'] != query['query'] or row['answers'] != query['answer'] for row in (dictionary, zenz)
+        ):
+            raise ValueError(f'decoder or converter row mismatch at row {i}')
+        neural = set(a['candidates'][:6] + b['candidates'][:6])
+        plain, ranked = ({x['text'] for x in row['outputs']} for row in (dictionary, zenz))
+        gold = set(ref['answers'])
+        counts = groups.setdefault(ref['group'], Counter(cases=0))
+        counts['cases'] += 1
+        for name, pool in dict(neural=neural, dictionary=plain, zenz=ranked,
+                               neural_dictionary=neural | plain, neural_zenz=neural | ranked,
+                               combined=neural | plain | ranked).items():
+            counts[name] += bool(gold & pool)
+    return groups
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     command = parser.add_subparsers(dest='command', required=True)
-    command.add_parser('export').add_argument('output', type=Path)
+    prepare = command.add_parser('export')
+    prepare.add_argument('output', type=Path)
+    prepare.add_argument('--source', type=Path, help='optional reviewed JSONL instead of v2')
+    union = command.add_parser('coverage')
+    for name in ('fixtures', 'exported', 'diphylleia', 'cymbidium', 'dictionary', 'zenz'):
+        union.add_argument(name, type=Path)
     compare = command.add_parser('score')
     compare.add_argument('source', type=Path)
     compare.add_argument('result', type=Path)
@@ -50,7 +77,16 @@ def main():
     compare.add_argument('--incremental-log', type=Path, help='one incremental-ms line per input kana')
     args = parser.parse_args()
     if args.command == 'export':
-        export(args.output)
+        export(args.output, args.source)
+    elif args.command == 'coverage':
+        def read(path):
+            return json.loads(path.read_text(encoding='utf-8'))
+
+        fixtures = [json.loads(line) for line in args.fixtures.read_text(encoding='utf-8').splitlines()]
+        compile_rows(fixtures)
+        models = [read(args.diphylleia), read(args.cymbidium)]
+        converters = [read(args.dictionary)['items'], read(args.zenz)['items']]
+        print(json.dumps(coverage(fixtures, read(args.exported), models, converters)))
     else:
         result = summarize(args.source, args.result)
         if args.baseline:

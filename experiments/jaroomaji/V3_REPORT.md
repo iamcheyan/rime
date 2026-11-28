@@ -190,6 +190,23 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 复跑：`aligned_splice_probe.py ENGINE CYMBIDIUM_MANIFEST V3_SOURCE`。原始输出：`~/development/nova-ime/jp-bench/aligned-splice-final-euDx.jsonl`。
 
+## 优化实验 12：用字典约束的独立转换器补候选
+
+实验 11 的拼接没有新增正确答案，这次改用 azooKey 的完整字典约束转换，评估它是否能补足两种 Setsuna 模型的候选。复用 v3 的 200 条短句和 60 段长文，原样导出完整假名与参考；关闭预测和拼写纠错，只请求整段转换。分别测试字典模式与 Zenz 3.2 small Q5（8 线程、推理次数上限 1）。两组均离线运行，不经 Rime，无逐键延迟数据。
+
+| 路径 | 首选（日常 / 长文） | 前六覆盖（日常 / 长文） | 全列表覆盖（日常 / 长文） |
+|---|---:|---:|---:|
+| azooKey 字典 | 112 / 22 | 172 / 32 | 175 / 33 |
+| azooKey + Zenz | 145 / 32 | 152 / 34 | 152 / 34 |
+| 双 Setsuna 各取前六 | — | — | 198 / 55 |
+| 双 Setsuna ＋ azooKey 字典全列表 | — | — | 199 / 55 |
+| 双 Setsuna ＋ azooKey Zenz 全列表 | — | — | 198 / 56 |
+| 四路全部合并 | — | — | 199 / 56 |
+
+字典模式每条返回 10 个候选；当前 Zenz 档仅返回 1–2 个，二者前六不能当作等深搜索。CLI 报告的 260 条总转换时间分别为 11.66 s、22.76 s，既非逐键计时也非 P95。Zenz 提升了 azooKey 自身首选，但仍低于两个 Setsuna 模型的首选，作为补充路径只新增 1 段正确长文；字典只新增 1 条正确短句。并集只是覆盖上限，不是首选提升。不开启第三路并行转换，不部署；后续优先改善已有 55 段覆盖中的选择，而不是为这 1 段增加逐键推理。
+
+新增 `azookey_probe.py export OUTPUT --source V3_JSONL` 和 `coverage FIXTURES EXPORTED DIPHYLLEIA CYMBIDIUM DICTIONARY ZENZ`，比较前核对导出读音、参考和候选行号。原始输出在 `~/development/nova-ime/jp-bench/azoo-v3-ndxN/`，容器和依赖版本见 [SETSUNA.md](SETSUNA.md)。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
