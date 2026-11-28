@@ -18,3 +18,9 @@
 复现：`filter_short_long.py SANDBOX --disable-derived3`，在外部沙箱编译 `sbzr.schema.yaml` 重建prism，恢复相同已测的grammar和blind_probe配置，关闭学习后用 `check_space_commit.py` 比较。所有输入按键固定，不改编码、不写入答案。
 
 风险：习惯自动三码补出四码词的用户会少一些补全候选（明确三码不变）；不能默默部署替换用户打法。现用 `sbzr`、日语与原prism未修改。后续应把自动三码作为手动补全通道而非整句切分词边，或评估独立精确码方案；需测明确三码、四码快捷词和中日切换。
+
+## 手动三码通道原型（未部署）
+
+`sbzr_three_code.lua` 只在整段输入恰好3个小写字母、segment.start=0时代理原生 `table_translator`；不是给精确主翻译器增加词边。先保留原含派生规则的prism，另名 `sbzr_derived.prism.bin`；主schema删除自动派生并编译主prism。在沙箱添加 `lua_translator@*sbzr_three_code`，配置 `three_code/dictionary: sbzr`、`three_code/prism: sbzr_derived`、`enable_user_dict: false`、`enable_sentence: false`、`enable_completion: false`、`initial_quality: 1000`。不在日用build中手改。
+
+试过手写候选重建，但它破坏原质量和排序，已不用。现版直接保留原生Candidate对象、质量及顺序。固定从常用二字词表采样150个三码：旧首选150/150保留，旧首屏所有项150/150仍在新前30里；完整30候选列表只有104/150逐项一致，不能宣称完全相同。226条即时空格（200新口语、26新文章）与精确码方案的提交文字逐项一致，仍91/200与6/26，逐键P95 3.14ms。`srfa`与日语往返通过。短码覆盖有希望保住，但尾部排序差异和Windows实机仍需复测；未部署。
