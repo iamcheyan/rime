@@ -25,6 +25,7 @@ function M.init(env)
       env.search_policy.bigram_weight = math.min(1, math.max(0, tonumber(cfg:get_string('blind_probe/bigram_weight')) or 0.12))
     end
   end
+  env.prior_margin = tonumber(cfg:get_string('blind_probe/prior_margin'))
   env.score_limit = math.max(2, math.min(6, cfg:get_int('blind_probe/score_limit') or 2))
   env.max_score_keys = math.max(8, math.min(48, cfg:get_int('blind_probe/max_score_keys') or 12))
   env.wait_ms = math.max(0, math.min(16, cfg:get_int('blind_probe/wait_ms') or 0))
@@ -37,15 +38,42 @@ function M.init(env)
   end
 end
 
+local function prior_score(text, pairs)
+  local n = #text
+  if n < 12 or n % 3 ~= 0 or text:gsub('[\228-\233][\128-\191][\128-\191]', '') ~= '' then return end
+  local score = 0
+  for i = 1, n - 5, 3 do score = score + (pairs[text:sub(i, i + 5)] or 0) end
+  return score / (n / 3 - 1)
+end
+
+local function promote_prior(batch, env)
+  local pairs = env.search_policy and env.search_policy.bigrams
+  if not pairs or not env.prior_margin or env.prior_margin <= 0 or #batch < 2 then return end
+  local base = prior_score(batch[1].text, pairs)
+  if not base then return end
+  -- Do not let a shorter reading or another character count win by averaging.
+  local best, score = 1, base
+  for i = 2, #batch do
+    if #batch[i].text == #batch[1].text then
+      local value = prior_score(batch[i].text, pairs)
+      if value and value > score then best, score = i, value end
+    end
+  end
+  if best ~= 1 and score - base >= env.prior_margin then
+    local c = table.remove(batch, best)
+    table.insert(batch, 1, ShadowCandidate(c, c.type, c.text, '〔搭配〕'))
+  end
+end
+
 local function promote(batch, env, key_count)
-  if not env.scorer or #batch < 2 or key_count > env.max_score_keys then return end
+  if not env.scorer or #batch < 2 or key_count > env.max_score_keys then return false end
   local texts = {}
   for i = 1, math.min(env.score_limit, #batch) do texts[i] = batch[i].text end
   local method = env.scorer.score
   if env.wait_ms > 0 then method = env.scorer.score_bounded end
-  if not method then return end
+  if not method then return false end
   local ok, scores = pcall(method, env.scorer, texts, env.wait_ms)
-  if not ok or type(scores) ~= 'table' or #scores ~= #texts then return end
+  if not ok or type(scores) ~= 'table' or #scores ~= #texts then return false end
   local best = 1
   for i = 2, #scores do
     if scores[i] > scores[best] then best = i end
@@ -54,6 +82,7 @@ local function promote(batch, env, key_count)
     local c = table.remove(batch, best)
     table.insert(batch, 1, ShadowCandidate(c, c.type, c.text, '〔Nova〕'))
   end
+  return true
 end
 
 function M.func(input, env)
@@ -77,7 +106,7 @@ function M.func(input, env)
           end
         end
       end
-      promote(batch, env, #keys)
+      if not promote(batch, env, #keys) then promote_prior(batch, env) end
       for _, candidate in ipairs(batch) do yield(candidate) end
     elseif c.start ~= 0 or c._end ~= #keys or not seen[c.text] then
       yield(c)
