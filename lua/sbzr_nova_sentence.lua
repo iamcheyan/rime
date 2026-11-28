@@ -34,8 +34,11 @@ local function lookup(code, env)
   return entries
 end
 
-function M.decode(code, env)
-  if not env.sentence_memory or #code < 8 or #code > 48 or #code % 2 ~= 0 then return {} end
+function M.decode(code, env, policy)
+  local max_keys = policy and policy.max_keys or 48
+  local max_bytes = (policy and policy.max_chars or 32) * 3
+  local absolute_weight = policy and policy.absolute_weight
+  if not env.sentence_memory or #code < 8 or #code > max_keys or #code % 2 ~= 0 then return {} end
   local paths = {[0] = {{text = '', cost = 0, parts = 0, shape = ''}}}
   for right = 2, #code, 2 do
     local nexts = {}
@@ -46,9 +49,13 @@ function M.decode(code, env)
         for _, prefix in ipairs(paths[left]) do
           for rank, entry in ipairs(entries) do
             local text = entry.text
-            if #prefix.text + #text <= 96 then
+            if #prefix.text + #text <= max_bytes then
+              -- Relative-only weights make every code's first entry equally cheap,
+              -- even when that entry is much rarer than a competing segmentation.
+              local lexical_cost = absolute_weight and math.max(0, -8 - entry.weight) * absolute_weight
+                or math.max(0, entries[1].weight - entry.weight) * 0.45
               nexts[#nexts + 1] = {text = prefix.text .. text,
-                cost = prefix.cost + 0.22 + math.max(0, entries[1].weight - entry.weight) * 0.45
+                cost = prefix.cost + 0.22 + lexical_cost
                   + math.log(rank) * 0.10 + math.abs(#text / 3 - width / 2) * 0.95
                   + (width == 2 and 0.48 or (width > 4 and 0.65 or 0)),
                 parts = prefix.parts + 1, shape = prefix.shape .. width}

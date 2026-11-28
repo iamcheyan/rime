@@ -7,6 +7,9 @@ function M.init(env)
   local cfg = env.engine.schema.config
   local library = cfg:get_string('blind_probe/library')
   local model = cfg:get_string('blind_probe/model')
+  if cfg:get_string('blind_probe/search_policy') == 'lexical' then
+    env.search_policy = {max_keys = 112, max_chars = 65, absolute_weight = 0.30}
+  end
   env.score_limit = math.max(2, math.min(6, cfg:get_int('blind_probe/score_limit') or 2))
   env.max_score_keys = math.max(8, math.min(48, cfg:get_int('blind_probe/max_score_keys') or 12))
   if library and model then
@@ -40,12 +43,12 @@ function M.func(input, env)
     if first then
       first = false
       local batch = {c}
-      if #keys >= 8 and #keys <= 48 and #keys % 2 == 0 and keys:match('^[a-z]+$')
+      if #keys >= 8 and #keys <= (env.search_policy and env.search_policy.max_keys or 48) and #keys % 2 == 0 and keys:match('^[a-z]+$')
           and c.start == 0 and c._end == #keys and c.type ~= 'zdy'
           and c.type ~= 'user_phrase' and c.text:find('[\228-\233][\128-\191][\128-\191]') then
         seen[c.text] = true
         local n = 0
-        for _, row in ipairs(decoder.decode(keys, env)) do
+        for _, row in ipairs(decoder.decode(keys, env, env.search_policy)) do
           if not seen[row.text] then
             seen[row.text] = true
             batch[#batch + 1] = Candidate('sbzr_blind_probe', 0, #keys, row.text, '')
