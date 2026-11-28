@@ -35,6 +35,16 @@ public:
       threads = std::stoi(option);
     }
     if (!lm.load(file, threads, 4096)) return false;
+    if (std::getenv("NOVA_LATTICE_BACKEND_INFO")) {
+      auto device = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU);
+      if (device) {
+        auto registry = ggml_backend_dev_backend_reg(device);
+        auto features = reinterpret_cast<ggml_backend_get_features_t>(
+          ggml_backend_reg_get_proc_address(registry, "ggml_backend_get_features"));
+        if (features) for (auto *f = features(registry); f && f->name; ++f)
+          std::cerr << "lattice-backend\t" << f->name << '\t' << f->value << '\n';
+      }
+    }
     int i = 0;
     for (const auto &token : lm.tokens()) {
       if (token == "[CLS]") cls = i;

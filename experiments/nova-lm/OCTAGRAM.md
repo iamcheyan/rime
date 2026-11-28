@@ -142,4 +142,10 @@
 
 `NOVA_LATTICE_PROFILE=1` 将计时汇总到stderr，不输出输入文字。另一轮同样220次请求：总解码3489.98ms，其中Transformer前向flush累计3416.46ms，按指定token取概率仅9.47ms；2175次flush、93434次取分调用、10371次取分缓存未命中。带计时和不带计时的完整候选逐项一致。主要瓶颈是每层Transformer计算，不是词图排序或取单字概率，下一步优化应直接针对前向层数或模型推理，而非继续调词频。
 
+## CPU指令构建核对（未部署）
+
+旧ggml CMakeCache里 AVX2/FMA 是OFF，但 GGML_NATIVE=ON；实际编译用 `-march=native`，因此不能据缓存值断定旧库没有SIMD。新增 `NOVA_LATTICE_BACKEND_INFO=1` 可在加载后查询实际CPU后端特性（stderr，不含输入）；旧库和隔离显式AVX2/FMA/F16C构建均报告 AVX、AVX2、FMA、F16C=1。
+
+显式构建采用同一固定ggml源码，`GGML_NATIVE=OFF`、AVX/AVX2/FMA/F16C=ON、OPENMP=OFF，仅用于本机支持这些指令的CPU。交错重跑同一220次离线请求：旧库两轮P95 39.67/62.28ms，显式库38.41/43.90ms；所有首选相同。性能受运行负载影响，未确认稳定收益，更不能宣称SIMD修复。现用库没有替换；下一步应改每次请求需要前向的节点数量或调度方式，而非重复改编译标志。
+
 编译：`c++ -std=c++17 -O3 -I<PINNED_NOVA/nova-lm> -I<GGML/include> nova_lattice.cc -L<GGML_LIB> -Wl,-rpath,<GGML_LIB> -Wl,--no-as-needed -lggml-cpu -lggml -lggml-base -o nova-lattice`。运行 `nova-lattice GPT2_GGUF BEAM < lattice.tsv`。`test_export_lattice.py` 检查只导出所选输入的精确边，单路径中文词图也验证了输出必须完整覆盖编码。
