@@ -19,6 +19,13 @@ function M.init(env)
       projection:load(cfg:get_list('translator/preedit_format')) then
     env.projection = projection
     env.decoder = models[id]
+    if cfg:get_string('setsuna/verb_anchor') == 'true' then
+      local ok, anchor = pcall(require, 'verb_anchor')
+      if ok then
+        env.anchor_module = anchor
+        env.anchors = anchor.load(rime_api.get_user_data_dir(), projection)
+      end
+    end
   end
   -- Experimental opt-in. Only the last actual commit in this Rime session;
   -- never read surrounding application text or persist it.
@@ -66,6 +73,12 @@ function M.func(input, env)
     env.last_results = ok and results or nil
   end
   local emitted = {}
+  if first and first.start == 0 and first._end == #keys and env.anchors and
+      env.last_results and env.last_results[1] and
+      env.anchor_module.keep_source(env.anchors, reading, first.text, env.last_results[1]) then
+    emitted[first.text] = true
+    yield(first)
+  end
   for _, text in ipairs(env.last_results or {}) do
     if not emitted[text] and text ~= '' then
       local c = Candidate('jp_setsuna', 0, #keys, text, '〔神经转换〕')
