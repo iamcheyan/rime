@@ -308,6 +308,8 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 完整 60 段、5,876 键的 18 ms 复核也已生成：首选 42/60、前列表覆盖 54/60、P95 15.452 ms，输入输出与计时数量一致。它支持 18 ms 在长文上减少回退，但 v3 已用于调参，不能当独立发布验收；短句与中文/快捷键仍需完整回归后才可考虑实验默认调整。原始文件：`~/development/nova-ime/jp-bench/v3-route-yiG0/full18-C6qD/`。
 
+18 ms 短句完整复核为 171/200、8,712 键、P95 7.806 ms，与长文结果一起记录；没有短句收益，仍不修改默认。原始目录：`~/development/nova-ime/jp-bench/v3-route-yiG0/daily18-ufJT/`。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
