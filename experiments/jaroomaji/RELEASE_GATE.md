@@ -72,6 +72,12 @@ AJIMEE 提供了 32 条可用的人工分句，另 1 条分割与原输入不一
 
 前文切法没有提升结果；不把外部切分标注硬接入日用方案。后续若要使用分段，应让模型在一条请求里联合决定边界和转换，或采用专门的日语语言模型，而不是多次逐段请求。
 
+## 仅在两模型首选不同时用 Zenz 重排（不接入）
+
+`zenz_rank.cc` 链接之前验证过的 azooKey llama.cpp fork（版本和模型哈希见 `SETSUNA.md`）；可用 `c++ -std=c++17 -O3 -I"$LLAMA/include" -I"$LLAMA/ggml/include" zenz_rank.cc -L"$LLAMA/build/bin" -Wl,-rpath,"$LLAMA/build/bin" -lllama -o zenz_rank` 构建。`zenz_rank_probe.py SCORER MODEL CYMBIDIUM_REPORT DIPHYLLEIA_REPORT TRACE` 比较两个隔离 Rime 报告（`ajimee.py --include-candidates`）。评分共享读音前缀缓存，逐候选计算含 EOS 的条件对数概率，不读取参考答案来选择候选。合成探针验证相同候选得分一致，`ニホンゴ` 的「日本語」得分高于「二本語」。
+
+205 条短句中，两边分歧 14 条，重排使首选 185 → 189；60 段长文中分歧 10 段，首选 34 → 35。均无回退，但仍远低于发布准确率门槛。分歧样本的额外评分 P95 分别为 31.87 和 68.89 ms，**不是整套逐键 P95**，不含两次候选生成；未接入 Rime。这种仅比较两边首选的办法也不能处理两模型一致却选错的条目。
+
 ## 公共压力测试（不是发布验收集）
 
 [AJIMEE-Bench](https://github.com/azooKey/AJIMEE-Bench) `401666cd56d1a570c2021798b64b6da4396bfd45` 的 JWTD_v2/v1：用无左文 100 条，去掉输入和目标标点，转换为罗马字后逐键回放。修改后的输入使这组分数不能和上游原始协议直接比较。测试数据不在本仓库；上游数据授权 CC BY-SA 3.0。用 `ajimee.py` 和当前 `../nova-lm/replay.c` 构建的回放器：
