@@ -26,6 +26,15 @@ class WordModelTests(unittest.TestCase):
         self.assertGreater(model.score('雨 降る')[0], model.score('降る 雨')[0])
         self.assertEqual(model.score('雨 降る'), model.score('雨 降る'))
 
+    def test_content_association_skips_intervening_words(self):
+        model = WordModel(FakeTokenizer(), skip_window=2)
+        model.add('机 を 移す')
+        model.add('写真 を 写す')
+        self.assertIn(('机', '移す'), model.skip_pair)
+        self.assertNotIn(('机', '写す'), model.skip_pair)
+        self.assertTrue(math.isfinite(model.score('未知 語')[0]))
+        self.assertEqual(model.score('机 を 移す')[1], 0.)
+
     def test_added_text_invalidates_score_cache(self):
         model = WordModel(FakeTokenizer())
         model.add('雨 降る')
