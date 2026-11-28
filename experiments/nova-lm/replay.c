@@ -50,6 +50,25 @@ int main(int argc, char **argv) {
         if (getenv("RIME_REPLAY_KEY_TIMES")) fprintf(stderr, "key-ms\t%.6f\n", ms);
       }
       printf("%s\t%.3f", line, max_ms);
+      if (getenv("RIME_REPLAY_SPACE_COMMIT")) {
+        // Do not inspect candidates first: that can trigger lazy computation
+        // and give a timed-out scorer extra time before the actual commit.
+        struct timespec a, b;
+        RIME_STRUCT(RimeCommit, commit);
+        clock_gettime(CLOCK_MONOTONIC, &a);
+        r->process_key(sid, ' ', 0);
+        clock_gettime(CLOCK_MONOTONIC, &b);
+        printf("\t%.6f", elapsed(a, b));
+        if (r->get_commit(sid, &commit)) {
+          printf("\t%s", commit.text);
+          r->free_commit(&commit);
+        } else {
+          printf("\t");
+        }
+        puts("");
+        fflush(stdout);
+        continue;
+      }
       RimeCandidateListIterator it;
       if (r->candidate_list_begin(sid, &it)) {
         for (int i=0; i<30 && r->candidate_list_next(&it); i++) printf("\t%s", it.candidate.text);
