@@ -40,13 +40,15 @@ function M.decode(code, env, policy)
   local absolute_weight = policy and policy.absolute_weight
   local bigrams = policy and policy.bigrams
   local bigram_weight = policy and policy.bigram_weight or 0
+  local trigram_weight = policy and policy.trigram_weight or 0
   if not env.sentence_memory or #code < 8 or #code > max_keys or #code % 2 ~= 0 then return {} end
   local paths = {[0] = {{text = '', cost = 0, parts = 0, shape = ''}}}
   local first = 2
   local previous = policy and policy.incremental and env.sentence_search
   if previous and previous.policy == policy and previous.max_keys == max_keys
       and previous.max_bytes == max_bytes and previous.absolute_weight == absolute_weight
-      and previous.bigrams == bigrams and previous.bigram_weight == bigram_weight then
+      and previous.bigrams == bigrams and previous.bigram_weight == bigram_weight
+      and previous.trigram_weight == trigram_weight then
     if previous.code == code then return previous.final end
     -- The last beam forbids single-token paths; it cannot serve as an
     -- intermediate beam. Reuse only unchanged, previously interior prefixes.
@@ -67,11 +69,18 @@ function M.decode(code, env, policy)
           for rank, entry in ipairs(entries) do
             local text, sum = entry.text, 0
             for i = 1, #text - 5, 3 do sum = sum + (bigrams[text:sub(i, i + 5)] or 0) end
+            sum = sum * bigram_weight
+            if trigram_weight > 0 then
+              for i = 1, #text - 8, 3 do
+                sum = sum + trigram_weight * (bigrams[text:sub(i, i + 8)] or 0)
+              end
+            end
             internal[rank], heads[rank] = sum, text:sub(1, 3)
           end
         end
         for _, prefix in ipairs(paths[left]) do
           local tail = bigrams and prefix.text:sub(-3)
+          local tail2 = bigrams and trigram_weight > 0 and prefix.text:sub(-6)
           for rank, entry in ipairs(entries) do
             local text = entry.text
             if #prefix.text + #text <= max_bytes then
@@ -81,7 +90,13 @@ function M.decode(code, env, policy)
                 or math.max(0, entries[1].weight - entry.weight) * 0.45
               local bonus = 0
               if bigrams then
-                bonus = bigram_weight * (internal[rank] + (bigrams[tail .. heads[rank]] or 0))
+                bonus = internal[rank] + bigram_weight * (bigrams[tail .. heads[rank]] or 0)
+                if tail2 then
+                  if #tail2 == 6 then bonus = bonus + trigram_weight * (bigrams[tail2 .. heads[rank]] or 0) end
+                  if #tail == 3 and #text >= 6 then
+                    bonus = bonus + trigram_weight * (bigrams[tail .. text:sub(1, 6)] or 0)
+                  end
+                end
               end
               nexts[#nexts + 1] = {text = prefix.text .. text,
                 cost = prefix.cost + 0.22 + lexical_cost - bonus
@@ -113,7 +128,7 @@ function M.decode(code, env, policy)
     paths[#code] = nil
     env.sentence_search = {code = code, paths = paths, final = final, policy = policy,
       max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight,
-      bigrams = bigrams, bigram_weight = bigram_weight}
+      bigrams = bigrams, bigram_weight = bigram_weight, trigram_weight = trigram_weight}
   end
   return final
 end

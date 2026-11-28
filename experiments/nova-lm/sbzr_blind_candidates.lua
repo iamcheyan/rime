@@ -17,11 +17,12 @@ function M.init(env)
     if file then
       local pairs = {}
       for line in file:lines() do
-        local key, weight = line:match('^(......)\t([0-9.]+)$')
-        if key and tonumber(weight) then pairs[key] = tonumber(weight) end
+        local key, weight = line:match('^([^\t]+)\t([0-9.]+)$')
+        if key and (#key == 6 or #key == 9) and tonumber(weight) then pairs[key] = tonumber(weight) end
       end
       file:close()
       env.search_policy.bigrams = pairs
+      env.search_policy.trigram_weight = math.min(1, math.max(0, tonumber(cfg:get_string('blind_probe/trigram_weight')) or 0))
       env.search_policy.bigram_weight = math.min(1, math.max(0, tonumber(cfg:get_string('blind_probe/bigram_weight')) or 0.12))
     end
   end

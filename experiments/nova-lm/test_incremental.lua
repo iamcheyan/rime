@@ -47,14 +47,25 @@ baseline.absolute_weight = 0.8
 local a, b = decoder.decode('abcdefghabcd', cached, policy), decoder.decode('abcdefghabcd', fresh, baseline)
 assert(#a == #b)
 for i, row in ipairs(a) do assert(row.text == b[i].text and row.cost == b[i].cost) end
-local pairs = {['你好'] = 3, ['好吗'] = 4, ['吗呀'] = 2}
+local pairs = {['你好'] = 3, ['好吗'] = 4, ['吗呀'] = 2, ['你好吗'] = 2, ['好吗呀'] = 5}
 policy.bigrams, baseline.bigrams = pairs, pairs
 for _, weight in ipairs({0.16, 0.3, 0}) do
   policy.bigram_weight, baseline.bigram_weight = weight, weight
+  policy.trigram_weight, baseline.trigram_weight = weight, weight
   for _, keys in ipairs(inputs) do
     local x, y = decoder.decode(keys, cached, policy), decoder.decode(keys, fresh, baseline)
     assert(#x == #y, keys)
     for i, row in ipairs(x) do assert(row.text == y[i].text and row.cost == y[i].cost, keys) end
   end
 end
-print('Incremental parity passed (extension, editing, lexical and bigram policy changes)')
+local test = {bigrams = {['你好吗'] = 2, ['好吗呀'] = 5}}
+local function cost(rows, shape)
+  for _, row in ipairs(rows) do
+    if row.text == '你好吗呀' and row.shape == shape then return row.cost end
+  end
+end
+local without = decoder.decode('abcdefgh', environment(), test)
+test.trigram_weight = 0.25
+local with = decoder.decode('abcdefgh', environment(), test)
+assert(math.abs(cost(without, '44') - cost(with, '44') - 1.75) < 1e-9)
+print('Incremental parity and cross-boundary trigram accounting passed')
