@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Offline SBZR lattice decoding with Nova's pinned tree_lm.h. Not an IME plugin.
+#include <cstdint>
+#include "tree_lm.h"
+#include <algorithm>
+#include <chrono>
+#include <iostream>
+#include <map>
+#include <set>
+#include <sstream>
+#include <unordered_map>
+
+struct Edge { int end; std::string text; std::vector<int> ids; };
+struct Hyp {
+  int pos = 0, end = 0, at = 0, node = -1;
+  const Edge *edge = nullptr;
+  std::string text;
+  double score = 0;
+  int count = 0;
+};
+
+class Decoder {
+  nova_lm::TreeLM lm;
+  std::unordered_map<std::string, int> vocab;
+  int cls = -1;
+public:
+  bool load(const char *file) {
+    if (!lm.load(file, 6, 4096)) return false;
+    int i = 0;
+    for (const auto &token : lm.tokens()) {
+      if (token == "[CLS]") cls = i;
+      vocab.emplace(token, i++);
+    }
+    return cls >= 0;
+  }
+  bool add(std::vector<std::vector<Edge>> &graph, int start, int end, const std::string &text) {
+    if (start < 0 || end <= start || end >= (int)graph.size() || text.empty() || text.size() % 3 || text.size() > 96) return false;
+    Edge edge{end, text, {}};
+    for (size_t at = 0; at < text.size(); at += 3) {
+      const auto it = vocab.find(text.substr(at, 3));
+      if (it == vocab.end()) return false;
+      edge.ids.push_back(it->second);
+    }
+    graph[start].push_back(std::move(edge));
+    return true;
+  }
+  std::vector<Hyp> decode(const std::vector<std::vector<Edge>> &graph, int beam) {
+    const int length = graph.size() - 1;
+    lm.truncate(0);
+    const int root = lm.add(-1, cls);
+    if (root < 0) return {};
+    std::vector<Hyp> active(1);
+    active[0].node = root;
+    std::vector<Hyp> completed;
+    for (int depth = 0; depth < 65 && !active.empty(); ++depth) {
+      lm.flush();
+      struct Step { Hyp hyp; int token; };
+      std::vector<Step> proposed;
+      for (const auto &hyp : active) {
+        auto extend = [&](const Edge &edge, int at) {
+          Hyp next = hyp;
+          next.edge = &edge;
+          next.end = edge.end;
+          next.at = at + 1;
+          const int token = edge.ids[at];
+          next.score += lm.logp(hyp.node, token);
+          ++next.count;
+          next.text += edge.text.substr(at * 3, 3);
+          if (next.at == (int)edge.ids.size()) {
+            next.pos = edge.end;
+            next.edge = nullptr;
+            next.at = 0;
+          }
+          if (next.pos == length && !next.edge) completed.push_back(std::move(next));
+          else proposed.push_back({std::move(next), token});
+        };
+        if (hyp.edge) extend(*hyp.edge, hyp.at);
+        else for (const auto &edge : graph[hyp.pos]) extend(edge, 0);
+      }
+      std::sort(proposed.begin(), proposed.end(), [](const Step &a, const Step &b) {
+        if (a.hyp.score != b.hyp.score) return a.hyp.score > b.hyp.score;
+        if (a.hyp.text != b.hyp.text) return a.hyp.text < b.hyp.text;
+        return a.hyp.pos < b.hyp.pos;
+      });
+      active.clear();
+      std::set<std::string> seen;
+      std::map<std::pair<int, int>, int> nodes;
+      for (auto &step : proposed) {
+        auto &h = step.hyp;
+        const std::string key = h.text + ":" + std::to_string(h.pos) + ":" +
+          std::to_string(h.end) + ":" + std::to_string(h.at) + ":" + (h.edge ? h.edge->text : "");
+        if (!seen.insert(key).second) continue;
+        auto [it, inserted] = nodes.emplace(std::make_pair(h.node, step.token), -1);
+        if (inserted) it->second = lm.add(h.node, step.token);
+        if (it->second < 0) continue;
+        h.node = it->second;
+        active.push_back(std::move(h));
+        if ((int)active.size() == beam) break;
+      }
+    }
+    std::sort(completed.begin(), completed.end(), [](const Hyp &a, const Hyp &b) {
+      const double x = a.score / a.count, y = b.score / b.count;
+      return x != y ? x > y : a.text < b.text;
+    });
+    std::set<std::string> seen;
+    std::vector<Hyp> result;
+    for (auto &hyp : completed) {
+      if (seen.insert(hyp.text).second) result.push_back(std::move(hyp));
+      if (result.size() == 6) break;
+    }
+    return result;
+  }
+};
+
+int main(int argc, char **argv) {
+  if (argc != 3) { std::cerr << "usage: nova-lattice MODEL BEAM < lattice.tsv\n"; return 2; }
+  const int beam = std::stoi(argv[2]);
+  if (beam < 1 || beam > 12) return 2;
+  Decoder decoder;
+  if (!decoder.load(argv[1])) return 3;
+  std::string line, key;
+  std::vector<std::vector<Edge>> graph;
+  while (std::getline(std::cin, line)) {
+    std::istringstream fields(line);
+    std::string kind;
+    std::getline(fields, kind, '\t');
+    if (kind == "begin") {
+      if (!key.empty()) return 4;
+      std::getline(fields, key);
+      if (key.empty() || key.size() > 112 || key.find_first_not_of("abcdefghijklmnopqrstuvwxyz") != std::string::npos) return 4;
+      graph.clear(); graph.resize(key.size() + 1);
+    } else if (kind == "edge") {
+      int start, end;
+      if (!(fields >> start >> end) || key.empty()) return 4;
+      if (fields.get() != '\t') return 4;
+      std::string text;
+      std::getline(fields, text);
+      decoder.add(graph, start, end, text);
+    } else if (kind == "end") {
+      if (key.empty()) return 4;
+      const auto t0 = std::chrono::steady_clock::now();
+      auto candidates = decoder.decode(graph, beam);
+      const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+      std::cout << key << '\t' << ms;
+      for (const auto &h : candidates) std::cout << '\t' << h.text;
+      std::cout << std::endl;
+      key.clear();
+    } else return 4;
+  }
+  return key.empty() ? 0 : 4;
+}
