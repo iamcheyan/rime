@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare dictionary first choice and neural lists on frozen v3 without editing references."""
+"""Compare a labeled Rime report with neural lists; no candidate-source inference."""
 import argparse
 import json
 from collections import Counter
@@ -11,6 +11,8 @@ def main():
     for name in ('source', 'rime', 'diphylleia', 'cymbidium'):
         p.add_argument(name, type=Path)
     p.add_argument('--examples', type=Path, required=True)
+    p.add_argument('--rime-path-label', required=True,
+                   help='explicit provenance label; mixed Rime reports are not pure dictionary reports')
     a = p.parse_args()
     source = [json.loads(line) for line in a.source.read_text(encoding='utf-8').splitlines()]
     rime = json.loads(a.rime.read_text(encoding='utf-8'))['rows']
@@ -41,7 +43,7 @@ def main():
                     rime_hit=dictionary in gold, flash_head=flash[0] if flash else None, flash_rank=fr,
                     cym_head=cym[0] if cym else None, cym_rank=cr, flash_top6=flash[:6], cym_top6=cym[:6]))
         results[group] = dict(stats)
-    print(json.dumps(results))
+    print(json.dumps(dict(rime_path_label=a.rime_path_label, results=results)))
     with a.examples.open('x', encoding='utf-8') as stream:
         json.dump(examples, stream, ensure_ascii=False, indent=2)
     print(json.dumps(dict(rime_neural_head_disagreements=len(examples), examples_path=str(a.examples))))
