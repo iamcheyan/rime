@@ -249,6 +249,12 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 原始输出：`~/development/nova-ime/jp-bench/reading-consensus-lvw6/{cymbidium,diphylleia}.jsonl`。
 
+## v3 长文错因复核
+
+人工逐条对照 Diphylleia 离线首选的 18 个严格错例：11 个只见表记差异（例如 `かご／カゴ`、`売り上げ／売上`），5 个有词义误选（如 `歯医者／廃車`、`開けて／空けて`），2 个有更明显的句段误转换或脱漏。混合错例按更严重的问题归类，例如「根室の掛け時計」不算表记差异。分类只用于确定优化优先级，未修改参考或发布分数。
+
+11 个表记错例中，8 个的严格参考已在 Diphylleia 的候选中；其余 3 个连两个模型的前六并集都没有。另将同一批数据与 v3 Rime 首测逐条配对：11 段长文的严格参考在离线 Diphylleia 前六出现，却不在 Rime 前 30；反向为 0，短句双向均为 0。这个差值不能全部归因于超时。优先验证不改变词义的表记排序；逐键候选缺失和真实语义错选继续单独跟踪。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
