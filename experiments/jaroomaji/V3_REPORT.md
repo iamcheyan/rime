@@ -255,6 +255,17 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 11 个表记错例中，8 个的严格参考已在 Diphylleia 的候选中；其余 3 个连两个模型的前六并集都没有。另将同一批数据与 v3 Rime 首测逐条配对：11 段长文的严格参考在离线 Diphylleia 前六出现，却不在 Rime 前 30；反向为 0，短句双向均为 0。这个差值不能全部归因于超时。优先验证不改变词义的表记排序；逐键候选缺失和真实语义错选继续单独跟踪。
 
+## 优化实验 16：只在词形一致时使用语料表记偏好
+
+`spelling_preference_probe.py CORPUS SOURCE DECODED` 使用已有的 Diphylleia 前六候选。仅当 Sudachi 分词数量相同、所有词的规范形、读音、词性及活用一致，且只有一个词的表记不同，才比较该词两种写法的语料频次。替代写法须至少见于 8 句，采用固定的平滑频次比补充模型分数，不用参考挑候选或调阈值。语料校验 SHA-256，去重并排除与 v3 参考及待比较候选相同的整句；248,562 句中，562 种待查词形有 463 种出现。
+
+| v3 离线诊断 | 有可比较候选 | 改动首选 | 首选前 → 后 | 新对 / 新错 |
+|---|---:|---:|---:|---:|
+| 短句 | 167/200 | 4 | 172 → 174 / 200 | 2 / 0 |
+| 长文 | 51/60 | 4 | 42 → 42 / 60 | 0 / 0 |
+
+这是有限的短句收益，长文没有新增正确首选；同音异义词和多处表记差异不在规则范围内。未测逐键耗时，未接入 Rime，也未修改 v3 参考。结合错因复核，下一步优先定位离线候选在 Rime 路径消失的环节，而不是继续在 v3 上调表记偏好。原始输出：`~/development/nova-ime/jp-bench/spelling-preference-DeLP.jsonl`。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
