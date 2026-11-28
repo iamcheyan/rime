@@ -90,8 +90,26 @@ public:
     const bool reuse_prefixes = std::getenv("NOVA_LATTICE_REUSE_PREFIXES") != nullptr;
     // Leave enough room for the worst-case retained nodes for this request.
     // Node IDs never outlive a reset; both maps are invalidated together.
-    const int reserve = 65 * beam * (progress_beam ? 8 : 1) + 1;
+    int reserve_depth = 65;
+    if (std::getenv("NOVA_LATTICE_ADAPT_RESERVE")) {
+      // Maximum reachable output length in this exact current graph; no gold
+      // text or estimated future input is used for the capacity calculation.
+      std::vector<int> depths(graph.size(), -1);
+      depths[0] = 0;
+      reserve_depth = 0;
+      for (int pos = 0; pos < length; ++pos) if (depths[pos] >= 0) {
+        for (const auto &edge : graph[pos]) {
+          if (!prune_dead || reaches_end[edge.end]) {
+            depths[edge.end] = std::max(depths[edge.end], depths[pos] + int(edge.ids.size()));
+            reserve_depth = std::max(reserve_depth, depths[edge.end]);
+          }
+        }
+      }
+      reserve_depth = std::min(65, reserve_depth);
+    }
+    const int reserve = reserve_depth * beam * (progress_beam ? 8 : 1) + 1;
     if (!reuse_prefixes || lm.size() + reserve > 4096 || prefix_probabilities.size() > 65536) {
+      if (stats) std::cerr << "lattice-reset\t" << lm.size() << '\t' << reserve << '\n';
       lm.truncate(0);
       prefix_nodes.clear();
       prefix_probabilities.clear();
