@@ -1,0 +1,58 @@
+#include <rime_api.h>
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+
+static double elapsed(struct timespec a, struct timespec b) {
+  return (b.tv_sec - a.tv_sec) * 1e3 + (b.tv_nsec - a.tv_nsec) / 1e6;
+}
+
+int main(int argc, char **argv) {
+  if (argc != 4) return 2;
+  RIME_STRUCT(RimeTraits, traits);
+  const char *modules[] = {"default", "lua", NULL};
+  traits.modules = modules;
+  traits.user_data_dir = argv[1];
+  traits.shared_data_dir = argv[2];
+  traits.app_name = "rime.sbzr-nova-replay";
+  traits.min_log_level = 2;
+  RimeApi *r = rime_get_api();
+  r->setup(&traits);
+  r->initialize(&traits);
+  RimeSessionId sid = r->create_session();
+  if (!sid || !r->select_schema(sid, argv[3])) return 3;
+  char line[1024];
+  while (fgets(line, sizeof line, stdin)) {
+    line[strcspn(line, "\r\n")] = 0;
+    r->clear_composition(sid);
+    if (!strcmp(line, "@jp")) {
+      char id[128];
+      r->process_key(sid, '.', 4);
+      r->get_current_schema(sid, id, sizeof id);
+      printf("%s\t%s", line, id);
+      r->process_key(sid, ',', 4);
+      r->get_current_schema(sid, id, sizeof id);
+      printf("\t%s\n", id);
+    } else {
+      double max_ms = 0;
+      for (const unsigned char *p = (unsigned char*)line; *p; ++p) {
+        struct timespec a, b;
+        clock_gettime(CLOCK_MONOTONIC, &a);
+        r->process_key(sid, *p, 0);
+        clock_gettime(CLOCK_MONOTONIC, &b);
+        double ms = elapsed(a, b);
+        if (ms > max_ms) max_ms = ms;
+      }
+      printf("%s\t%.3f", line, max_ms);
+      RimeCandidateListIterator it;
+      if (r->candidate_list_begin(sid, &it)) {
+        for (int i=0; i<30 && r->candidate_list_next(&it); i++) printf("\t%s", it.candidate.text);
+        r->candidate_list_end(&it);
+      }
+      puts("");
+    }
+    fflush(stdout);
+  }
+  r->destroy_session(sid);
+  r->finalize();
+}
