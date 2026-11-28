@@ -17,6 +17,7 @@ dynamic_freq.local.txt
 # 顶层方案 userdb 导出（sbzr/sbzr_mix/jaroomaji/easy_en/pinyin 等）
 /sbzr.txt
 /sbzr_mix.txt
+/sbzr_nova.txt
 /jaroomaji.txt
 /easy_en.txt
 /pinyin.txt

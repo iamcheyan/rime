@@ -25,7 +25,10 @@ int main(int argc, char **argv) {
   while (fgets(line, sizeof line, stdin)) {
     line[strcspn(line, "\r\n")] = 0;
     r->clear_composition(sid);
-    if (!strcmp(line, "@jp")) {
+    if (!strcmp(line, "@toggle")) {
+      r->process_key(sid, 0xffc5, 5); // Ctrl+Shift+F8
+      printf("@toggle\t%d\n", r->get_option(sid, "sbzr_nova_on"));
+    } else if (!strcmp(line, "@jp")) {
       char id[128];
       r->process_key(sid, '.', 4);
       r->get_current_schema(sid, id, sizeof id);

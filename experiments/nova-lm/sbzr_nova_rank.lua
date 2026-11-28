@@ -16,8 +16,9 @@ end
 
 function M.init(env)
   local cfg = env.engine.schema.config
-  local lib = cfg:get_string('sbzr_nova/library')
-  local model = cfg:get_string('sbzr_nova/model')
+  local home = os.getenv('HOME') or ''
+  local lib = cfg:get_string('sbzr_nova/library') or (home .. '/.local/share/sbzr-nova/lib/sbzr_nova_native.so')
+  local model = cfg:get_string('sbzr_nova/model') or (home .. '/.local/share/sbzr-nova/gpt2.gguf')
   if not lib or not model then return end
   local key = lib .. '\0' .. model
   if shared[key] == nil then
@@ -33,7 +34,7 @@ end
 
 function M.func(input, env)
   local code = env.engine.context.input
-  if not env.nova or #code < 6 or not code:match('^[a-z]+$') then
+  if not env.nova or not env.engine.context:get_option('sbzr_nova_on') or #code < 4 or not code:match('^[a-z]+$') then
     for c in input:iter() do yield(c) end
     return
   end
@@ -47,9 +48,10 @@ function M.func(input, env)
           if scores[i] and scores[best] and scores[i] > scores[best] then best = i end
         end
         local p = positions[best]
-        if p > 1 then
-          -- Promote only one existing candidate, retaining the original objects/learning.
-          yield(first[p])
+        if p > 1 and scores[best] - scores[1] >= 0.35 then
+          -- ShadowCandidate keeps the genuine candidate for Rime learning.
+          local c = first[p]
+          yield(ShadowCandidate(c, c.type, c.text, '〔Nova〕'))
           for i, c in ipairs(first) do if i ~= p then yield(c) end end
           return
         end

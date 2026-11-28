@@ -32,7 +32,7 @@ for name in ('lua', 'opencc', 'sbzr.chrome.extension/dicts', 'sbzr.chrome.extens
 if a.dictionary:
     snippets = a.dictionary.read_text()
     m = re.search(r'^name: (sbzr[._a-zA-Z0-9]+)\s*$', snippets, re.M)
-    if not m or m[1] == 'sbzr' or (dst / (m[1] + '.dict.yaml')).exists():
+    if not m or m[1] == 'sbzr':
         p.error('expected a new dictionary name starting with sbzr')
     shutil.copyfile(a.dictionary, dst / (m[1] + '.dict.yaml'))
     d = dst / 'sbzr.dict.yaml'
@@ -43,8 +43,13 @@ if a.dictionary:
 if a.library:
     shutil.copyfile(Path(__file__).with_name('sbzr_nova_rank.lua'), dst / 'lua/sbzr_nova_rank.lua')
     clone = clone.replace('    - uniquifier\n', '    - uniquifier\n    - lua_filter@*sbzr_nova_rank\n', 1)
+    clone = clone.replace('switches:\n', 'switches:\n  - name: sbzr_nova_on\n    reset: 1\n    states: [Nova关, Nova开]\n', 1)
     clone += f'\nsbzr_nova:\n  library: {json.dumps(str(a.library.resolve()), ensure_ascii=False)}\n  model: {json.dumps(str(a.model.resolve()), ensure_ascii=False)}\n'
 (dst / 'sbzr_nova.schema.yaml').write_text(clone)
-(dst / 'sbzr_nova.custom.yaml').write_text((dst / 'sbzr.custom.yaml').read_text())
+custom = (dst / 'sbzr.custom.yaml').read_text()
+if a.library:
+    custom = custom.replace('"switches/@0"', '"switches/@1"', 1)
+    custom = custom.replace('  "key_binder/bindings":\n', '  "key_binder/bindings":\n    - { when: always, accept: "Control+Shift+F8", toggle: sbzr_nova_on }\n', 1)
+(dst / 'sbzr_nova.custom.yaml').write_text(custom)
 default = dst / 'default.custom.yaml'
 default.write_text(default.read_text().replace('    - schema: sbzr\n', '    - schema: sbzr\n    - schema: sbzr_nova\n', 1))
