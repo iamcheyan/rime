@@ -16,7 +16,11 @@ def main():
         parser.add_argument(name, type=Path)
     parser.add_argument('--exclude', action='append', type=Path, default=[])
     parser.add_argument('--trigrams', action='store_true')
+    parser.add_argument('--written', action='append', type=Path, default=[], help='external Markdown training article')
+    parser.add_argument('--written-weight', type=float, default=1.0)
     args = parser.parse_args()
+    if not 0 <= args.written_weight <= 1:
+        parser.error('--written-weight must be between 0 and 1')
     excluded = set()
     for path in (args.cases, *args.exclude):
         excluded.update(''.join(HAN.findall(line.split('\t')[2])) for line in
@@ -34,12 +38,32 @@ def main():
             pairs.update(a + b for a, b in zip(part, part[1:]))
             if args.trigrams:
                 pairs.update(a + b + c for a, b, c in zip(part, part[1:], part[2:]))
-    # Discount the benefit of rare pairs. Score within and across words alike.
+    # Keep source files separate from replay files. Skip exact matches and
+    # fragments containing an excluded passage; avoid code and link URLs.
+    written = Counter()
+    written_seen = set()
+    for path in args.written:
+        text = path.read_text(encoding='utf-8')
+        text = re.sub(r'```.*?```|`[^`\n]*`|<!--.*?-->', '', text, flags=re.S)
+        text = re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', text)
+        for part in HAN.findall(text):
+            if len(part) < 6 or part in written_seen or any(s and s in part for s in excluded):
+                continue
+            written_seen.add(part)
+            written.update(a + b for a, b in zip(part, part[1:]))
+            if args.trigrams:
+                written.update(a + b + c for a, b, c in zip(part, part[1:], part[2:]))
+    # Bounded domain bonus; one article repeating a phrase cannot dominate.
+    # Discount rare pairs. Score within and across words alike.
     with args.output.open('x', encoding='utf-8') as f:
-        for pair, count in sorted(pairs.items()):
-            if count >= 3:
-                print(pair, round(math.log1p(count / 3), 4), sep='\t', file=f)
-    print(f'{len(seen)} distinct training sentences, {len(excluded)} exclusions')
+        for pair in sorted(pairs.keys() | written.keys()):
+            count, prose = pairs[pair], written[pair]
+            if count >= 3 or (args.written_weight and prose >= 2):
+                score = (math.log1p(count / 3) if count >= 3 else 0)
+                if prose >= 2:
+                    score += args.written_weight * min(2.0, math.log1p(prose))
+                print(pair, round(score, 4), sep='\t', file=f)
+    print(f'{len(seen)} distinct training sentences, {len(written_seen)} written runs, {len(excluded)} exclusions')
 
 
 if __name__ == '__main__':
