@@ -32,7 +32,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('setsuna', 'lua_include', 'lua_library', 'destination'):
         parser.add_argument(name, type=Path)
+    parser.add_argument('--native-cpu', action='store_true',
+                        help='optimize for the build host only; not a portable binary')
     a = parser.parse_args()
+    cargo_env = os.environ.copy()
+    if a.native_cpu:
+        if cargo_env.get('RUSTFLAGS') or cargo_env.get('CARGO_ENCODED_RUSTFLAGS'):
+            parser.error('--native-cpu cannot be combined with external Rust flags')
+        cargo_env.pop('CARGO_ENCODED_RUSTFLAGS', None)
+        cargo_env['RUSTFLAGS'] = '-C target-cpu=native'
     if os.name != 'posix' or not __import__('sys').platform.startswith('linux'):
         parser.error('this experimental builder is Linux-only; Windows is not yet validated')
     dest = a.destination.resolve()
@@ -70,13 +78,14 @@ setsuna-artifact = {path="../artifact"}
     # The added crate needs a new lock entry; original dependency versions are
     # copied from the pinned lock, and offline resolution may not fetch updates.
     original_lock = tomllib.loads((source / 'Cargo.lock').read_text())
-    run('cargo', 'test', '--offline', '--release', '--manifest-path', source / 'Cargo.toml', '-p', 'rime-probe')
+    run('cargo', 'test', '--offline', '--release', '--manifest-path', source / 'Cargo.toml', '-p', 'rime-probe', env=cargo_env)
     actual_lock = tomllib.loads((source / 'Cargo.lock').read_text())
     expected = {(p['name'], p['version'], p.get('source'), p.get('checksum')) for p in original_lock['package']}
     actual = {(p['name'], p['version'], p.get('source'), p.get('checksum')) for p in actual_lock['package']}
     if expected - actual or actual - expected != {('rime-probe', '0.1.0', None, None)}:
         raise RuntimeError('original locked dependencies changed')
-    run('cargo', 'build', '--offline', '--locked', '--release', '--manifest-path', source / 'Cargo.toml', '-p', 'rime-probe')
+    run('cargo', 'build', '--offline', '--locked', '--release', '--manifest-path',
+        source / 'Cargo.toml', '-p', 'rime-probe', env=cargo_env)
     lib = dest / 'lib'
     lib.mkdir()
     shutil.copyfile(source / 'target/release/librime_probe.so', lib / 'librime_probe.so')
@@ -90,6 +99,10 @@ setsuna-artifact = {path="../artifact"}
         shutil.copyfile(source / name, dest / name)
     paths = [lib / 'jaroomaji_setsuna.so', lib / 'librime_probe.so', *(dest / name for name in lua_files)]
     receipt = dict(upstream=REVISION, lua_library=str(a.lua_library.resolve()),
+                   native_cpu=a.native_cpu,
+                   rust_flags={key: cargo_env[key] for key in ('RUSTFLAGS', 'CARGO_ENCODED_RUSTFLAGS')
+                               if key in cargo_env},
+                   rustc=subprocess.check_output(['rustc', '-vV'], text=True).strip(),
                    lock_sha256=sha(source / 'Cargo.lock'),
                    sources={name: sha(HERE / name) for name in ('setsuna_bridge.rs', 'setsuna_lua.c', *lua_files)},
                    files={str(path.relative_to(dest)): sha(path) for path in paths})
