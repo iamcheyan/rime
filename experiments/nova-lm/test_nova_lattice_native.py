@@ -25,7 +25,9 @@ def main():
     for flags in ({'NOVA_LATTICE_NO_MEMO': '1'}, {}, {'NOVA_LATTICE_PRUNE_DEAD': '1'},
                   {'NOVA_LATTICE_PRUNE_DEAD': '1', 'NOVA_LATTICE_PROGRESS_BEAM': '1'},
                   {'NOVA_LATTICE_PRUNE_DEAD': '1', 'NOVA_LATTICE_PROGRESS_BEAM': '1',
-                   'NOVA_LATTICE_TEXT_SLOTS': '1', 'NOVA_LATTICE_STATS': '1'}):
+                   'NOVA_LATTICE_TEXT_SLOTS': '1', 'NOVA_LATTICE_STATS': '1'},
+                  {'NOVA_LATTICE_PRUNE_DEAD': '1', 'NOVA_LATTICE_PROGRESS_BEAM': '1',
+                   'NOVA_LATTICE_TEXT_SLOTS': '1', 'NOVA_LATTICE_REUSE_PREFIXES': '1'}):
         result = run(fixture, **flags)
         assert result.returncode == 0, result.stderr
         rows = [line.split('\t') for line in result.stdout.splitlines()]
@@ -40,6 +42,11 @@ def main():
                 assert int(paths) == int(created) + int(reused) and int(overflow) == 0
         results.append([(row[0], row[2:]) for row in rows])
     assert all(result == results[0] for result in results[1:])
+    repeated = run(fixture * 3, NOVA_LATTICE_REUSE_PREFIXES='1', NOVA_LATTICE_PROGRESS_BEAM='1',
+                   NOVA_LATTICE_TEXT_SLOTS='1', NOVA_LATTICE_PRUNE_DEAD='1')
+    assert repeated.returncode == 0
+    repeated_rows = [line.split('\t') for line in repeated.stdout.splitlines()]
+    assert [(r[0], r[2:]) for r in repeated_rows] == results[0] * 3
     accepted = run(fixture, NOVA_LATTICE_DUMP_ACCEPTED='1')
     assert accepted.returncode == 0 and accepted.stdout == fixture
     scoring = run('你好世界\n你好世界\n', NOVA_LATTICE_SCORE_TEXT='1')

@@ -24,6 +24,8 @@ class Decoder {
   nova_lm::TreeLM lm;
   std::unordered_map<std::string, int> vocab;
   int cls = -1;
+  std::map<std::pair<int, int>, int> prefix_nodes;
+  std::map<std::pair<int, int>, float> prefix_probabilities;
 public:
   bool load(const char *file) {
     if (!lm.load(file, 6, 4096)) return false;
@@ -55,6 +57,8 @@ public:
       if (it == vocab.end()) return -INFINITY;
       tokens.push_back(it->second);
     }
+    prefix_nodes.clear();
+    prefix_probabilities.clear();
     lm.truncate(0);
     int parent = lm.add(-1, cls);
     std::vector<int> parents;
@@ -83,8 +87,16 @@ public:
         if (reaches_end[edge.end]) { reaches_end[pos] = true; break; }
       }
     }
-    lm.truncate(0);
-    const int root = lm.add(-1, cls);
+    const bool reuse_prefixes = std::getenv("NOVA_LATTICE_REUSE_PREFIXES") != nullptr;
+    // Leave enough room for the worst-case retained nodes for this request.
+    // Node IDs never outlive a reset; both maps are invalidated together.
+    const int reserve = 65 * beam * (progress_beam ? 8 : 1) + 1;
+    if (!reuse_prefixes || lm.size() + reserve > 4096 || prefix_probabilities.size() > 65536) {
+      lm.truncate(0);
+      prefix_nodes.clear();
+      prefix_probabilities.clear();
+    }
+    const int root = lm.size() ? 0 : lm.add(-1, cls);
     if (root < 0) return {};
     std::vector<Hyp> active(1);
     active[0].node = root;
@@ -96,7 +108,8 @@ public:
       std::map<std::pair<int, int>, float> probabilities;
       auto logp = [&](int node, int token) {
         if (!memoize) return lm.logp(node, token);
-        auto [it, fresh] = probabilities.emplace(std::make_pair(node, token), 0.0f);
+        auto &cache = reuse_prefixes ? prefix_probabilities : probabilities;
+        auto [it, fresh] = cache.emplace(std::make_pair(node, token), 0.0f);
         if (fresh) it->second = lm.logp(node, token);
         return it->second;
       };
@@ -143,7 +156,8 @@ public:
         const std::string key = h.text + ":" + std::to_string(h.pos) + ":" +
           std::to_string(h.end) + ":" + std::to_string(h.at) + ":" + (h.edge ? h.edge->text : "");
         if (!seen.insert(key).second) continue;
-        auto [it, inserted] = nodes.emplace(std::make_pair(h.node, step.token), -1);
+        auto &node_cache = reuse_prefixes ? prefix_nodes : nodes;
+        auto [it, inserted] = node_cache.emplace(std::make_pair(h.node, step.token), -1);
         if (inserted) {
           it->second = lm.add(h.node, step.token);
           if (it->second >= 0) ++nodes_created;
