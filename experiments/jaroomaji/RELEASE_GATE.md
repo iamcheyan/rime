@@ -14,6 +14,10 @@
 
 冻结产物哈希：daily `1bd20d16fa421b7fb078d4c113b823835e7ec352dcd2ccdeefc1fb06bc9a95fe`；long `db2f62eca64ae8aa6648a4e9bcb3f54b2b096ea495dc90a2f25c7218ff462b65`。这批为模型未见的人工编写情景，标注 reviewed 表示本次助手已核读，不意味着获得外部日语母语者认证。
 
+### 仅在低分差时采用连接词典（不接入）
+
+`lexicon_gate_probe.py ENGINE MANIFEST SCORER LEXICON GSD_DEV REPORT TRACE` 在独立 GSD dev 390 条中选择阈值，未用 v2 选择参数。若备选模型分数落后 ≤0.25、词典连接成本至少便宜 4.0 才允许提位；该阈值开发集 186→187，8 条改变但仅净增 1。应用于 v2 的完整假名，200 条短句和 60 段长文均未触发，首选保持 195/200 和 53/60。词典检查 P95 分别 0.44、1.12 ms，不含模型和 Rime。收益不足，不新增日用依赖。
+
 ## 验收样本预检
 
 先用与候选引擎无关的 SudachiPy 0.6.10 / SudachiDict-core 20260428 检查草稿：`python3 audit_release_drafts.py daily.tsv long.tsv audit.json`。预检列出空格、重复按键和读音不一致的条目；不能替代对自然度、罗马字和每个表记变体的逐条校对。未经复核的条目不进入冻结验收集，也不根据试跑候选反过来改答案。
