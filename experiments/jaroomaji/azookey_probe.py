@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import json
+import math
 from pathlib import Path
 
 from freeze_acceptance import compile_rows, load_extra
@@ -43,11 +44,25 @@ def main():
     compare = command.add_parser('score')
     compare.add_argument('source', type=Path)
     compare.add_argument('result', type=Path)
+    compare.add_argument('--timing-log', type=Path,
+                         help='case-ms instrumentation from the isolated Evaluate command')
     args = parser.parse_args()
     if args.command == 'export':
         export(args.output)
     else:
-        print(json.dumps(summarize(args.source, args.result)))
+        result = summarize(args.source, args.result)
+        if args.timing_log:
+            times = [float(line.split('\t')[1]) for line in args.timing_log.read_text().splitlines()
+                     if line.startswith('case-ms\t')]
+            source = json.loads(args.source.read_text(encoding='utf-8'))
+            if len(times) != len(source) or not all(math.isfinite(t) and t >= 0 for t in times):
+                raise ValueError('timing rows do not match the evaluation input')
+            grouped = {}
+            for row, ms in zip(source, times, strict=True):
+                grouped.setdefault(row['tag'][0], []).append(ms)
+            result['whole_conversion_p95_ms'] = {
+                group: sorted(ms)[math.ceil(.95 * len(ms)) - 1] for group, ms in grouped.items()}
+        print(json.dumps(result))
 
 
 if __name__ == '__main__':

@@ -160,6 +160,12 @@ v2 复测曾有一轮长文从 53 降为 51；连续两轮又恢复 53，提示�
 
 完整 ZenzaiCPU 使用之前固定的 azooKey llama.cpp fork，在同一容器内构建共享库，避免宿主 glibc 的 ABI 混用。Swift 加 `--traits ZenzaiCPU -Xlinker -lggml -Xlinker -lggml-base`；评测加 `--zenz /model/model.gguf --zenz_v3`。用 Zenz 3.2 xsmall Q5_K_M，v2 首选 190/200、52/60，前六 195/200、54/60，总转换时间 14.90 秒。用 `azookey_probe.py score INPUT OUTPUT` 检查结果与输入完全配对。没有测逐键 P95，不能以平均时间代替；准确率仍未达长文门槛，没有接入或部署。这批样本已是诊断用途，不能把这次换后端评测作为独立最终验收。
 
+### 完整 Zenzai 候选搜索对照（不接入）
+
+同一输入加 `--config_zenzai_rich_n_best` 时，长文前六覆盖从 54/60 升到 58/60，但首选仍 52/60，短句首选仍 190/200。内部 `--config_n_best` 从 10 到 30 后无变化。限制 `--config_zenzai_inference_limit 1` 的首选降为 184/200、48/60；限制为 3 恢复 190/200、52/60，仍未达长文门槛。
+
+为了避免拿平均时间代替延迟，在隔离 Swift `EvaluateCommand.swift` 中给每个 `requestCandidates` 调用前后的原有计时附加 `FileHandle.standardError.write(Data("case-ms\\t\\(elapsed * 1000)\\n".utf8))`。rich_n_best 的 260 条重跑仍 190/200、52/60，完整转换的逐条 P95 为 100.59 ms（短句）、183.26 ms（长文），不包含容器启动但也不是增量逐键延迟。用 `azookey_probe.py score INPUT OUTPUT --timing-log LOG` 检查计时行数和分组。即使前六覆盖充分，这组搜索仍无法把正解稳定提到首选，不接入 Rime。
+
 ## 隔离的 Rime 原型
 
 `setsuna_filter.lua` 用 `translator/preedit_format` 转换罗马字，调用本地 Lua 模块提供至多六个整句候选。保留首位简码和学习词条、原有 Rime 候选；短码、未完音节、ASCII 和缺模块时走原路径。当前在进程内用单个工作线程推理。每键最多等待 15 ms（不含 Rime 本身的处理及系统调度）；超时或线程忙时立刻走原候选，不积压请求。后台只保留最近一条已完成结果，后续渲染可无等待轮询；只有读音与前文完全相同时才可取回，绝不把上一条迟到结果用于新输入。首次加载仍是同步的，关闭 Lua 模块时也会等待正在运行的推理收尾；尚无跨平台发布包。
