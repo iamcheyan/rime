@@ -17,6 +17,8 @@ def main():
     p.add_argument('model_dir', type=Path, help='reviewed upstream Python sources and model files')
     p.add_argument('report', type=Path, help='existing Rime diagnostic JSON with candidates')
     p.add_argument('trace', type=Path, help='isolated Rime reading trace')
+    p.add_argument('--rerank', choices=('conditional', 'pure-lm'), help='score existing whole-reading candidates')
+    p.add_argument('--depth', choices=(2, 4), type=int, default=2)
     a = p.parse_args()
     root = a.model_dir.resolve()
     with (root / 'model.safetensors').open('rb') as f:
@@ -54,17 +56,46 @@ def main():
         result = model.generate_greedy(prefix, ids, max_new_tokens=min(128, len(kana) * 2 + 16))[0].tolist()
         return tok.decode_output(result, has_context=False), cfg.eos_token_id in result
 
-    assert convert('ニホンゴ') == ('日本語', True)
+    @torch.inference_mode()
+    def rerank(kana, candidates):
+        targets = [tok.encode_output(text, has_context=False) + [cfg.eos_token_id] for text in candidates]
+        width = max(map(len, targets))
+        labels = torch.full((len(targets), width), -100, dtype=torch.long)
+        inputs = torch.full_like(labels, tok.pad_token_id)
+        inputs[:, 0] = tok.bos_token_id
+        for i, ids in enumerate(targets):
+            labels[i, :len(ids)] = torch.tensor(ids)
+            inputs[i, 1:len(ids)] = labels[i, :len(ids)-1]
+        cross = None
+        if a.rerank == 'conditional':
+            kv = model.encode_kana(torch.tensor([tok.encode_kana(kana)], dtype=torch.long))
+            cross = {i: (k.expand(len(targets), *k.shape[1:]), v.expand(len(targets), *v.shape[1:]))
+                     for i, (k, v) in kv.items()}
+        # Teacher forcing: score candidate tokens and EOS, ignoring right padding.
+        logits, _ = model(inputs, cross_kv=cross)
+        losses = torch.nn.functional.cross_entropy(logits.transpose(1, 2), labels, reduction='none')
+        return candidates[losses.sum(dim=1).argmin().item()]
+
+    if convert('ニホンゴ') != ('日本語', True):
+        raise RuntimeError('unexpected smoke conversion')
+    if a.rerank and rerank('ニホンゴ', ['二本語', '日本語']) != '日本語':
+        raise RuntimeError('unexpected smoke ranking')
     totals = {}
     for row in json.loads(a.report.read_text(encoding='utf-8'))['rows']:
         kana = traces[row['keys']].translate(KATA)
         start = perf_counter()
-        text, eos = convert(kana)
+        if a.rerank:
+            if row.get('engine_only') is not True or not row['candidates']:
+                p.error('reranking requires engine-only whole-reading candidate reports')
+            text, eos = rerank(kana, list(dict.fromkeys(row['candidates'][:a.depth]))), True
+        else:
+            text, eos = convert(kana)
         ms = (perf_counter() - start) * 1000
         group = row['index'].split(':')[0]
         counts, times = totals.setdefault(group, (dict(baseline=0, top1=0, gained=0, lost=0, incomplete=0), []))
         times.append(ms)
-        before, now = row['top1'], eos and text in row['expected']
+        before = row['candidates'][0] in row['expected'] if a.rerank else row['top1']
+        now = eos and text in row['expected']
         for name, value in dict(baseline=before, top1=now, gained=now and not before,
                                 lost=before and not now, incomplete=not eos).items():
             counts[name] += value
