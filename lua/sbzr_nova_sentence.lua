@@ -38,12 +38,15 @@ function M.decode(code, env, policy)
   local max_keys = policy and policy.max_keys or 48
   local max_bytes = (policy and policy.max_chars or 32) * 3
   local absolute_weight = policy and policy.absolute_weight
+  local bigrams = policy and policy.bigrams
+  local bigram_weight = policy and policy.bigram_weight or 0
   if not env.sentence_memory or #code < 8 or #code > max_keys or #code % 2 ~= 0 then return {} end
   local paths = {[0] = {{text = '', cost = 0, parts = 0, shape = ''}}}
   local first = 2
   local previous = policy and policy.incremental and env.sentence_search
   if previous and previous.policy == policy and previous.max_keys == max_keys
-      and previous.max_bytes == max_bytes and previous.absolute_weight == absolute_weight then
+      and previous.max_bytes == max_bytes and previous.absolute_weight == absolute_weight
+      and previous.bigrams == bigrams and previous.bigram_weight == bigram_weight then
     if previous.code == code then return previous.final end
     -- The last beam forbids single-token paths; it cannot serve as an
     -- intermediate beam. Reuse only unchanged, previously interior prefixes.
@@ -59,7 +62,16 @@ function M.decode(code, env, policy)
       local left = right - width
       if paths[left] then
         local entries = lookup(code:sub(left + 1, right), env)
+        local internal, heads = {}, {}
+        if bigrams then
+          for rank, entry in ipairs(entries) do
+            local text, sum = entry.text, 0
+            for i = 1, #text - 5, 3 do sum = sum + (bigrams[text:sub(i, i + 5)] or 0) end
+            internal[rank], heads[rank] = sum, text:sub(1, 3)
+          end
+        end
         for _, prefix in ipairs(paths[left]) do
+          local tail = bigrams and prefix.text:sub(-3)
           for rank, entry in ipairs(entries) do
             local text = entry.text
             if #prefix.text + #text <= max_bytes then
@@ -67,8 +79,12 @@ function M.decode(code, env, policy)
               -- even when that entry is much rarer than a competing segmentation.
               local lexical_cost = absolute_weight and math.max(0, -8 - entry.weight) * absolute_weight
                 or math.max(0, entries[1].weight - entry.weight) * 0.45
+              local bonus = 0
+              if bigrams then
+                bonus = bigram_weight * (internal[rank] + (bigrams[tail .. heads[rank]] or 0))
+              end
               nexts[#nexts + 1] = {text = prefix.text .. text,
-                cost = prefix.cost + 0.22 + lexical_cost
+                cost = prefix.cost + 0.22 + lexical_cost - bonus
                   + math.log(rank) * 0.10 + math.abs(#text / 3 - width / 2) * 0.95
                   + (width == 2 and 0.48 or (width > 4 and 0.65 or 0)),
                 parts = prefix.parts + 1, shape = prefix.shape .. width}
@@ -96,7 +112,8 @@ function M.decode(code, env, policy)
   if policy and policy.incremental then
     paths[#code] = nil
     env.sentence_search = {code = code, paths = paths, final = final, policy = policy,
-      max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight}
+      max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight,
+      bigrams = bigrams, bigram_weight = bigram_weight}
   end
   return final
 end

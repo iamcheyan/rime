@@ -11,6 +11,20 @@ function M.init(env)
     env.search_policy = {max_keys = 112, max_chars = 65, absolute_weight = 0.30,
       incremental = cfg:get_string('blind_probe/incremental') ~= 'false'}
   end
+  local prior = cfg:get_string('blind_probe/bigram_file')
+  if env.search_policy and prior then
+    local file = io.open(prior, 'r')
+    if file then
+      local pairs = {}
+      for line in file:lines() do
+        local key, weight = line:match('^(......)\t([0-9.]+)$')
+        if key and tonumber(weight) then pairs[key] = tonumber(weight) end
+      end
+      file:close()
+      env.search_policy.bigrams = pairs
+      env.search_policy.bigram_weight = math.min(1, math.max(0, tonumber(cfg:get_string('blind_probe/bigram_weight')) or 0.12))
+    end
+  end
   env.score_limit = math.max(2, math.min(6, cfg:get_int('blind_probe/score_limit') or 2))
   env.max_score_keys = math.max(8, math.min(48, cfg:get_int('blind_probe/max_score_keys') or 12))
   env.wait_ms = math.max(0, math.min(16, cfg:get_int('blind_probe/wait_ms') or 0))

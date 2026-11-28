@@ -47,4 +47,14 @@ baseline.absolute_weight = 0.8
 local a, b = decoder.decode('abcdefghabcd', cached, policy), decoder.decode('abcdefghabcd', fresh, baseline)
 assert(#a == #b)
 for i, row in ipairs(a) do assert(row.text == b[i].text and row.cost == b[i].cost) end
-print('Incremental parity passed (extension, repeat, backspace, replacement, unreachable path, policy change)')
+local pairs = {['你好'] = 3, ['好吗'] = 4, ['吗呀'] = 2}
+policy.bigrams, baseline.bigrams = pairs, pairs
+for _, weight in ipairs({0.16, 0.3, 0}) do
+  policy.bigram_weight, baseline.bigram_weight = weight, weight
+  for _, keys in ipairs(inputs) do
+    local x, y = decoder.decode(keys, cached, policy), decoder.decode(keys, fresh, baseline)
+    assert(#x == #y, keys)
+    for i, row in ipairs(x) do assert(row.text == y[i].text and row.cost == y[i].cost, keys) end
+  end
+end
+print('Incremental parity passed (extension, editing, lexical and bigram policy changes)')
