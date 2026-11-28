@@ -22,7 +22,8 @@ def main():
                               timeout=30, env={**base_env, **env})
 
     results = []
-    for flags in ({'NOVA_LATTICE_NO_MEMO': '1'}, {}, {'NOVA_LATTICE_PRUNE_DEAD': '1'}):
+    for flags in ({'NOVA_LATTICE_NO_MEMO': '1'}, {}, {'NOVA_LATTICE_PRUNE_DEAD': '1'},
+                  {'NOVA_LATTICE_PRUNE_DEAD': '1', 'NOVA_LATTICE_PROGRESS_BEAM': '1'}):
         result = run(fixture, **flags)
         assert result.returncode == 0, result.stderr
         rows = [line.split('\t') for line in result.stdout.splitlines()]
@@ -31,7 +32,7 @@ def main():
         assert rows[1][0] == 'ijklmnop' and rows[1][2:] == []
         assert rows[2][0] == 'qrstuvwx' and rows[2][2:] == ['你好世界']
         results.append([(row[0], row[2:]) for row in rows])
-    assert results[0] == results[1] == results[2]
+    assert all(result == results[0] for result in results[1:])
     accepted = run(fixture, NOVA_LATTICE_DUMP_ACCEPTED='1')
     assert accepted.returncode == 0 and accepted.stdout == fixture
     scoring = run('你好世界\n你好世界\n', NOVA_LATTICE_SCORE_TEXT='1')

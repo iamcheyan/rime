@@ -70,6 +70,7 @@ public:
   }
   std::vector<Hyp> decode(const std::vector<std::vector<Edge>> &graph, int beam) {
     const int length = graph.size() - 1;
+    const bool progress_beam = std::getenv("NOVA_LATTICE_PROGRESS_BEAM") != nullptr;
     const bool memoize = std::getenv("NOVA_LATTICE_NO_MEMO") == nullptr;
     const bool prune_dead = std::getenv("NOVA_LATTICE_PRUNE_DEAD") != nullptr;
     std::vector<bool> reaches_end(graph.size(), false);
@@ -126,8 +127,13 @@ public:
       active.clear();
       std::set<std::string> seen;
       std::map<std::pair<int, int>, int> nodes;
+      std::map<int, int> progress;
       for (auto &step : proposed) {
         auto &h = step.hyp;
+        // At one character depth, different consumed key positions must not
+        // compete for the entire beam. Pending words belong to their end bucket.
+        const int bucket = h.edge ? h.end : h.pos;
+        if (progress_beam && progress[bucket] >= beam) continue;
         const std::string key = h.text + ":" + std::to_string(h.pos) + ":" +
           std::to_string(h.end) + ":" + std::to_string(h.at) + ":" + (h.edge ? h.edge->text : "");
         if (!seen.insert(key).second) continue;
@@ -136,7 +142,8 @@ public:
         if (it->second < 0) continue;
         h.node = it->second;
         active.push_back(std::move(h));
-        if ((int)active.size() == beam) break;
+        ++progress[bucket];
+        if ((int)active.size() == (progress_beam ? beam * 8 : beam)) break;
       }
     }
     std::sort(completed.begin(), completed.end(), [](const Hyp &a, const Hyp &b) {
