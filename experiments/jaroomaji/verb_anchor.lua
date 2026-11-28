@@ -56,7 +56,14 @@ function M.keep_source(entries, reading, original, proposed)
     if ends(reading, entry.reading) then
       local source_ok, model_ok = false, false
       for text in pairs(entry.texts) do
-        source_ok = source_ok or ends(original, text)
+        if ends(original, text) then
+          local prefix = original:sub(1, #original - #text)
+          -- Require an identical nonempty left side and equal UTF-8 byte
+          -- length: this guard only covers a local same-width substitution,
+          -- never a correction of an earlier segmentation or omitted word.
+          source_ok = source_ok or (#prefix > 0 and #original == #proposed and
+            proposed:sub(1, #prefix) == prefix)
+        end
         model_ok = model_ok or ends(proposed, text)
       end
       -- Only the longest recognized reading is relevant. If two legal forms
