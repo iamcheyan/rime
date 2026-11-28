@@ -32,6 +32,12 @@
 
 `test_audit_variants.py` 包含常用写法、语义同音词、活用差异及未知词保护，不修改日用方案或冻结参考。
 
+### 长度与汉字比例校准、Diphylleia 轮询重测
+
+`score_calibration_probe.py ENGINE MANIFEST GSD_DEV REPORT TRACE` 只在 GSD dev 390 条选累计模型分数的长度归一化和汉字数奖励／惩罚。Cymbidium 选中不改分；Diphylleia 选中每个汉字惩罚 0.25，在 dev 181→187，但 v2 短句 192→193、长文 54→53，故不采用。
+
+直接完整读音的 Diphylleia 达 54/60，旧逐键桥接的 51/60 不能视作模型判断力不足。将修复后的精确轮询滤镜用于束宽 4 沙箱，v2 连跑两次均短句 192/200、长文 54/60，短句逐键 P95 5.18–5.97 ms、长文 10.90–11.01 ms，完整性脚本返回 0。**这仍不是发布通过**：v2 已用于开发诊断；同时既有 104 项回归只有 102 项通过，`madakiteimasen` 仍输出语义不同的「着て」，另有リンゴ表记参考差异。未部署。下一步应解决回归保护并另冻结新样本验收。
+
 ## 验收样本预检
 
 先用与候选引擎无关的 SudachiPy 0.6.10 / SudachiDict-core 20260428 检查草稿：`python3 audit_release_drafts.py daily.tsv long.tsv audit.json`。预检列出空格、重复按键和读音不一致的条目；不能替代对自然度、罗马字和每个表记变体的逐条校对。未经复核的条目不进入冻结验收集，也不根据试跑候选反过来改答案。
