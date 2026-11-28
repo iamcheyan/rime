@@ -220,6 +220,20 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 复现：对实验 12 的同一组文件运行 `azookey_probe.py corroboration FIXTURES EXPORTED DIPHYLLEIA CYMBIDIUM DICTIONARY ZENZ`。与覆盖实验共用读音、参考及行号校验。
 
+## 优化实验 14：单模型 CTC 前向总概率重排
+
+应实验 13 的结论，不加另一个模型。`ctc_internal_probe.py ENGINE CTC_SCORER CYMBIDIUM_MANIFEST GSD_DEV V3_DIR` 先用 Cymbidium 生成固定前六候选，再用相同模型的 CTC 前向算法累计每个候选 token 序列的对齐概率，而非直接采用束搜索名次。评分不读参考；并列沿用原次序，缺失候选分数不能促成提升。先在校验散列的 GSD dev 390 条上测试固定规则，再跑 v3 显式假名诊断；不扫权重或阈值。GSD 读音由 Sudachi 生成，其命中率不与 v3 横比。
+
+| 数据 | 束搜索首选 | 前向重排首选 | 改动 | 新正确 / 新错误 | 额外评分 P95 |
+|---|---:|---:|---:|---:|---:|
+| GSD dev | 186/390 | 186/390 | 1 | 0 / 0 | 8.76 ms |
+| v3 短句 | 174/200 | 174/200 | 0 | 0 / 0 | 4.00 ms |
+| v3 长文 | 41/60 | 41/60 | 0 | 0 / 0 | 7.77 ms |
+
+650 条原首选均可评分。没有发现任何新增正确首选：对固定前六重新累计同一模型的对齐概率，并未提供所需的词义区分。当前探针会额外运行同一模型的编码，不复用已有推理结果；表中计时是额外离线评分、不是 Rime 逐键延迟，即便未来省掉重复编码，也没有本次数据支持接入。结果保留为排除依据，不部署；下一轮应验证来自模型之外但无需第二条推理路径的新排序信号。
+
+原始输出：`~/development/nova-ime/jp-bench/ctc-internal-EUMK.jsonl`。评分器构建说明见 [SETSUNA.md](SETSUNA.md)。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
