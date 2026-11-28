@@ -15,6 +15,8 @@ function M.init(env)
     env.search_policy.beam = math.max(1, math.min(96, cfg:get_int('blind_probe/beam') or 36))
     env.search_policy.options = math.max(1, math.min(24, cfg:get_int('blind_probe/options') or 6))
     env.search_policy.per_shape = math.max(1, math.min(24, cfg:get_int('blind_probe/per_shape') or 5))
+    local recombine = cfg:get_int('blind_probe/recombine')
+    if recombine and recombine > 0 then env.search_policy.recombine = math.min(24, recombine) end
     local per_tail = cfg:get_int('blind_probe/per_tail')
     if per_tail and per_tail > 0 then env.search_policy.per_tail = math.min(24, per_tail) end
     env.search_policy.lookahead = math.max(0, math.min(1, tonumber(cfg:get_string('blind_probe/lookahead')) or 0))

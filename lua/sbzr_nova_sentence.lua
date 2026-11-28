@@ -58,6 +58,7 @@ function M.decode(code, env, policy)
   local per_shape = policy and policy.per_shape or default_per_shape
   local per_tail = policy and policy.per_tail
   local per_head = policy and policy.per_head
+  local recombine = policy and policy.recombine
   local lookahead = bigrams and (policy.lookahead or 0) or 0
   local horizon = lookahead > 0 and 8 or 0
   local trace = policy and policy.trace
@@ -68,7 +69,8 @@ function M.decode(code, env, policy)
       and previous.trigram_weight == trigram_weight and previous.beam == beam
       and previous.options == options and previous.per_shape == per_shape
       and previous.per_tail == per_tail and previous.per_head == per_head
-      and previous.reverse == reverse and previous.lookahead == lookahead then
+      and previous.reverse == reverse and previous.lookahead == lookahead
+      and previous.recombine == recombine then
     if previous.code == code then return previous.final end
     -- The last beam forbids single-token paths; it cannot serve as an
     -- intermediate beam. Reuse only unchanged, previously interior prefixes.
@@ -168,11 +170,17 @@ function M.decode(code, env, policy)
       return a.text < b.text
     end)
     local kept, seen, counts, groups = {}, {}, {}, {}
-    local diversify = (per_head or per_tail) and right < #code
+    local diversify = (recombine or per_head or per_tail) and right < #code
     local function retain(limit_group)
       for _, row in ipairs(nexts) do
-        local group = limit_group and (per_head and row.text:sub(1, 6) or row.text:sub(-6))
-        if (not group or (groups[group] or 0) < (per_head or per_tail))
+        local group
+        if limit_group then
+          -- Future costs depend on the last two characters; length also
+          -- matters for the output limit. Preserve alternatives per state.
+          group = recombine and (#row.text .. ':' .. row.text:sub(-6))
+            or (per_head and row.text:sub(1, 6) or row.text:sub(-6))
+        end
+        if (not group or (groups[group] or 0) < (recombine or per_head or per_tail))
             and (counts[row.shape] or 0) < per_shape and not seen[row.text]
             and (right < #code or row.parts > 1) then
           seen[row.text] = true
@@ -203,7 +211,7 @@ function M.decode(code, env, policy)
       max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight,
       bigrams = bigrams, bigram_weight = bigram_weight, trigram_weight = trigram_weight,
       beam = beam, options = options, per_shape = per_shape, per_tail = per_tail, per_head = per_head, reverse = reverse,
-      lookahead = lookahead}
+      lookahead = lookahead, recombine = recombine}
   end
   return final
 end

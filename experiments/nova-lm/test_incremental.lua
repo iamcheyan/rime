@@ -72,7 +72,7 @@ local reversed = decoder.decode('abcdefgh', cached, {
   reverse = true, bigrams = {['吗好你'] = 2, ['呀吗好'] = 5}, trigram_weight = 0.25,
 })
 assert(math.abs(cost(reversed, '44') - cost(with, '44')) < 1e-9)
-for _, field in ipairs({'per_head', 'per_tail'}) do
+for _, field in ipairs({'per_head', 'per_tail', 'recombine'}) do
   policy[field], baseline[field] = 1, 1
   for _, keys in ipairs(inputs) do
     local x, y = decoder.decode(keys, cached, policy), decoder.decode(keys, fresh, baseline)
@@ -92,4 +92,4 @@ for _, keys in ipairs(inputs) do
     assert(row.text == y[i].text and row.cost == y[i].cost and row.shape == y[i].shape, keys)
   end
 end
-print('Incremental parity, lookahead invalidation, diversity quotas and bidirectional trigram accounting passed')
+print('Incremental parity, lookahead invalidation, diversity quotas, state recombination and bidirectional trigram accounting passed')
