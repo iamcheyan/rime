@@ -20,19 +20,28 @@ def main():
     for name in ('tatoeba', 'article', 'output'):
         p.add_argument(name, type=Path)
     p.add_argument('--trial', type=Path, help='existing external sandbox to reweight')
+    p.add_argument('--seed', default='sbzr-replay-v1', help='deterministic sample order')
+    p.add_argument('--exclude', action='append', type=Path, default=[], help='previous cases.tsv')
     args = p.parse_args()
     args.output.mkdir()
     helper = runpy.run_path(str(ROOT / 'scripts/add-shortcut-word.py'))
     charmap = helper['load_char_map']()
     derive = helper['derive_sbzr_code']
     seen = set()
+    excluded = set()
+    for path in args.exclude:
+        for line in path.read_text(encoding='utf-8').splitlines():
+            if line and not line.startswith('#'):
+                _, keys, text = line.split('\t')
+                seen.add(keys)
+                excluded.add(text)
     thresholds = {'chat': (6, 20), 'article': (12, 65)}
 
     def samples(name, sentences, count):
         rows = []
         low, high = thresholds[name]
         for text in sentences:
-            if not low <= len(text) <= high or any(c not in charmap for c in text):
+            if text in excluded or not low <= len(text) <= high or any(c not in charmap for c in text):
                 continue
             words = [piece for w in jieba.cut(text, HMM=False) for piece in (list(w) if len(w) > 4 else [w])]
             keys = ''.join(derive(w, charmap) for w in words)
@@ -46,7 +55,7 @@ def main():
 
     with bz2.open(args.tatoeba, 'rt', encoding='utf-8') as src:
         corpus = sorted({re.sub(r'[。！？]$', '', row.rstrip().split('\t', 2)[-1]) for row in src},
-                        key=lambda text: hashlib.sha256(('sbzr-replay-v1:' + text).encode()).digest())
+                        key=lambda text: hashlib.sha256((args.seed + ':' + text).encode()).digest())
     article = re.sub(r'```.*?```', '', args.article.read_text(encoding='utf-8'), flags=re.S)
     article = re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', article)
     passages = re.findall(rf'{HAN}(?:{HAN}|[，、；：])*{HAN}(?=[。！？])', article)
