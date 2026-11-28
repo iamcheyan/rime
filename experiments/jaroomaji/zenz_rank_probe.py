@@ -6,12 +6,21 @@ import math
 from pathlib import Path
 import subprocess
 
+from fusion_probe import decode
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('scorer', 'model', 'baseline', 'alternate', 'trace'):
         parser.add_argument(name, type=Path)
+    parser.add_argument('--depth', type=int, choices=(1, 2, 4), default=1,
+                        help='per-engine candidate depth; >1 requires whole-reading engine-only reports')
+    parser.add_argument('--engine', type=Path, help='generate whole-reading candidates using Setsuna')
+    parser.add_argument('--manifests', nargs=2, type=Path, metavar=('BASE', 'ALT'),
+                        help='manifests for --engine; positional reports supply keys and references')
     a = parser.parse_args()
+    if bool(a.engine) != bool(a.manifests):
+        parser.error('--engine and --manifests must be supplied together')
     trace = {}
     for line in a.trace.read_text(encoding='utf-8').splitlines():
         if line.startswith('reading\t'):
@@ -20,20 +29,25 @@ def main():
                 parser.error(f'inconsistent reading: {key}')
     kata = str.maketrans({cp: cp + 96 for cp in range(0x3041, 0x3097)})
     base, other = [json.loads(p.read_text(encoding='utf-8'))['rows'] for p in (a.baseline, a.alternate)]
-    requests = []
     for x, y in zip(base, other, strict=True):
         for key in ('index', 'keys', 'expected'):
             if x[key] != y[key]:
                 parser.error('reports are not paired')
-        # Stop at partial or non-Japanese fallback candidates instead of scoring fragments.
-        # For these reports the first candidate is always a whole model result.
-        c = list(dict.fromkeys([x['candidates'][0], y['candidates'][0]]))
+    if not base:
+        parser.error('empty reports')
+    if a.engine:
+        readings = [dict(id=i, reading=trace[x['keys']]) for i, x in enumerate(base)]
+        for report, manifest in zip((base, other), a.manifests, strict=True):
+            for x, generated in zip(report, decode(a.engine.resolve(), manifest.resolve(), readings), strict=True):
+                x.update(engine_only=True, candidates=generated['candidates'])
+    requests = []
+    for x, y in zip(base, other, strict=True):
+        if a.depth > 1 and not (x.get('engine_only') is True and y.get('engine_only') is True):
+            parser.error('expanded pools require engine-only reports, not mixed Rime fallback candidates')
+        c = list(dict.fromkeys(x['candidates'][:a.depth] + y['candidates'][:a.depth]))
         reading = trace[x['keys']].translate(kata)
         requests.append((x['index'].split(':')[0], reading, c, set(x['expected'])))
-    if not requests:
-        parser.error('empty reports')
-    # Agreements do not need rescoring.
-    changed = [r for r in requests if len(r[2]) == 2]
+    changed = [r for r in requests if len(r[2]) > 1]
     lines = []
     for _, reading, candidates, _ in changed:
         values = [reading, *candidates]
@@ -49,17 +63,18 @@ def main():
     scored = iter(rows)
     totals, timings = {}, {}
     for group, _, candidates, gold in requests:
-        stats = totals.setdefault(group, dict(cases=0, baseline=0, reranked=0, gained=0, lost=0, disagreements=0))
+        stats = totals.setdefault(group, dict(cases=0, baseline=0, reranked=0, gained=0, lost=0, scored_cases=0))
         before = candidates[0] in gold
         winner = candidates[0]
-        if len(candidates) == 2:
-            ms, s1, s2 = map(float, next(scored).split('\t'))
-            if not all(map(math.isfinite, (ms, s1, s2))):
-                raise RuntimeError('non-finite timing or score')
+        if len(candidates) > 1:
+            ms, *scores = map(float, next(scored).split('\t'))
+            if len(scores) != len(candidates) or not all(map(math.isfinite, [ms, *scores])):
+                raise RuntimeError('missing or non-finite timing or score')
             timings.setdefault(group, []).append(ms)
-            stats['disagreements'] += 1
-            winner = candidates[int(s2 > s1)]
+            stats['scored_cases'] += 1
+            winner = candidates[max(range(len(scores)), key=scores.__getitem__)]
         after = winner in gold
+        stats['covered'] = stats.get('covered', 0) + bool(gold.intersection(candidates))
         stats['cases'] += 1
         stats['baseline'] += before
         stats['reranked'] += after
@@ -67,7 +82,7 @@ def main():
         stats['lost'] += before and not after
     for group, stats in totals.items():
         ms = sorted(timings.get(group, []))
-        stats['scoring_p95_ms_on_disagreements'] = round(ms[math.ceil(.95 * len(ms)) - 1], 3) if ms else None
+        stats['scoring_p95_ms_on_scored_cases'] = round(ms[math.ceil(.95 * len(ms)) - 1], 3) if ms else None
     print(json.dumps(totals))
 
 
