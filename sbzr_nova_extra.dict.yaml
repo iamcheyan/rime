@@ -86,6 +86,8 @@ use_preset_vocabulary: false
 豆瓣评分	dbpf	100
 也有可能	yykn	100
 我今天	wjtm	100
+# Keep the common opening reachable when typed as 我｜今天.
+我今天	wojntm	6500
 看到这个	kdzg	100
 万笔	wjbi	100
 都有可能	dykn	100
