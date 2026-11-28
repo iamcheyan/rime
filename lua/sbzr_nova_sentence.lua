@@ -1,7 +1,8 @@
 -- Bounded full-coverage SBZR decoder. No new codes or free-form generation.
 local M = {}
 local widths = {2, 4, 6, 8}
-local beam, options = 10, 6
+local beam, options = 36, 6
+local per_shape = 5
 
 function M.init(env)
   env.sentence_memory = Memory(env.engine, env.engine.schema, 'translator')
@@ -23,7 +24,7 @@ local function lookup(code, env)
     for e in memory:iter_dict() do
       if not seen[e.text] and e.text:match('^[\228-\233\128-\191]+$') and #e.text % 3 == 0 then
         seen[e.text] = true
-        entries[#entries + 1] = e.text
+        entries[#entries + 1] = {text = e.text, weight = e.weight}
         if #entries == options then break end
       end
     end
@@ -35,7 +36,7 @@ end
 
 function M.decode(code, env)
   if not env.sentence_memory or #code < 8 or #code > 48 or #code % 2 ~= 0 then return {} end
-  local paths = {[0] = {{text = '', cost = 0, parts = 0}}}
+  local paths = {[0] = {{text = '', cost = 0, parts = 0, shape = ''}}}
   for right = 2, #code, 2 do
     local nexts = {}
     for _, width in ipairs(widths) do
@@ -43,11 +44,14 @@ function M.decode(code, env)
       if paths[left] then
         local entries = lookup(code:sub(left + 1, right), env)
         for _, prefix in ipairs(paths[left]) do
-          for rank, text in ipairs(entries) do
+          for rank, entry in ipairs(entries) do
+            local text = entry.text
             if #prefix.text + #text <= 96 then
               nexts[#nexts + 1] = {text = prefix.text .. text,
-                cost = prefix.cost + 0.8 + math.log(rank) * 0.55,
-                parts = prefix.parts + 1}
+                cost = prefix.cost + 0.22 + math.max(0, entries[1].weight - entry.weight) * 0.45
+                  + math.log(rank) * 0.10 + math.abs(#text / 3 - width / 2) * 0.95
+                  + (width == 2 and 0.48 or (width > 4 and 0.65 or 0)),
+                parts = prefix.parts + 1, shape = prefix.shape .. width}
             end
           end
         end
@@ -57,10 +61,11 @@ function M.decode(code, env)
       if a.cost ~= b.cost then return a.cost < b.cost end
       return a.text < b.text
     end)
-    local kept, seen = {}, {}
+    local kept, seen, counts = {}, {}, {}
     for _, row in ipairs(nexts) do
-      if not seen[row.text] and (right < #code or row.parts > 1) then
+      if (counts[row.shape] or 0) < per_shape and not seen[row.text] and (right < #code or row.parts > 1) then
         seen[row.text] = true
+        counts[row.shape] = (counts[row.shape] or 0) + 1
         kept[#kept + 1] = row
         if #kept == beam then break end
       end

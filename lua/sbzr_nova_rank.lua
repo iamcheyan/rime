@@ -44,12 +44,14 @@ function M.func(input, env)
   end
   local first, positions, texts, seen = {}, {}, {}, {}
   local long = #code >= 8 and #code % 2 == 0
-  local score_limit = long and 3 or limit
+  local score_limit = long and (#code <= 16 and 12 or 4) or limit
   local function flush()
     if long and #texts > 0 then
+      local shapes = {}
       for _, row in ipairs(sentence.decode(code, env)) do
         if #texts >= score_limit then break end
-        if #row.text == #texts[1] and not seen[row.text] then
+        if #row.text >= 12 and not seen[row.text] and (shapes[row.shape] or 0) < 2 then
+          shapes[row.shape] = (shapes[row.shape] or 0) + 1
           seen[row.text] = true
           first[#first + 1] = Candidate('nova_sentence', 0, #code, row.text, '〔组句〕')
           positions[#positions + 1] = #first
@@ -62,7 +64,7 @@ function M.func(input, env)
       if ok and type(scores) == 'table' then
         local best = 1
         for i = 2, #texts do
-          if (not long or #texts[i] == #texts[1]) and scores[i] and scores[best] and scores[i] > scores[best] then
+          if scores[i] and scores[best] and scores[i] > scores[best] then
             best = i
           end
         end
@@ -81,10 +83,16 @@ function M.func(input, env)
         end
         -- Keep full-sentence alternatives together before partial candidates.
         local emitted = {}
-        for _, i in ipairs(positions) do
+        local order = {}
+        for j, i in ipairs(positions) do
           emitted[i] = true
-          if i ~= p then yield(first[i]) end
+          if i ~= p then order[#order + 1] = j end
         end
+        table.sort(order, function(a, b)
+          if scores[a] ~= scores[b] then return scores[a] > scores[b] end
+          return a < b
+        end)
+        for _, j in ipairs(order) do yield(first[positions[j]]) end
         for i, c in ipairs(first) do
           if not emitted[i] then yield(c) end
         end
