@@ -16,11 +16,16 @@ use_preset_vocabulary: false
 おきますか	o ki ma su ka	66500
 おきません	o ki ma se nn	66500
 おきませんでした	o ki ma se nn de si ta	66500
+していた	si te i ta	71000
+していない	si te i na i	71000
+していなかった	si te i na ka xtu ta	71000
 しています	si te i ma su	71000
 していません	si te i ma se nn	71000
+している	si te i ru	71000
 しておいて	si te o i te	71000
 しておきます	si te o ki ma su	71000
 してください	si te ku da sa i	71000
+してはいない	si te ha i na i	71000
 してみます	si te mi ma su	71000
 しました	si ma si ta	71000
 しましょう	si ma syo u	71000
@@ -32,11 +37,16 @@ use_preset_vocabulary: false
 みますか	mi ma su ka	67500
 みません	mi ma se nn	67500
 みませんでした	mi ma se nn de si ta	67500
+乗っていた	no xtu te i ta	67500
+乗っていない	no xtu te i na i	67500
+乗っていなかった	no xtu te i na ka xtu ta	67500
 乗っています	no xtu te i ma su	67500
 乗っていません	no xtu te i ma se nn	67500
+乗っている	no xtu te i ru	67500
 乗っておいて	no xtu te o i te	67500
 乗っておきます	no xtu te o ki ma su	67500
 乗ってください	no xtu te ku da sa i	67500
+乗ってはいない	no xtu te ha i na i	67500
 乗ってみます	no xtu te mi ma su	67500
 乗りました	no ri ma si ta	67500
 乗りましょう	no ri ma syo u	67500
@@ -48,28 +58,43 @@ use_preset_vocabulary: false
 休みますか	ya su mi ma su ka	67500
 休みません	ya su mi ma se nn	67500
 休みませんでした	ya su mi ma se nn de si ta	67500
+休んでいた	ya su nn de i ta	67500
+休んでいない	ya su nn de i na i	67500
+休んでいなかった	ya su nn de i na ka xtu ta	67500
 休んでいます	ya su nn de i ma su	67500
 休んでいません	ya su nn de i ma se nn	67500
+休んでいる	ya su nn de i ru	67500
 休んでおいて	ya su nn de o i te	67500
 休んでおきます	ya su nn de o ki ma su	67500
 休んでください	ya su nn de ku da sa i	67500
+休んではいない	ya su nn de ha i na i	67500
 休んでみます	ya su nn de mi ma su	67500
 会いました	a i ma si ta	67500
 会いましょう	a i ma syo u	67500
 会いますか	a i ma su ka	67500
 会いません	a i ma se nn	67500
 会いませんでした	a i ma se nn de si ta	67500
+会っていた	a xtu te i ta	67500
+会っていない	a xtu te i na i	67500
+会っていなかった	a xtu te i na ka xtu ta	67500
 会っています	a xtu te i ma su	67500
 会っていません	a xtu te i ma se nn	67500
+会っている	a xtu te i ru	67500
 会っておいて	a xtu te o i te	67500
 会っておきます	a xtu te o ki ma su	67500
 会ってください	a xtu te ku da sa i	67500
+会ってはいない	a xtu te ha i na i	67500
 会ってみます	a xtu te mi ma su	67500
+伝えていた	tu ta e te i ta	67500
+伝えていない	tu ta e te i na i	67500
+伝えていなかった	tu ta e te i na ka xtu ta	67500
 伝えています	tu ta e te i ma su	67500
 伝えていません	tu ta e te i ma se nn	67500
+伝えている	tu ta e te i ru	67500
 伝えておいて	tu ta e te o i te	67500
 伝えておきます	tu ta e te o ki ma su	67500
 伝えてください	tu ta e te ku da sa i	67500
+伝えてはいない	tu ta e te ha i na i	67500
 伝えてみます	tu ta e te mi ma su	67500
 伝えました	tu ta e ma si ta	67500
 伝えましょう	tu ta e ma syo u	67500
@@ -81,17 +106,27 @@ use_preset_vocabulary: false
 住みますか	su mi ma su ka	67500
 住みません	su mi ma se nn	67500
 住みませんでした	su mi ma se nn de si ta	67500
+住んでいた	su nn de i ta	67500
+住んでいない	su nn de i na i	67500
+住んでいなかった	su nn de i na ka xtu ta	67500
 住んでいます	su nn de i ma su	67500
 住んでいません	su nn de i ma se nn	67500
+住んでいる	su nn de i ru	67500
 住んでおいて	su nn de o i te	67500
 住んでおきます	su nn de o ki ma su	67500
 住んでください	su nn de ku da sa i	67500
+住んではいない	su nn de ha i na i	67500
 住んでみます	su nn de mi ma su	67500
+作っていた	tu ku xtu te i ta	67500
+作っていない	tu ku xtu te i na i	67500
+作っていなかった	tu ku xtu te i na ka xtu ta	67500
 作っています	tu ku xtu te i ma su	67500
 作っていません	tu ku xtu te i ma se nn	67500
+作っている	tu ku xtu te i ru	67500
 作っておいて	tu ku xtu te o i te	67500
 作っておきます	tu ku xtu te o ki ma su	67500
 作ってください	tu ku xtu te ku da sa i	67500
+作ってはいない	tu ku xtu te ha i na i	67500
 作ってみます	tu ku xtu te mi ma su	67500
 作りました	tu ku ri ma si ta	67500
 作りましょう	tu ku ri ma syo u	67500
@@ -103,83 +138,123 @@ use_preset_vocabulary: false
 使いますか	tu ka i ma su ka	67500
 使いません	tu ka i ma se nn	67500
 使いませんでした	tu ka i ma se nn de si ta	67500
+使っていた	tu ka xtu te i ta	67500
+使っていない	tu ka xtu te i na i	67500
+使っていなかった	tu ka xtu te i na ka xtu ta	67500
 使っています	tu ka xtu te i ma su	67500
 使っていません	tu ka xtu te i ma se nn	67500
+使っている	tu ka xtu te i ru	67500
 使っておいて	tu ka xtu te o i te	67500
 使っておきます	tu ka xtu te o ki ma su	67500
 使ってください	tu ka xtu te ku da sa i	67500
+使ってはいない	tu ka xtu te ha i na i	67500
 使ってみます	tu ka xtu te mi ma su	67500
+借りていた	ka ri te i ta	67500
+借りていない	ka ri te i na i	67500
+借りていなかった	ka ri te i na ka xtu ta	67500
 借りています	ka ri te i ma su	67500
 借りていません	ka ri te i ma se nn	67500
+借りている	ka ri te i ru	67500
 借りておいて	ka ri te o i te	67500
 借りておきます	ka ri te o ki ma su	67500
 借りてください	ka ri te ku da sa i	67500
+借りてはいない	ka ri te ha i na i	67500
 借りてみます	ka ri te mi ma su	67500
 借りました	ka ri ma si ta	67500
 借りましょう	ka ri ma syo u	67500
 借りますか	ka ri ma su ka	67500
 借りません	ka ri ma se nn	67500
 借りませんでした	ka ri ma se nn de si ta	67500
+働いていた	ha ta ra i te i ta	67500
+働いていない	ha ta ra i te i na i	67500
+働いていなかった	ha ta ra i te i na ka xtu ta	67500
 働いています	ha ta ra i te i ma su	67500
 働いていません	ha ta ra i te i ma se nn	67500
+働いている	ha ta ra i te i ru	67500
 働いておいて	ha ta ra i te o i te	67500
 働いておきます	ha ta ra i te o ki ma su	67500
 働いてください	ha ta ra i te ku da sa i	67500
+働いてはいない	ha ta ra i te ha i na i	67500
 働いてみます	ha ta ra i te mi ma su	67500
 働きました	ha ta ra ki ma si ta	67500
 働きましょう	ha ta ra ki ma syo u	67500
 働きますか	ha ta ra ki ma su ka	67500
 働きません	ha ta ra ki ma se nn	67500
 働きませんでした	ha ta ra ki ma se nn de si ta	67500
+入っていた	ha i xtu te i ta	67500
+入っていない	ha i xtu te i na i	67500
+入っていなかった	ha i xtu te i na ka xtu ta	67500
 入っています	ha i xtu te i ma su	67500
 入っていません	ha i xtu te i ma se nn	67500
+入っている	ha i xtu te i ru	67500
 入っておいて	ha i xtu te o i te	67500
 入っておきます	ha i xtu te o ki ma su	67500
 入ってください	ha i xtu te ku da sa i	67500
+入ってはいない	ha i xtu te ha i na i	67500
 入ってみます	ha i xtu te mi ma su	67500
 入りました	ha i ri ma si ta	67500
 入りましょう	ha i ri ma syo u	67500
 入りますか	ha i ri ma su ka	67500
 入りません	ha i ri ma se nn	67500
 入りませんでした	ha i ri ma se nn de si ta	67500
+出していた	da si te i ta	67500
+出していない	da si te i na i	67500
+出していなかった	da si te i na ka xtu ta	67500
 出しています	da si te i ma su	67500
 出していません	da si te i ma se nn	67500
+出している	da si te i ru	67500
 出しておいて	da si te o i te	67500
 出しておきます	da si te o ki ma su	67500
 出してください	da si te ku da sa i	67500
+出してはいない	da si te ha i na i	67500
 出してみます	da si te mi ma su	67500
 出しました	da si ma si ta	67500
 出しましょう	da si ma syo u	67500
 出しますか	da si ma su ka	67500
 出しません	da si ma se nn	67500
 出しませんでした	da si ma se nn de si ta	67500
+出ていた	de te i ta	67500
+出ていない	de te i na i	67500
+出ていなかった	de te i na ka xtu ta	67500
 出ています	de te i ma su	67500
 出ていません	de te i ma se nn	67500
+出ている	de te i ru	67500
 出ておいて	de te o i te	67500
 出ておきます	de te o ki ma su	67500
 出てください	de te ku da sa i	67500
+出てはいない	de te ha i na i	67500
 出てみます	de te mi ma su	67500
 出ました	de ma si ta	67500
 出ましょう	de ma syo u	67500
 出ますか	de ma su ka	67500
 出ません	de ma se nn	67500
 出ませんでした	de ma se nn de si ta	67500
+分かっていた	wa ka xtu te i ta	67500
+分かっていない	wa ka xtu te i na i	67500
+分かっていなかった	wa ka xtu te i na ka xtu ta	67500
 分かっています	wa ka xtu te i ma su	67500
 分かっていません	wa ka xtu te i ma se nn	67500
+分かっている	wa ka xtu te i ru	67500
 分かっておいて	wa ka xtu te o i te	67500
 分かっておきます	wa ka xtu te o ki ma su	67500
 分かってください	wa ka xtu te ku da sa i	67500
+分かってはいない	wa ka xtu te ha i na i	67500
 分かってみます	wa ka xtu te mi ma su	67500
 分かりました	wa ka ri ma si ta	67500
 分かりましょう	wa ka ri ma syo u	67500
 分かりますか	wa ka ri ma su ka	67500
 分かりません	wa ka ri ma se nn	67500
 分かりませんでした	wa ka ri ma se nn de si ta	67500
+動いていた	u go i te i ta	67500
+動いていない	u go i te i na i	67500
+動いていなかった	u go i te i na ka xtu ta	67500
 動いています	u go i te i ma su	67500
 動いていません	u go i te i ma se nn	67500
+動いている	u go i te i ru	67500
 動いておいて	u go i te o i te	67500
 動いておきます	u go i te o ki ma su	67500
 動いてください	u go i te ku da sa i	67500
+動いてはいない	u go i te ha i na i	67500
 動いてみます	u go i te mi ma su	67500
 動きました	u go ki ma si ta	67500
 動きましょう	u go ki ma syo u	67500
@@ -191,17 +266,27 @@ use_preset_vocabulary: false
 勝ちますか	ka ti ma su ka	67500
 勝ちません	ka ti ma se nn	67500
 勝ちませんでした	ka ti ma se nn de si ta	67500
+勝っていた	ka xtu te i ta	67500
+勝っていない	ka xtu te i na i	67500
+勝っていなかった	ka xtu te i na ka xtu ta	67500
 勝っています	ka xtu te i ma su	67500
 勝っていません	ka xtu te i ma se nn	67500
+勝っている	ka xtu te i ru	67500
 勝っておいて	ka xtu te o i te	67500
 勝っておきます	ka xtu te o ki ma su	67500
 勝ってください	ka xtu te ku da sa i	67500
+勝ってはいない	ka xtu te ha i na i	67500
 勝ってみます	ka xtu te mi ma su	67500
+取っていた	to xtu te i ta	67500
+取っていない	to xtu te i na i	67500
+取っていなかった	to xtu te i na ka xtu ta	67500
 取っています	to xtu te i ma su	67500
 取っていません	to xtu te i ma se nn	67500
+取っている	to xtu te i ru	67500
 取っておいて	to xtu te o i te	67500
 取っておきます	to xtu te o ki ma su	67500
 取ってください	to xtu te ku da sa i	67500
+取ってはいない	to xtu te ha i na i	67500
 取ってみます	to xtu te mi ma su	67500
 取りました	to ri ma si ta	67500
 取りましょう	to ri ma syo u	67500
@@ -213,83 +298,123 @@ use_preset_vocabulary: false
 呼びますか	yo bi ma su ka	67500
 呼びません	yo bi ma se nn	67500
 呼びませんでした	yo bi ma se nn de si ta	67500
+呼んでいた	yo nn de i ta	67500
+呼んでいない	yo nn de i na i	67500
+呼んでいなかった	yo nn de i na ka xtu ta	67500
 呼んでいます	yo nn de i ma su	67500
 呼んでいません	yo nn de i ma se nn	67500
+呼んでいる	yo nn de i ru	67500
 呼んでおいて	yo nn de o i te	67500
 呼んでおきます	yo nn de o ki ma su	67500
 呼んでください	yo nn de ku da sa i	67500
+呼んではいない	yo nn de ha i na i	67500
 呼んでみます	yo nn de mi ma su	67500
+困っていた	ko ma xtu te i ta	67500
+困っていない	ko ma xtu te i na i	67500
+困っていなかった	ko ma xtu te i na ka xtu ta	67500
 困っています	ko ma xtu te i ma su	67500
 困っていません	ko ma xtu te i ma se nn	67500
+困っている	ko ma xtu te i ru	67500
 困っておいて	ko ma xtu te o i te	67500
 困っておきます	ko ma xtu te o ki ma su	67500
 困ってください	ko ma xtu te ku da sa i	67500
+困ってはいない	ko ma xtu te ha i na i	67500
 困ってみます	ko ma xtu te mi ma su	67500
 困りました	ko ma ri ma si ta	67500
 困りましょう	ko ma ri ma syo u	67500
 困りますか	ko ma ri ma su ka	67500
 困りません	ko ma ri ma se nn	67500
 困りませんでした	ko ma ri ma se nn de si ta	67500
+始まっていた	ha zi ma xtu te i ta	67500
+始まっていない	ha zi ma xtu te i na i	67500
+始まっていなかった	ha zi ma xtu te i na ka xtu ta	67500
 始まっています	ha zi ma xtu te i ma su	67500
 始まっていません	ha zi ma xtu te i ma se nn	67500
+始まっている	ha zi ma xtu te i ru	67500
 始まっておいて	ha zi ma xtu te o i te	67500
 始まっておきます	ha zi ma xtu te o ki ma su	67500
 始まってください	ha zi ma xtu te ku da sa i	67500
+始まってはいない	ha zi ma xtu te ha i na i	67500
 始まってみます	ha zi ma xtu te mi ma su	67500
 始まりました	ha zi ma ri ma si ta	67500
 始まりましょう	ha zi ma ri ma syo u	67500
 始まりますか	ha zi ma ri ma su ka	67500
 始まりません	ha zi ma ri ma se nn	67500
 始まりませんでした	ha zi ma ri ma se nn de si ta	67500
+始めていた	ha zi me te i ta	67500
+始めていない	ha zi me te i na i	67500
+始めていなかった	ha zi me te i na ka xtu ta	67500
 始めています	ha zi me te i ma su	67500
 始めていません	ha zi me te i ma se nn	67500
+始めている	ha zi me te i ru	67500
 始めておいて	ha zi me te o i te	67500
 始めておきます	ha zi me te o ki ma su	67500
 始めてください	ha zi me te ku da sa i	67500
+始めてはいない	ha zi me te ha i na i	67500
 始めてみます	ha zi me te mi ma su	67500
 始めました	ha zi me ma si ta	67500
 始めましょう	ha zi me ma syo u	67500
 始めますか	ha zi me ma su ka	67500
 始めません	ha zi me ma se nn	67500
 始めませんでした	ha zi me ma se nn de si ta	67500
+寝ていた	ne te i ta	67500
+寝ていない	ne te i na i	67500
+寝ていなかった	ne te i na ka xtu ta	67500
 寝ています	ne te i ma su	67500
 寝ていません	ne te i ma se nn	67500
+寝ている	ne te i ru	67500
 寝ておいて	ne te o i te	67500
 寝ておきます	ne te o ki ma su	67500
 寝てください	ne te ku da sa i	67500
+寝てはいない	ne te ha i na i	67500
 寝てみます	ne te mi ma su	67500
 寝ました	ne ma si ta	67500
 寝ましょう	ne ma syo u	67500
 寝ますか	ne ma su ka	67500
 寝ません	ne ma se nn	67500
 寝ませんでした	ne ma se nn de si ta	67500
+届いていた	to do i te i ta	67500
+届いていない	to do i te i na i	67500
+届いていなかった	to do i te i na ka xtu ta	67500
 届いています	to do i te i ma su	67500
 届いていません	to do i te i ma se nn	67500
+届いている	to do i te i ru	67500
 届いておいて	to do i te o i te	67500
 届いておきます	to do i te o ki ma su	67500
 届いてください	to do i te ku da sa i	67500
+届いてはいない	to do i te ha i na i	67500
 届いてみます	to do i te mi ma su	67500
 届きました	to do ki ma si ta	67500
 届きましょう	to do ki ma syo u	67500
 届きますか	to do ki ma su ka	67500
 届きません	to do ki ma se nn	67500
 届きませんでした	to do ki ma se nn de si ta	67500
+届けていた	to do ke te i ta	67500
+届けていない	to do ke te i na i	67500
+届けていなかった	to do ke te i na ka xtu ta	67500
 届けています	to do ke te i ma su	67500
 届けていません	to do ke te i ma se nn	67500
+届けている	to do ke te i ru	67500
 届けておいて	to do ke te o i te	67500
 届けておきます	to do ke te o ki ma su	67500
 届けてください	to do ke te ku da sa i	67500
+届けてはいない	to do ke te ha i na i	67500
 届けてみます	to do ke te mi ma su	67500
 届けました	to do ke ma si ta	67500
 届けましょう	to do ke ma syo u	67500
 届けますか	to do ke ma su ka	67500
 届けません	to do ke ma se nn	67500
 届けませんでした	to do ke ma se nn de si ta	67500
+帰っていた	ka e xtu te i ta	67500
+帰っていない	ka e xtu te i na i	67500
+帰っていなかった	ka e xtu te i na ka xtu ta	67500
 帰っています	ka e xtu te i ma su	67500
 帰っていません	ka e xtu te i ma se nn	67500
+帰っている	ka e xtu te i ru	67500
 帰っておいて	ka e xtu te o i te	67500
 帰っておきます	ka e xtu te o ki ma su	67500
 帰ってください	ka e xtu te ku da sa i	67500
+帰ってはいない	ka e xtu te ha i na i	67500
 帰ってみます	ka e xtu te mi ma su	67500
 帰りました	ka e ri ma si ta	67500
 帰りましょう	ka e ri ma syo u	67500
@@ -301,17 +426,27 @@ use_preset_vocabulary: false
 待ちますか	ma ti ma su ka	71000
 待ちません	ma ti ma se nn	71000
 待ちませんでした	ma ti ma se nn de si ta	71000
+待っていた	ma xtu te i ta	71000
+待っていない	ma xtu te i na i	71000
+待っていなかった	ma xtu te i na ka xtu ta	71000
 待っています	ma xtu te i ma su	71000
 待っていません	ma xtu te i ma se nn	71000
+待っている	ma xtu te i ru	71000
 待っておいて	ma xtu te o i te	71000
 待っておきます	ma xtu te o ki ma su	71000
 待ってください	ma xtu te ku da sa i	71000
+待ってはいない	ma xtu te ha i na i	71000
 待ってみます	ma xtu te mi ma su	71000
+忘れていた	wa su re te i ta	67500
+忘れていない	wa su re te i na i	67500
+忘れていなかった	wa su re te i na ka xtu ta	67500
 忘れています	wa su re te i ma su	67500
 忘れていません	wa su re te i ma se nn	67500
+忘れている	wa su re te i ru	67500
 忘れておいて	wa su re te o i te	67500
 忘れておきます	wa su re te o ki ma su	67500
 忘れてください	wa su re te ku da sa i	67500
+忘れてはいない	wa su re te ha i na i	67500
 忘れてみます	wa su re te mi ma su	67500
 忘れました	wa su re ma si ta	67500
 忘れましょう	wa su re ma syo u	67500
@@ -323,17 +458,27 @@ use_preset_vocabulary: false
 思いますか	o mo i ma su ka	67500
 思いません	o mo i ma se nn	67500
 思いませんでした	o mo i ma se nn de si ta	67500
+思っていた	o mo xtu te i ta	67500
+思っていない	o mo xtu te i na i	67500
+思っていなかった	o mo xtu te i na ka xtu ta	67500
 思っています	o mo xtu te i ma su	67500
 思っていません	o mo xtu te i ma se nn	67500
+思っている	o mo xtu te i ru	67500
 思っておいて	o mo xtu te o i te	67500
 思っておきます	o mo xtu te o ki ma su	67500
 思ってください	o mo xtu te ku da sa i	67500
+思ってはいない	o mo xtu te ha i na i	67500
 思ってみます	o mo xtu te mi ma su	67500
+急いでいた	i so i de i ta	67500
+急いでいない	i so i de i na i	67500
+急いでいなかった	i so i de i na ka xtu ta	67500
 急いでいます	i so i de i ma su	67500
 急いでいません	i so i de i ma se nn	67500
+急いでいる	i so i de i ru	67500
 急いでおいて	i so i de o i te	67500
 急いでおきます	i so i de o ki ma su	67500
 急いでください	i so i de ku da sa i	67500
+急いではいない	i so i de ha i na i	67500
 急いでみます	i so i de mi ma su	67500
 急ぎました	i so gi ma si ta	67500
 急ぎましょう	i so gi ma syo u	67500
@@ -345,72 +490,107 @@ use_preset_vocabulary: false
 払いますか	ha ra i ma su ka	67500
 払いません	ha ra i ma se nn	67500
 払いませんでした	ha ra i ma se nn de si ta	67500
+払っていた	ha ra xtu te i ta	67500
+払っていない	ha ra xtu te i na i	67500
+払っていなかった	ha ra xtu te i na ka xtu ta	67500
 払っています	ha ra xtu te i ma su	67500
 払っていません	ha ra xtu te i ma se nn	67500
+払っている	ha ra xtu te i ru	67500
 払っておいて	ha ra xtu te o i te	67500
 払っておきます	ha ra xtu te o ki ma su	67500
 払ってください	ha ra xtu te ku da sa i	67500
+払ってはいない	ha ra xtu te ha i na i	67500
 払ってみます	ha ra xtu te mi ma su	67500
 持ちました	mo ti ma si ta	67500
 持ちましょう	mo ti ma syo u	67500
 持ちますか	mo ti ma su ka	67500
 持ちません	mo ti ma se nn	67500
 持ちませんでした	mo ti ma se nn de si ta	67500
+持っていた	mo xtu te i ta	67500
+持っていない	mo xtu te i na i	67500
+持っていなかった	mo xtu te i na ka xtu ta	67500
 持っています	mo xtu te i ma su	67500
 持っていません	mo xtu te i ma se nn	67500
+持っている	mo xtu te i ru	67500
 持っておいて	mo xtu te o i te	67500
 持っておきます	mo xtu te o ki ma su	67500
 持ってください	mo xtu te ku da sa i	67500
+持ってはいない	mo xtu te ha i na i	67500
 持ってみます	mo xtu te mi ma su	67500
+捨てていた	su te te i ta	67500
+捨てていない	su te te i na i	67500
+捨てていなかった	su te te i na ka xtu ta	67500
 捨てています	su te te i ma su	67500
 捨てていません	su te te i ma se nn	67500
+捨てている	su te te i ru	67500
 捨てておいて	su te te o i te	67500
 捨てておきます	su te te o ki ma su	67500
 捨ててください	su te te ku da sa i	67500
+捨ててはいない	su te te ha i na i	67500
 捨ててみます	su te te mi ma su	67500
 捨てました	su te ma si ta	67500
 捨てましょう	su te ma syo u	67500
 捨てますか	su te ma su ka	67500
 捨てません	su te ma se nn	67500
 捨てませんでした	su te ma se nn de si ta	67500
+探していた	sa ga si te i ta	67500
+探していない	sa ga si te i na i	67500
+探していなかった	sa ga si te i na ka xtu ta	67500
 探しています	sa ga si te i ma su	67500
 探していません	sa ga si te i ma se nn	67500
+探している	sa ga si te i ru	67500
 探しておいて	sa ga si te o i te	67500
 探しておきます	sa ga si te o ki ma su	67500
 探してください	sa ga si te ku da sa i	67500
+探してはいない	sa ga si te ha i na i	67500
 探してみます	sa ga si te mi ma su	67500
 探しました	sa ga si ma si ta	67500
 探しましょう	sa ga si ma syo u	67500
 探しますか	sa ga si ma su ka	67500
 探しません	sa ga si ma se nn	67500
 探しませんでした	sa ga si ma se nn de si ta	67500
+教えていた	o si e te i ta	67500
+教えていない	o si e te i na i	67500
+教えていなかった	o si e te i na ka xtu ta	67500
 教えています	o si e te i ma su	67500
 教えていません	o si e te i ma se nn	67500
+教えている	o si e te i ru	67500
 教えておいて	o si e te o i te	67500
 教えておきます	o si e te o ki ma su	67500
 教えてください	o si e te ku da sa i	67500
+教えてはいない	o si e te ha i na i	67500
 教えてみます	o si e te mi ma su	67500
 教えました	o si e ma si ta	67500
 教えましょう	o si e ma syo u	67500
 教えますか	o si e ma su ka	67500
 教えません	o si e ma se nn	67500
 教えませんでした	o si e ma se nn de si ta	67500
+書いていた	ka i te i ta	71000
+書いていない	ka i te i na i	71000
+書いていなかった	ka i te i na ka xtu ta	71000
 書いています	ka i te i ma su	71000
 書いていません	ka i te i ma se nn	71000
+書いている	ka i te i ru	71000
 書いておいて	ka i te o i te	71000
 書いておきます	ka i te o ki ma su	71000
 書いてください	ka i te ku da sa i	71000
+書いてはいない	ka i te ha i na i	71000
 書いてみます	ka i te mi ma su	71000
 書きました	ka ki ma si ta	71000
 書きましょう	ka ki ma syo u	71000
 書きますか	ka ki ma su ka	71000
 書きません	ka ki ma se nn	71000
 書きませんでした	ka ki ma se nn de si ta	71000
+来ていた	ki te i ta	67500
+来ていない	ki te i na i	67500
+来ていなかった	ki te i na ka xtu ta	67500
 来ています	ki te i ma su	67500
 来ていません	ki te i ma se nn	67500
+来ている	ki te i ru	67500
 来ておいて	ki te o i te	67500
 来ておきます	ki te o ki ma su	67500
 来てください	ki te ku da sa i	67500
+来てはいない	ki te ha i na i	67500
 来てみます	ki te mi ma su	67500
 来ました	ki ma si ta	71000
 来ましょう	ki ma syo u	71000
@@ -422,50 +602,75 @@ use_preset_vocabulary: false
 歌いますか	u ta i ma su ka	67500
 歌いません	u ta i ma se nn	67500
 歌いませんでした	u ta i ma se nn de si ta	67500
+歌っていた	u ta xtu te i ta	67500
+歌っていない	u ta xtu te i na i	67500
+歌っていなかった	u ta xtu te i na ka xtu ta	67500
 歌っています	u ta xtu te i ma su	67500
 歌っていません	u ta xtu te i ma se nn	67500
+歌っている	u ta xtu te i ru	67500
 歌っておいて	u ta xtu te o i te	67500
 歌っておきます	u ta xtu te o ki ma su	67500
 歌ってください	u ta xtu te ku da sa i	67500
+歌ってはいない	u ta xtu te ha i na i	67500
 歌ってみます	u ta xtu te mi ma su	67500
+止めていた	to me te i ta	67500
+止めていない	to me te i na i	67500
+止めていなかった	to me te i na ka xtu ta	67500
 止めています	to me te i ma su	67500
 止めていません	to me te i ma se nn	67500
+止めている	to me te i ru	67500
 止めておいて	to me te o i te	67500
 止めておきます	to me te o ki ma su	67500
 止めてください	to me te ku da sa i	67500
+止めてはいない	to me te ha i na i	67500
 止めてみます	to me te mi ma su	67500
 止めました	to me ma si ta	67500
 止めましょう	to me ma syo u	67500
 止めますか	to me ma su ka	67500
 止めません	to me ma se nn	67500
 止めませんでした	to me ma se nn de si ta	67500
+歩いていた	a ru i te i ta	67500
+歩いていない	a ru i te i na i	67500
+歩いていなかった	a ru i te i na ka xtu ta	67500
 歩いています	a ru i te i ma su	67500
 歩いていません	a ru i te i ma se nn	67500
+歩いている	a ru i te i ru	67500
 歩いておいて	a ru i te o i te	67500
 歩いておきます	a ru i te o ki ma su	67500
 歩いてください	a ru i te ku da sa i	67500
+歩いてはいない	a ru i te ha i na i	67500
 歩いてみます	a ru i te mi ma su	67500
 歩きました	a ru ki ma si ta	67500
 歩きましょう	a ru ki ma syo u	67500
 歩きますか	a ru ki ma su ka	67500
 歩きません	a ru ki ma se nn	67500
 歩きませんでした	a ru ki ma se nn de si ta	67500
+決めていた	ki me te i ta	67500
+決めていない	ki me te i na i	67500
+決めていなかった	ki me te i na ka xtu ta	67500
 決めています	ki me te i ma su	67500
 決めていません	ki me te i ma se nn	67500
+決めている	ki me te i ru	67500
 決めておいて	ki me te o i te	67500
 決めておきます	ki me te o ki ma su	67500
 決めてください	ki me te ku da sa i	67500
+決めてはいない	ki me te ha i na i	67500
 決めてみます	ki me te mi ma su	67500
 決めました	ki me ma si ta	67500
 決めましょう	ki me ma syo u	67500
 決めますか	ki me ma su ka	67500
 決めません	ki me ma se nn	67500
 決めませんでした	ki me ma se nn de si ta	67500
+泳いでいた	o yo i de i ta	71000
+泳いでいない	o yo i de i na i	71000
+泳いでいなかった	o yo i de i na ka xtu ta	71000
 泳いでいます	o yo i de i ma su	71000
 泳いでいません	o yo i de i ma se nn	71000
+泳いでいる	o yo i de i ru	71000
 泳いでおいて	o yo i de o i te	71000
 泳いでおきます	o yo i de o ki ma su	71000
 泳いでください	o yo i de ku da sa i	71000
+泳いではいない	o yo i de ha i na i	71000
 泳いでみます	o yo i de mi ma su	71000
 泳ぎました	o yo gi ma si ta	71000
 泳ぎましょう	o yo gi ma syo u	71000
@@ -477,50 +682,75 @@ use_preset_vocabulary: false
 洗いますか	a ra i ma su ka	67500
 洗いません	a ra i ma se nn	67500
 洗いませんでした	a ra i ma se nn de si ta	67500
+洗っていた	a ra xtu te i ta	67500
+洗っていない	a ra xtu te i na i	67500
+洗っていなかった	a ra xtu te i na ka xtu ta	67500
 洗っています	a ra xtu te i ma su	67500
 洗っていません	a ra xtu te i ma se nn	67500
+洗っている	a ra xtu te i ru	67500
 洗っておいて	a ra xtu te o i te	67500
 洗っておきます	a ra xtu te o ki ma su	67500
 洗ってください	a ra xtu te ku da sa i	67500
+洗ってはいない	a ra xtu te ha i na i	67500
 洗ってみます	a ra xtu te mi ma su	67500
+消していた	ke si te i ta	67500
+消していない	ke si te i na i	67500
+消していなかった	ke si te i na ka xtu ta	67500
 消しています	ke si te i ma su	67500
 消していません	ke si te i ma se nn	67500
+消している	ke si te i ru	67500
 消しておいて	ke si te o i te	67500
 消しておきます	ke si te o ki ma su	67500
 消してください	ke si te ku da sa i	67500
+消してはいない	ke si te ha i na i	67500
 消してみます	ke si te mi ma su	67500
 消しました	ke si ma si ta	67500
 消しましょう	ke si ma syo u	67500
 消しますか	ke si ma su ka	67500
 消しません	ke si ma se nn	67500
 消しませんでした	ke si ma se nn de si ta	67500
+渡していた	wa ta si te i ta	67500
+渡していない	wa ta si te i na i	67500
+渡していなかった	wa ta si te i na ka xtu ta	67500
 渡しています	wa ta si te i ma su	67500
 渡していません	wa ta si te i ma se nn	67500
+渡している	wa ta si te i ru	67500
 渡しておいて	wa ta si te o i te	67500
 渡しておきます	wa ta si te o ki ma su	67500
 渡してください	wa ta si te ku da sa i	67500
+渡してはいない	wa ta si te ha i na i	67500
 渡してみます	wa ta si te mi ma su	67500
 渡しました	wa ta si ma si ta	67500
 渡しましょう	wa ta si ma syo u	67500
 渡しますか	wa ta si ma su ka	67500
 渡しません	wa ta si ma se nn	67500
 渡しませんでした	wa ta si ma se nn de si ta	67500
+直していた	na o si te i ta	67500
+直していない	na o si te i na i	67500
+直していなかった	na o si te i na ka xtu ta	67500
 直しています	na o si te i ma su	67500
 直していません	na o si te i ma se nn	67500
+直している	na o si te i ru	67500
 直しておいて	na o si te o i te	67500
 直しておきます	na o si te o ki ma su	67500
 直してください	na o si te ku da sa i	67500
+直してはいない	na o si te ha i na i	67500
 直してみます	na o si te mi ma su	67500
 直しました	na o si ma si ta	67500
 直しましょう	na o si ma syo u	67500
 直しますか	na o si ma su ka	67500
 直しません	na o si ma se nn	67500
 直しませんでした	na o si ma se nn de si ta	67500
+着いていた	tu i te i ta	67500
+着いていない	tu i te i na i	67500
+着いていなかった	tu i te i na ka xtu ta	67500
 着いています	tu i te i ma su	67500
 着いていません	tu i te i ma se nn	67500
+着いている	tu i te i ru	67500
 着いておいて	tu i te o i te	67500
 着いておきます	tu i te o ki ma su	67500
 着いてください	tu i te ku da sa i	67500
+着いてはいない	tu i te ha i na i	67500
 着いてみます	tu i te mi ma su	67500
 着きました	tu ki ma si ta	67500
 着きましょう	tu ki ma syo u	67500
@@ -532,11 +762,16 @@ use_preset_vocabulary: false
 確認しますか	ka ku ni nn si ma su ka	71000
 確認しません	ka ku ni nn si ma se nn	71000
 確認しませんでした	ka ku ni nn si ma se nn de si ta	71000
+磨いていた	mi ga i te i ta	67500
+磨いていない	mi ga i te i na i	67500
+磨いていなかった	mi ga i te i na ka xtu ta	67500
 磨いています	mi ga i te i ma su	67500
 磨いていません	mi ga i te i ma se nn	67500
+磨いている	mi ga i te i ru	67500
 磨いておいて	mi ga i te o i te	67500
 磨いておきます	mi ga i te o ki ma su	67500
 磨いてください	mi ga i te ku da sa i	67500
+磨いてはいない	mi ga i te ha i na i	67500
 磨いてみます	mi ga i te mi ma su	67500
 磨きました	mi ga ki ma si ta	67500
 磨きましょう	mi ga ki ma syo u	67500
@@ -548,50 +783,75 @@ use_preset_vocabulary: false
 立ちますか	ta ti ma su ka	67500
 立ちません	ta ti ma se nn	67500
 立ちませんでした	ta ti ma se nn de si ta	67500
+立っていた	ta xtu te i ta	67500
+立っていない	ta xtu te i na i	67500
+立っていなかった	ta xtu te i na ka xtu ta	67500
 立っています	ta xtu te i ma su	67500
 立っていません	ta xtu te i ma se nn	67500
+立っている	ta xtu te i ru	67500
 立っておいて	ta xtu te o i te	67500
 立っておきます	ta xtu te o ki ma su	67500
 立ってください	ta xtu te ku da sa i	67500
+立ってはいない	ta xtu te ha i na i	67500
 立ってみます	ta xtu te mi ma su	67500
 笑いました	wa ra i ma si ta	67500
 笑いましょう	wa ra i ma syo u	67500
 笑いますか	wa ra i ma su ka	67500
 笑いません	wa ra i ma se nn	67500
 笑いませんでした	wa ra i ma se nn de si ta	67500
+笑っていた	wa ra xtu te i ta	67500
+笑っていない	wa ra xtu te i na i	67500
+笑っていなかった	wa ra xtu te i na ka xtu ta	67500
 笑っています	wa ra xtu te i ma su	67500
 笑っていません	wa ra xtu te i ma se nn	67500
+笑っている	wa ra xtu te i ru	67500
 笑っておいて	wa ra xtu te o i te	67500
 笑っておきます	wa ra xtu te o ki ma su	67500
 笑ってください	wa ra xtu te ku da sa i	67500
+笑ってはいない	wa ra xtu te ha i na i	67500
 笑ってみます	wa ra xtu te mi ma su	67500
+終わっていた	o wa xtu te i ta	67500
+終わっていない	o wa xtu te i na i	67500
+終わっていなかった	o wa xtu te i na ka xtu ta	67500
 終わっています	o wa xtu te i ma su	67500
 終わっていません	o wa xtu te i ma se nn	67500
+終わっている	o wa xtu te i ru	67500
 終わっておいて	o wa xtu te o i te	67500
 終わっておきます	o wa xtu te o ki ma su	67500
 終わってください	o wa xtu te ku da sa i	67500
+終わってはいない	o wa xtu te ha i na i	67500
 終わってみます	o wa xtu te mi ma su	67500
 終わりました	o wa ri ma si ta	67500
 終わりましょう	o wa ri ma syo u	67500
 終わりますか	o wa ri ma su ka	67500
 終わりません	o wa ri ma se nn	67500
 終わりませんでした	o wa ri ma se nn de si ta	67500
+続けていた	tu du ke te i ta	67500
+続けていない	tu du ke te i na i	67500
+続けていなかった	tu du ke te i na ka xtu ta	67500
 続けています	tu du ke te i ma su	67500
 続けていません	tu du ke te i ma se nn	67500
+続けている	tu du ke te i ru	67500
 続けておいて	tu du ke te o i te	67500
 続けておきます	tu du ke te o ki ma su	67500
 続けてください	tu du ke te ku da sa i	67500
+続けてはいない	tu du ke te ha i na i	67500
 続けてみます	tu du ke te mi ma su	67500
 続けました	tu du ke ma si ta	67500
 続けましょう	tu du ke ma syo u	67500
 続けますか	tu du ke ma su ka	67500
 続けません	tu du ke ma se nn	67500
 続けませんでした	tu du ke ma se nn de si ta	67500
+置いていた	o i te i ta	67500
+置いていない	o i te i na i	67500
+置いていなかった	o i te i na ka xtu ta	67500
 置いています	o i te i ma su	67500
 置いていません	o i te i ma se nn	67500
+置いている	o i te i ru	67500
 置いておいて	o i te o i te	67500
 置いておきます	o i te o ki ma su	67500
 置いてください	o i te ku da sa i	67500
+置いてはいない	o i te ha i na i	67500
 置いてみます	o i te mi ma su	67500
 置きました	o ki ma si ta	67500
 置きましょう	o ki ma syo u	67500
@@ -603,39 +863,59 @@ use_preset_vocabulary: false
 習いますか	na ra i ma su ka	67500
 習いません	na ra i ma se nn	67500
 習いませんでした	na ra i ma se nn de si ta	67500
+習っていた	na ra xtu te i ta	67500
+習っていない	na ra xtu te i na i	67500
+習っていなかった	na ra xtu te i na ka xtu ta	67500
 習っています	na ra xtu te i ma su	67500
 習っていません	na ra xtu te i ma se nn	67500
+習っている	na ra xtu te i ru	67500
 習っておいて	na ra xtu te o i te	67500
 習っておきます	na ra xtu te o ki ma su	67500
 習ってください	na ra xtu te ku da sa i	67500
+習ってはいない	na ra xtu te ha i na i	67500
 習ってみます	na ra xtu te mi ma su	67500
+考えていた	ka nn ga e te i ta	67500
+考えていない	ka nn ga e te i na i	67500
+考えていなかった	ka nn ga e te i na ka xtu ta	67500
 考えています	ka nn ga e te i ma su	67500
 考えていません	ka nn ga e te i ma se nn	67500
+考えている	ka nn ga e te i ru	67500
 考えておいて	ka nn ga e te o i te	67500
 考えておきます	ka nn ga e te o ki ma su	67500
 考えてください	ka nn ga e te ku da sa i	67500
+考えてはいない	ka nn ga e te ha i na i	67500
 考えてみます	ka nn ga e te mi ma su	67500
 考えました	ka nn ga e ma si ta	67500
 考えましょう	ka nn ga e ma syo u	67500
 考えますか	ka nn ga e ma su ka	67500
 考えません	ka nn ga e ma se nn	67500
 考えませんでした	ka nn ga e ma se nn de si ta	67500
+聞いていた	ki i te i ta	67500
+聞いていない	ki i te i na i	67500
+聞いていなかった	ki i te i na ka xtu ta	67500
 聞いています	ki i te i ma su	67500
 聞いていません	ki i te i ma se nn	67500
+聞いている	ki i te i ru	67500
 聞いておいて	ki i te o i te	67500
 聞いておきます	ki i te o ki ma su	67500
 聞いてください	ki i te ku da sa i	67500
+聞いてはいない	ki i te ha i na i	67500
 聞いてみます	ki i te mi ma su	67500
 聞きました	ki ki ma si ta	67500
 聞きましょう	ki ki ma syo u	67500
 聞きますか	ki ki ma su ka	67500
 聞きません	ki ki ma se nn	67500
 聞きませんでした	ki ki ma se nn de si ta	67500
+脱いでいた	nu i de i ta	67500
+脱いでいない	nu i de i na i	67500
+脱いでいなかった	nu i de i na ka xtu ta	67500
 脱いでいます	nu i de i ma su	67500
 脱いでいません	nu i de i ma se nn	67500
+脱いでいる	nu i de i ru	67500
 脱いでおいて	nu i de o i te	67500
 脱いでおきます	nu i de o ki ma su	67500
 脱いでください	nu i de ku da sa i	67500
+脱いではいない	nu i de ha i na i	67500
 脱いでみます	nu i de mi ma su	67500
 脱ぎました	nu gi ma si ta	67500
 脱ぎましょう	nu gi ma syo u	67500
@@ -647,28 +927,43 @@ use_preset_vocabulary: false
 行きますか	i ki ma su ka	71000
 行きません	i ki ma se nn	71000
 行きませんでした	i ki ma se nn de si ta	71000
+行っていた	i xtu te i ta	71000
+行っていない	i xtu te i na i	71000
+行っていなかった	i xtu te i na ka xtu ta	71000
 行っています	i xtu te i ma su	71000
 行っていません	i xtu te i ma se nn	71000
+行っている	i xtu te i ru	71000
 行っておいて	i xtu te o i te	71000
 行っておきます	i xtu te o ki ma su	71000
 行ってください	i xtu te ku da sa i	71000
+行ってはいない	i xtu te ha i na i	71000
 行ってみます	i xtu te mi ma su	71000
+見ていた	mi te i ta	71000
+見ていない	mi te i na i	71000
+見ていなかった	mi te i na ka xtu ta	71000
 見ています	mi te i ma su	71000
 見ていません	mi te i ma se nn	71000
+見ている	mi te i ru	71000
 見ておいて	mi te o i te	71000
 見ておきます	mi te o ki ma su	71000
 見てください	mi te ku da sa i	71000
+見てはいない	mi te ha i na i	71000
 見てみます	mi te mi ma su	71000
 見ました	mi ma si ta	71000
 見ましょう	mi ma syo u	71000
 見ますか	mi ma su ka	71000
 見ません	mi ma se nn	71000
 見ませんでした	mi ma se nn de si ta	71000
+覚えていた	o bo e te i ta	67500
+覚えていない	o bo e te i na i	67500
+覚えていなかった	o bo e te i na ka xtu ta	67500
 覚えています	o bo e te i ma su	67500
 覚えていません	o bo e te i ma se nn	67500
+覚えている	o bo e te i ru	67500
 覚えておいて	o bo e te o i te	67500
 覚えておきます	o bo e te o ki ma su	67500
 覚えてください	o bo e te ku da sa i	67500
+覚えてはいない	o bo e te ha i na i	67500
 覚えてみます	o bo e te mi ma su	67500
 覚えました	o bo e ma si ta	67500
 覚えましょう	o bo e ma syo u	67500
@@ -680,17 +975,27 @@ use_preset_vocabulary: false
 言いますか	i i ma su ka	67500
 言いません	i i ma se nn	67500
 言いませんでした	i i ma se nn de si ta	67500
+言っていた	i xtu te i ta	67500
+言っていない	i xtu te i na i	67500
+言っていなかった	i xtu te i na ka xtu ta	67500
 言っています	i xtu te i ma su	67500
 言っていません	i xtu te i ma se nn	67500
+言っている	i xtu te i ru	67500
 言っておいて	i xtu te o i te	67500
 言っておきます	i xtu te o ki ma su	67500
 言ってください	i xtu te ku da sa i	67500
+言ってはいない	i xtu te ha i na i	67500
 言ってみます	i xtu te mi ma su	67500
+話していた	ha na si te i ta	71000
+話していない	ha na si te i na i	71000
+話していなかった	ha na si te i na ka xtu ta	71000
 話しています	ha na si te i ma su	71000
 話していません	ha na si te i ma se nn	71000
+話している	ha na si te i ru	71000
 話しておいて	ha na si te o i te	71000
 話しておきます	ha na si te o ki ma su	71000
 話してください	ha na si te ku da sa i	71000
+話してはいない	ha na si te ha i na i	71000
 話してみます	ha na si te mi ma su	71000
 話しました	ha na si ma si ta	71000
 話しましょう	ha na si ma syo u	71000
@@ -702,72 +1007,107 @@ use_preset_vocabulary: false
 読みますか	yo mi ma su ka	71000
 読みません	yo mi ma se nn	71000
 読みませんでした	yo mi ma se nn de si ta	71000
+読んでいた	yo nn de i ta	71000
+読んでいない	yo nn de i na i	71000
+読んでいなかった	yo nn de i na ka xtu ta	71000
 読んでいます	yo nn de i ma su	71000
 読んでいません	yo nn de i ma se nn	71000
+読んでいる	yo nn de i ru	71000
 読んでおいて	yo nn de o i te	71000
 読んでおきます	yo nn de o ki ma su	71000
 読んでください	yo nn de ku da sa i	71000
+読んではいない	yo nn de ha i na i	71000
 読んでみます	yo nn de mi ma su	71000
 買いました	ka i ma si ta	71000
 買いましょう	ka i ma syo u	71000
 買いますか	ka i ma su ka	71000
 買いません	ka i ma se nn	71000
 買いませんでした	ka i ma se nn de si ta	71000
+買っていた	ka xtu te i ta	71000
+買っていない	ka xtu te i na i	71000
+買っていなかった	ka xtu te i na ka xtu ta	71000
 買っています	ka xtu te i ma su	71000
 買っていません	ka xtu te i ma se nn	71000
+買っている	ka xtu te i ru	71000
 買っておいて	ka xtu te o i te	71000
 買っておきます	ka xtu te o ki ma su	71000
 買ってください	ka xtu te ku da sa i	71000
+買ってはいない	ka xtu te ha i na i	71000
 買ってみます	ka xtu te mi ma su	71000
+貸していた	ka si te i ta	67500
+貸していない	ka si te i na i	67500
+貸していなかった	ka si te i na ka xtu ta	67500
 貸しています	ka si te i ma su	67500
 貸していません	ka si te i ma se nn	67500
+貸している	ka si te i ru	67500
 貸しておいて	ka si te o i te	67500
 貸しておきます	ka si te o ki ma su	67500
 貸してください	ka si te ku da sa i	67500
+貸してはいない	ka si te ha i na i	67500
 貸してみます	ka si te mi ma su	67500
 貸しました	ka si ma si ta	67500
 貸しましょう	ka si ma syo u	67500
 貸しますか	ka si ma su ka	67500
 貸しません	ka si ma se nn	67500
 貸しませんでした	ka si ma se nn de si ta	67500
+走っていた	ha si xtu te i ta	67500
+走っていない	ha si xtu te i na i	67500
+走っていなかった	ha si xtu te i na ka xtu ta	67500
 走っています	ha si xtu te i ma su	67500
 走っていません	ha si xtu te i ma se nn	67500
+走っている	ha si xtu te i ru	67500
 走っておいて	ha si xtu te o i te	67500
 走っておきます	ha si xtu te o ki ma su	67500
 走ってください	ha si xtu te ku da sa i	67500
+走ってはいない	ha si xtu te ha i na i	67500
 走ってみます	ha si xtu te mi ma su	67500
 走りました	ha si ri ma si ta	67500
 走りましょう	ha si ri ma syo u	67500
 走りますか	ha si ri ma su ka	67500
 走りません	ha si ri ma se nn	67500
 走りませんでした	ha si ri ma se nn de si ta	67500
+起きていた	o ki te i ta	67500
+起きていない	o ki te i na i	67500
+起きていなかった	o ki te i na ka xtu ta	67500
 起きています	o ki te i ma su	67500
 起きていません	o ki te i ma se nn	67500
+起きている	o ki te i ru	67500
 起きておいて	o ki te o i te	67500
 起きておきます	o ki te o ki ma su	67500
 起きてください	o ki te ku da sa i	67500
+起きてはいない	o ki te ha i na i	67500
 起きてみます	o ki te mi ma su	67500
 起きました	o ki ma si ta	67500
 起きましょう	o ki ma syo u	67500
 起きますか	o ki ma su ka	67500
 起きません	o ki ma se nn	67500
 起きませんでした	o ki ma se nn de si ta	67500
+返していた	ka e si te i ta	67500
+返していない	ka e si te i na i	67500
+返していなかった	ka e si te i na ka xtu ta	67500
 返しています	ka e si te i ma su	67500
 返していません	ka e si te i ma se nn	67500
+返している	ka e si te i ru	67500
 返しておいて	ka e si te o i te	67500
 返しておきます	ka e si te o ki ma su	67500
 返してください	ka e si te ku da sa i	67500
+返してはいない	ka e si te ha i na i	67500
 返してみます	ka e si te mi ma su	67500
 返しました	ka e si ma si ta	67500
 返しましょう	ka e si ma syo u	67500
 返しますか	ka e si ma su ka	67500
 返しません	ka e si ma se nn	67500
 返しませんでした	ka e si ma se nn de si ta	67500
+送っていた	o ku xtu te i ta	71000
+送っていない	o ku xtu te i na i	71000
+送っていなかった	o ku xtu te i na ka xtu ta	71000
 送っています	o ku xtu te i ma su	71000
 送っていません	o ku xtu te i ma se nn	71000
+送っている	o ku xtu te i ru	71000
 送っておいて	o ku xtu te o i te	71000
 送っておきます	o ku xtu te o ki ma su	71000
 送ってください	o ku xtu te ku da sa i	71000
+送ってはいない	o ku xtu te ha i na i	71000
 送ってみます	o ku xtu te mi ma su	71000
 送りました	o ku ri ma si ta	71000
 送りましょう	o ku ri ma syo u	71000
@@ -779,94 +1119,139 @@ use_preset_vocabulary: false
 進みますか	su su mi ma su ka	67500
 進みません	su su mi ma se nn	67500
 進みませんでした	su su mi ma se nn de si ta	67500
+進んでいた	su su nn de i ta	67500
+進んでいない	su su nn de i na i	67500
+進んでいなかった	su su nn de i na ka xtu ta	67500
 進んでいます	su su nn de i ma su	67500
 進んでいません	su su nn de i ma se nn	67500
+進んでいる	su su nn de i ru	67500
 進んでおいて	su su nn de o i te	67500
 進んでおきます	su su nn de o ki ma su	67500
 進んでください	su su nn de ku da sa i	67500
+進んではいない	su su nn de ha i na i	67500
 進んでみます	su su nn de mi ma su	67500
 遊びました	a so bi ma si ta	71000
 遊びましょう	a so bi ma syo u	71000
 遊びますか	a so bi ma su ka	71000
 遊びません	a so bi ma se nn	71000
 遊びませんでした	a so bi ma se nn de si ta	71000
+遊んでいた	a so nn de i ta	71000
+遊んでいない	a so nn de i na i	71000
+遊んでいなかった	a so nn de i na ka xtu ta	71000
 遊んでいます	a so nn de i ma su	71000
 遊んでいません	a so nn de i ma se nn	71000
+遊んでいる	a so nn de i ru	71000
 遊んでおいて	a so nn de o i te	71000
 遊んでおきます	a so nn de o ki ma su	71000
 遊んでください	a so nn de ku da sa i	71000
+遊んではいない	a so nn de ha i na i	71000
 遊んでみます	a so nn de mi ma su	71000
 違いました	ti ga i ma si ta	67500
 違いましょう	ti ga i ma syo u	67500
 違いますか	ti ga i ma su ka	67500
 違いません	ti ga i ma se nn	67500
 違いませんでした	ti ga i ma se nn de si ta	67500
+違っていた	ti ga xtu te i ta	67500
+違っていない	ti ga xtu te i na i	67500
+違っていなかった	ti ga xtu te i na ka xtu ta	67500
 違っています	ti ga xtu te i ma su	67500
 違っていません	ti ga xtu te i ma se nn	67500
+違っている	ti ga xtu te i ru	67500
 違っておいて	ti ga xtu te o i te	67500
 違っておきます	ti ga xtu te o ki ma su	67500
 違ってください	ti ga xtu te ku da sa i	67500
+違ってはいない	ti ga xtu te ha i na i	67500
 違ってみます	ti ga xtu te mi ma su	67500
 選びました	e ra bi ma si ta	67500
 選びましょう	e ra bi ma syo u	67500
 選びますか	e ra bi ma su ka	67500
 選びません	e ra bi ma se nn	67500
 選びませんでした	e ra bi ma se nn de si ta	67500
+選んでいた	e ra nn de i ta	67500
+選んでいない	e ra nn de i na i	67500
+選んでいなかった	e ra nn de i na ka xtu ta	67500
 選んでいます	e ra nn de i ma su	67500
 選んでいません	e ra nn de i ma se nn	67500
+選んでいる	e ra nn de i ru	67500
 選んでおいて	e ra nn de o i te	67500
 選んでおきます	e ra nn de o ki ma su	67500
 選んでください	e ra nn de ku da sa i	67500
+選んではいない	e ra nn de ha i na i	67500
 選んでみます	e ra nn de mi ma su	67500
+閉めていた	si me te i ta	67500
+閉めていない	si me te i na i	67500
+閉めていなかった	si me te i na ka xtu ta	67500
 閉めています	si me te i ma su	67500
 閉めていません	si me te i ma se nn	67500
+閉めている	si me te i ru	67500
 閉めておいて	si me te o i te	67500
 閉めておきます	si me te o ki ma su	67500
 閉めてください	si me te ku da sa i	67500
+閉めてはいない	si me te ha i na i	67500
 閉めてみます	si me te mi ma su	67500
 閉めました	si me ma si ta	67500
 閉めましょう	si me ma syo u	67500
 閉めますか	si me ma su ka	67500
 閉めません	si me ma se nn	67500
 閉めませんでした	si me ma se nn de si ta	67500
+開いていた	hi ra i te i ta	67500
+開いていない	hi ra i te i na i	67500
+開いていなかった	hi ra i te i na ka xtu ta	67500
 開いています	hi ra i te i ma su	67500
 開いていません	hi ra i te i ma se nn	67500
+開いている	hi ra i te i ru	67500
 開いておいて	hi ra i te o i te	67500
 開いておきます	hi ra i te o ki ma su	67500
 開いてください	hi ra i te ku da sa i	67500
+開いてはいない	hi ra i te ha i na i	67500
 開いてみます	hi ra i te mi ma su	67500
 開きました	hi ra ki ma si ta	67500
 開きましょう	hi ra ki ma syo u	67500
 開きますか	hi ra ki ma su ka	67500
 開きません	hi ra ki ma se nn	67500
 開きませんでした	hi ra ki ma se nn de si ta	67500
+開けていた	a ke te i ta	67500
+開けていない	a ke te i na i	67500
+開けていなかった	a ke te i na ka xtu ta	67500
 開けています	a ke te i ma su	67500
 開けていません	a ke te i ma se nn	67500
+開けている	a ke te i ru	67500
 開けておいて	a ke te o i te	67500
 開けておきます	a ke te o ki ma su	67500
 開けてください	a ke te ku da sa i	67500
+開けてはいない	a ke te ha i na i	67500
 開けてみます	a ke te mi ma su	67500
 開けました	a ke ma si ta	67500
 開けましょう	a ke ma syo u	67500
 開けますか	a ke ma su ka	67500
 開けません	a ke ma se nn	67500
 開けませんでした	a ke ma se nn de si ta	67500
+防いでいた	hu se i de i ta	67500
+防いでいない	hu se i de i na i	67500
+防いでいなかった	hu se i de i na ka xtu ta	67500
 防いでいます	hu se i de i ma su	67500
 防いでいません	hu se i de i ma se nn	67500
+防いでいる	hu se i de i ru	67500
 防いでおいて	hu se i de o i te	67500
 防いでおきます	hu se i de o ki ma su	67500
 防いでください	hu se i de ku da sa i	67500
+防いではいない	hu se i de ha i na i	67500
 防いでみます	hu se i de mi ma su	67500
 防ぎました	hu se gi ma si ta	67500
 防ぎましょう	hu se gi ma syo u	67500
 防ぎますか	hu se gi ma su ka	67500
 防ぎません	hu se gi ma se nn	67500
 防ぎませんでした	hu se gi ma se nn de si ta	67500
+降りていた	o ri te i ta	67500
+降りていない	o ri te i na i	67500
+降りていなかった	o ri te i na ka xtu ta	67500
 降りています	o ri te i ma su	67500
 降りていません	o ri te i ma se nn	67500
+降りている	o ri te i ru	67500
 降りておいて	o ri te o i te	67500
 降りておきます	o ri te o ki ma su	67500
 降りてください	o ri te ku da sa i	67500
+降りてはいない	o ri te ha i na i	67500
 降りてみます	o ri te mi ma su	67500
 降りました	o ri ma si ta	67500
 降りましょう	o ri ma syo u	67500
@@ -878,17 +1263,27 @@ use_preset_vocabulary: false
 頼みますか	ta no mi ma su ka	67500
 頼みません	ta no mi ma se nn	67500
 頼みませんでした	ta no mi ma se nn de si ta	67500
+頼んでいた	ta no nn de i ta	67500
+頼んでいない	ta no nn de i na i	67500
+頼んでいなかった	ta no nn de i na ka xtu ta	67500
 頼んでいます	ta no nn de i ma su	67500
 頼んでいません	ta no nn de i ma se nn	67500
+頼んでいる	ta no nn de i ru	67500
 頼んでおいて	ta no nn de o i te	67500
 頼んでおきます	ta no nn de o ki ma su	67500
 頼んでください	ta no nn de ku da sa i	67500
+頼んではいない	ta no nn de ha i na i	67500
 頼んでみます	ta no nn de mi ma su	67500
+食べていた	ta be te i ta	71000
+食べていない	ta be te i na i	71000
+食べていなかった	ta be te i na ka xtu ta	71000
 食べています	ta be te i ma su	71000
 食べていません	ta be te i ma se nn	71000
+食べている	ta be te i ru	71000
 食べておいて	ta be te o i te	71000
 食べておきます	ta be te o ki ma su	71000
 食べてください	ta be te ku da sa i	71000
+食べてはいない	ta be te ha i na i	71000
 食べてみます	ta be te mi ma su	71000
 食べました	ta be ma si ta	71000
 食べましょう	ta be ma syo u	71000
@@ -900,9 +1295,14 @@ use_preset_vocabulary: false
 飲みますか	no mi ma su ka	71000
 飲みません	no mi ma se nn	71000
 飲みませんでした	no mi ma se nn de si ta	71000
+飲んでいた	no nn de i ta	71000
+飲んでいない	no nn de i na i	71000
+飲んでいなかった	no nn de i na ka xtu ta	71000
 飲んでいます	no nn de i ma su	71000
 飲んでいません	no nn de i ma se nn	71000
+飲んでいる	no nn de i ru	71000
 飲んでおいて	no nn de o i te	71000
 飲んでおきます	no nn de o ki ma su	71000
 飲んでください	no nn de ku da sa i	71000
+飲んではいない	no nn de ha i na i	71000
 飲んでみます	no nn de mi ma su	71000

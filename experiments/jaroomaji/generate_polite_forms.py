@@ -31,6 +31,8 @@ def main():
                     ('おいて', 'o i te'), ('おきます', 'o ki ma su'),
                     ('みます', 'mi ma su'), ('います', 'i ma su'),
                     ('いません', 'i ma se nn'), ('ください', 'ku da sa i'),
+                    ('いる', 'i ru'), ('いた', 'i ta'), ('いない', 'i na i'),
+                    ('いなかった', 'i na ka xtu ta'), ('はいない', 'ha i na i'),
                 ):
                     key = text + suffix, code + ' ' + spelling
                     rows[key] = max(weight, rows.get(key, 0))

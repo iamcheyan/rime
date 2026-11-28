@@ -38,3 +38,15 @@ use_preset_vocabulary: false
 少し待ってください	su ko si ma xtu te ku da sa i	71500
 電車に乗りました	de nn sya ni no ri ma si ta	71500
 もう電車	mo u de nn sya	71500
+# Reusable literary and everyday boundaries, not entire excerpts.
+泣いている	na i te i ru	69000
+泣いていた	na i te i ta	69000
+聞くと	ki ku to	70000
+醜く	mi ni ku ku	69000
+十歳	zi xtu sa i	68000
+黒板に	ko ku ba nn ni	70000
+みんなに	mi nn na ni	70000
+雑誌で	za xtu si de	70000
+あなたは	a na ta ha	70000
+先生が	se nn se i ga	70000
+のでしょう	no de syo u	69000
