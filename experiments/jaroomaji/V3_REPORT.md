@@ -114,6 +114,26 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 复现：`~/development/nova-ime/jp-bench/beam-v3-diphylleia.json` 保存所有 beam 档候选，逐档摘要在同目录 `beam-v3-diphylleia.jsonl`。输出只作诊断，v3 不再用于发布验收。
 
+## 优化实验 7：原 Rime 首选是否能补模型缺项
+
+`dictionary_coord_probe.py SOURCE RIME_REPORT DIPHYLLEIA_JSON CYMBIDIUM_JSON --examples PATH` 对齐相同 260 条显式假名，比较原 Rime 前 30 与两个模型前六。统计首选、模型是否包含原 Rime 首选、正确答案只出现在某一路的情况；不更换参考答案。错分歧样本另存本机诊断目录，避免把用户文本放进仓库。
+
+| 指标 | 日常 200 | 长文 60 |
+|---|---:|---:|
+| 原 Rime 首选正确 | 171 | 35 |
+| Diphylleia 首选正确 | 172 | 42 |
+| Cymbidium 首选正确 | 174 | 41 |
+| Rime 首选进入 Diphylleia 前六 | 200 | 46 |
+| Rime 首选进入任一模型前六 | 200 | 46 |
+| 原 Rime 前 30 覆盖正确答案 | 192 | 43 |
+| 两模型并集覆盖正确答案 | 199 | 57 |
+| 仅原 Rime 列表有正确答案 | 0 | 0 |
+| 仅两模型列表有正确答案 | 7 | 14 |
+
+日常组里模型首选几乎与原 Rime 首选相同；长文有 14 处首选分歧，而这些词典首选在两个模型前六中都缺席，且在参考答案中没有一项正确。让词典首选压过模型不会带来长文收益。反而模型列表新增覆盖原 Rime 没有的正确答案 14 段；该覆盖还需可靠重排才能兑现。停止测试“模型出错时回退到原词典首选”作为修复。下一步应提高模型候选并集对这些缺失读音的覆盖，或训练能把深层候选提到首选的独立排序器；排序仍须防止损失已有正确首选。
+
+逐条分歧本机材料：`~/development/nova-ime/jp-bench/dictionary-coord-examples-1795880198.json`；聚合输出：`dictionary-coord-summary.json`。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
