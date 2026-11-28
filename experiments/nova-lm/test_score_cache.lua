@@ -28,6 +28,16 @@ assert(result and #result == 2)
 assert(result[1] == reference[1] and result[2] == reference[2])
 assert(fresh:score_bounded({'混入ASCII abc', c[1]}, 1) == nil)
 assert(scorer:score_bounded(a, 1)[1] == expected[1])
+local batch = {a[1], a[2], '使用这个打长句非常方便', '今天打字的效果非常舒服',
+  '我们现在应该可以休息了', '明天上午再来看看这个问题'}
+local full = assert(scorer:score(batch))
+assert(#full == 6)
+for n = 2, 6 do
+  local subset = {}
+  for i = 1, n do subset[i] = batch[i] end
+  local scores = assert(scorer:score(subset))
+  for i = 1, n do assert(math.abs(scores[i] - full[i]) < 1e-4) end
+end
 local stats = scorer:stats()
 assert(stats.hits >= 11 and stats.launched >= 3 and stats.calls >= stats.hits)
 -- Keep an unrelated long batch in flight; an already cached batch remains usable.
