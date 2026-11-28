@@ -45,7 +45,12 @@ def main():
     source.add_argument('--dataset', type=Path, help='AJIMEE evaluation_items.json')
     source.add_argument('--release', nargs=2, type=Path, metavar=('DAILY_TSV', 'LONG_TSV'),
                         help='score frozen romaji/expected TSV suites instead of the public stress test')
+    p.add_argument('--context-rows', action='store_true',
+                   help='evaluate the other AJIMEE split, still without feeding its left context')
+    p.add_argument('--min-kana', type=int, default=1, help='minimum reading length after removing punctuation')
     a = p.parse_args()
+    if a.min_kana < 1 or (a.release and (a.context_rows or a.min_kana != 1)):
+        p.error('--context-rows and --min-kana apply only to --dataset; length must be positive')
     sandbox = a.sandbox.resolve()
     live = Path(__file__).resolve().parents[2]
     if sandbox == live or not (sandbox / 'build/jaroomaji.schema.yaml').is_file():
@@ -68,20 +73,24 @@ def main():
                 p.error(f'{path}: requires at least {minimum} distinct cases')
             suites[group] = (start, len(cases), threshold)
     for row in ([] if a.release else json.loads(a.dataset.read_text(encoding='utf-8'))):
-        if row['context_text']:
+        if bool(row['context_text']) != a.context_rows:
             continue
         kana = PUNCT.sub('', row['input'])
+        if len(kana) < a.min_kana:
+            continue
         try:
             keys = romaji(kana)
         except KeyError as e:
             skipped.append({'index': row['index'], 'unsupported': e.args[0]})
             continue
         cases.append((row['index'], keys, [PUNCT.sub('', t) for t in row['expected_output']]))
+    if not cases:
+        p.error('no usable cases')
     result = subprocess.run([str(a.replay.resolve()), str(sandbox), str(a.shared.resolve()), 'jaroomaji'],
                             input=''.join(keys + '\n' for _, keys, _ in cases),
                             text=True, encoding='utf-8', capture_output=True, check=True, timeout=180,
                             env={**os.environ, 'RIME_REPLAY_KEY_TIMES': '1'})
-    times = sorted(float(s.split('\t')[1]) for s in result.stderr.splitlines() if s.startswith('key-ms\t'))
+    times = [float(s.split('\t')[1]) for s in result.stderr.splitlines() if s.startswith('key-ms\t')]
     if len(times) != sum(len(keys) for _, keys, _ in cases):
         raise RuntimeError('missing per-key timings')
     rows = []
@@ -93,13 +102,20 @@ def main():
         rows.append({'index': index, 'top1': bool(cand and cand[0] in expected),
                      'top6': any(t in expected for t in cand[:6]), 'top30': any(t in expected for t in cand[:30])})
     summary = {k: sum(row[k] for row in rows) for k in ('top1', 'top6', 'top30')}
-    summary.update(cases=len(rows), skipped=len(skipped), keys=len(times), p95_key_ms=times[math.ceil(.95 * len(times)) - 1])
+    def p95(samples):
+        return sorted(samples)[math.ceil(.95 * len(samples)) - 1]
+
+    summary.update(cases=len(rows), skipped=len(skipped), keys=len(times), p95_key_ms=p95(times))
     if suites:
         summary['suites'] = {}
+        offset = 0
         for group, (start, end, threshold) in suites.items():
             hits = sum(row['top1'] for row in rows[start:end])
-            summary['suites'][group] = {'top1': hits, 'cases': end - start,
-                                       'passed': hits * 100 >= threshold * (end - start)}
+            count = sum(len(keys) for _, keys, _ in cases[start:end])
+            key_p95 = p95(times[offset:offset + count])
+            offset += count
+            summary['suites'][group] = {'top1': hits, 'cases': end - start, 'p95_key_ms': key_p95,
+                                       'passed': hits * 100 >= threshold * (end - start) and key_p95 <= 20}
         summary['accuracy_latency_passed'] = (summary['p95_key_ms'] <= 20 and
                                                all(s['passed'] for s in summary['suites'].values()))
     with a.report.open('x', encoding='utf-8') as f:

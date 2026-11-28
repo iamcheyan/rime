@@ -14,10 +14,10 @@ Cymbidium 用原标点为 89/100 首选；标点输入不同，不能直接对�
 
 ## 隔离的 Rime 原型
 
-`setsuna_filter.lua` 用 `translator/preedit_format` 转换罗马字，调用本地 Lua 模块提供至多六个整句候选。保留首位简码和学习词条、原有 Rime 候选；短码、未完音节、ASCII 和缺模块时走原路径。当前是同步进程内调用：有输入长度限制，但尚无硬超时或跨平台发布包，不能作为正式部署。
+`setsuna_filter.lua` 用 `translator/preedit_format` 转换罗马字，调用本地 Lua 模块提供至多六个整句候选。保留首位简码和学习词条、原有 Rime 候选；短码、未完音节、ASCII 和缺模块时走原路径。当前在进程内用单个工作线程推理。每键最多等待 15 ms（不含 Rime 本身的处理及系统调度）；超时或线程忙时立刻走原候选，不积压请求、不返回迟到结果。首次加载仍是同步的，关闭 Lua 模块时也会等待正在运行的推理收尾；尚无跨平台发布包。
 
 在专供实验的 Setsuna 源码副本中添加 `crates/rime-probe/src/lib.rs`（复制 `setsuna_bridge.rs`），添加包名 `rime-probe`、版本 `0.1.0`、edition `2021`、`[lib] crate-type=["cdylib"]`，依赖 `setsuna-engine={path="../engine"}` 和 `setsuna-artifact={path="../artifact"}`。构建 `cargo build --offline --release -p rime-probe`（先用原版 `--locked` 构建拉取依赖）；Linux 下以 `cc -O2 -fPIC -shared` 将 `setsuna_lua.c` 与 `librime_probe.so` 及本机 librime-lua 所用同一 ABI 的 Lua 库链接，并设置能找到 Rust 库的 rpath。
 
 将滤镜复制到独立的 Rime 测试目录 `lua/`，在生成的 `build/jaroomaji.schema.yaml` 的 `engine/filters` 首位添加 `lua_filter@*setsuna_filter`，并在顶层 `setsuna/library`、`setsuna/manifest` 指定本机绝对路径。这些是临时沙箱改动，不能直接改日用 build。然后运行 `ajimee.py --dataset` 和 `check_sentences.py`。
 
-Cymbidium 接入原型的公开压力集首选 84/100、前六 92/100，5,299 键 P95 约 11 ms。既有 42 个短句、56 个单独活用及 6 个简码／同音词案例通过；同一镜像缺少模块时，五条探针的全部候选和未装滤镜时一致。公开压力集是开发对照，不是独立 200/60 发布验收。下一步应建立独立验收集并验证回退、延迟上限和 Windows 桥接；未达到发布条件。
+Cymbidium 接入原型的公开压力集首选 84/100、前六 92/100，5,299 键 P95 约 11 ms。既有 42 个短句、56 个单独活用及 6 个简码／同音词案例通过；同一镜像缺少模块时，五条探针的全部候选和未装滤镜时一致。公开压力集是开发对照，不是独立 200/60 发布验收。加入 15 ms 等待预算后重跑：首选 84/100、前六 92/100、5,299 键 P95 为 11.56 ms，既有回归全部通过。线程测试覆盖超时、忙时跳过、拒绝迟到结果和句柄释放。另用 AJIMEE 有左文的分组中去标点后至少 14 假名的条目压力测试，但**未向引擎提供左文**：可回放 69 条、另跳过 1 条未支持转写；首选 46/69、前六 57/69、4,332 键 P95 为 13.12 ms。这一分组不算发布验收；下一步应验证只使用已实际提交的左文能否提高首选，并完成独立 200/60 验收和 Windows 桥接。
