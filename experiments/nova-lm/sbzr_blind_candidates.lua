@@ -1,0 +1,65 @@
+-- Sandbox probe. Generate complete alternatives before optionally scoring them locally.
+local decoder = require('sbzr_nova_sentence')
+local M = {fini = decoder.fini}
+
+function M.init(env)
+  decoder.init(env)
+  local cfg = env.engine.schema.config
+  local library = cfg:get_string('blind_probe/library')
+  local model = cfg:get_string('blind_probe/model')
+  env.score_limit = math.max(2, math.min(6, cfg:get_int('blind_probe/score_limit') or 2))
+  env.max_score_keys = math.max(8, math.min(48, cfg:get_int('blind_probe/max_score_keys') or 12))
+  if library and model then
+    local ok, scorer = pcall(function()
+      return assert(package.loadlib(library, 'luaopen_sbzr_nova_native'))().load(model)
+    end)
+    if ok then env.scorer = scorer end
+  end
+end
+
+local function promote(batch, env, key_count)
+  if not env.scorer or #batch < 2 or key_count > env.max_score_keys then return end
+  local texts = {}
+  for i = 1, math.min(env.score_limit, #batch) do texts[i] = batch[i].text end
+  local ok, scores = pcall(env.scorer.score, env.scorer, texts)
+  if not ok or type(scores) ~= 'table' or #scores ~= #texts then return end
+  local best = 1
+  for i = 2, #scores do
+    if scores[i] > scores[best] then best = i end
+  end
+  if best ~= 1 and scores[best] - scores[1] >= 0.35 then
+    local c = table.remove(batch, best)
+    table.insert(batch, 1, ShadowCandidate(c, c.type, c.text, '〔Nova〕'))
+  end
+end
+
+function M.func(input, env)
+  local keys = env.engine.context.input
+  local seen, first = {}, true
+  for c in input:iter() do
+    if first then
+      first = false
+      local batch = {c}
+      if #keys >= 8 and #keys <= 48 and #keys % 2 == 0 and keys:match('^[a-z]+$')
+          and c.start == 0 and c._end == #keys and c.type ~= 'zdy'
+          and c.type ~= 'user_phrase' and c.text:find('[\228-\233][\128-\191][\128-\191]') then
+        seen[c.text] = true
+        local n = 0
+        for _, row in ipairs(decoder.decode(keys, env)) do
+          if not seen[row.text] then
+            seen[row.text] = true
+            batch[#batch + 1] = Candidate('sbzr_blind_probe', 0, #keys, row.text, '')
+            n = n + 1
+            if n == 5 then break end
+          end
+        end
+      end
+      promote(batch, env, #keys)
+      for _, candidate in ipairs(batch) do yield(candidate) end
+    elseif c.start ~= 0 or c._end ~= #keys or not seen[c.text] then
+      yield(c)
+    end
+  end
+end
+
+return M
