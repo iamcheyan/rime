@@ -7,11 +7,13 @@ use std::{
     path::Path,
     ptr,
     sync::{atomic::{AtomicBool, Ordering}, mpsc, Arc, Mutex},
+    collections::VecDeque,
     thread,
     time::{Duration, Instant},
 };
 
 const WAIT: Duration = Duration::from_millis(15);
+const COMPLETED_LIMIT: usize = 8;
 
 // Experimental process-local override. Keep headroom for the Rime/Lua path.
 fn worker_wait(raw: Option<&str>) -> Duration {
@@ -34,7 +36,7 @@ pub struct Worker {
     tx: Option<mpsc::Sender<Job>>,
     busy: Arc<AtomicBool>,
     thread: Option<thread::JoinHandle<()>>,
-    completed: Arc<Mutex<Option<Completed>>>,
+    completed: Arc<Mutex<VecDeque<Completed>>>,
     trace: bool,
     wait: Duration,
 }
@@ -49,7 +51,7 @@ impl Worker {
         let (tx, rx) = mpsc::channel::<Job>();
         let busy = Arc::new(AtomicBool::new(false));
         let running = Arc::clone(&busy);
-        let completed = Arc::new(Mutex::new(None));
+        let completed = Arc::new(Mutex::new(VecDeque::<Completed>::with_capacity(COMPLETED_LIMIT)));
         let cache = Arc::clone(&completed);
         let trace = std::env::var("RIME_SETSUNA_TRACE").as_deref() == Ok("1");
         let handle = thread::Builder::new().name("jp-setsuna".into()).spawn(move || {
@@ -64,7 +66,9 @@ impl Worker {
                     Ok(output) => {
                         if !output.is_empty() {
                             if let Ok(mut slot) = cache.lock() {
-                                *slot = Some(Completed { reading: job.reading, context: job.context, output: output.clone() });
+                                slot.retain(|done| done.reading != job.reading || done.context != job.context);
+                                slot.push_front(Completed { reading: job.reading, context: job.context, output: output.clone() });
+                                slot.truncate(COMPLETED_LIMIT);
                             }
                             if Instant::now() >= job.expires { trace_event(trace, "late-result"); }
                         } else {
@@ -84,8 +88,8 @@ impl Worker {
 
     fn cached(&self, reading: &str, context: &str) -> Option<Vec<String>> {
         let slot = self.completed.try_lock().ok()?;
-        let done = slot.as_ref()?;
-        (done.reading == reading && done.context == context).then(|| done.output.clone())
+        slot.iter().find(|done| done.reading == reading && done.context == context)
+            .map(|done| done.output.clone())
     }
 
     fn convert(&self, reading: &str, context: &str, wait: Duration) -> Option<Vec<String>> {
@@ -206,7 +210,9 @@ mod tests {
         assert_eq!(worker.cached("slow", "new:"), None);
         assert_eq!(worker.cached("fresh", "old:"), None);
         assert_eq!(worker.convert("fresh", "new:", Duration::from_secs(1)), Some(vec!["new:fresh".into()]));
-        assert_eq!(worker.cached("slow", "old:"), None);
+        // With a deque, old entries survive until capacity is exceeded; a single "fresh"
+        // push does NOT evict "slow"; just check context isolation is preserved.
+        assert_eq!(worker.cached("slow", "new:"), None);
     }
 
     #[test]
@@ -215,6 +221,18 @@ mod tests {
             assert_eq!(worker_wait(raw), WAIT);
         }
         assert_eq!(worker_wait(Some("18")), Duration::from_millis(18));
+    }
+
+    #[test]
+    fn completed_cache_keeps_multiple_exact_results_without_crossing_context() {
+        let worker = Worker::spawn(|reading, context| vec![format!("{context}{reading}")]).unwrap();
+        for i in 0..COMPLETED_LIMIT + 2 {
+            let reading = format!("r{i}");
+            assert_eq!(worker.convert(&reading, "", Duration::from_secs(1)), Some(vec![reading.clone()]));
+        }
+        assert_eq!(worker.cached("r0", ""), None);
+        assert_eq!(worker.cached("r2", ""), Some(vec!["r2".into()]));
+        assert_eq!(worker.cached("r9", "other"), None);
     }
 
     #[test]
