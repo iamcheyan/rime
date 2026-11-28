@@ -59,10 +59,14 @@ function M.decode(code, env, policy)
   local per_tail = policy and policy.per_tail
   local per_head = policy and policy.per_head
   local recombine = policy and policy.recombine
-  local lookahead = bigrams and (policy.lookahead or 0) or 0
+  -- Diagnostic oracle: exact top-K for this truncated dictionary lattice,
+  -- without the global beam, lookahead, or shape quotas.
+  local exact_k = policy and policy.exact_k
+  local lookahead = not exact_k and bigrams and (policy.lookahead or 0) or 0
   local horizon = lookahead > 0 and 8 or 0
+  local expansions = 0
   local trace = policy and policy.trace
-  local previous = not trace and policy and policy.incremental and env.sentence_search
+  local previous = not exact_k and not trace and policy and policy.incremental and env.sentence_search
   if previous and previous.policy == policy and previous.max_keys == max_keys
       and previous.max_bytes == max_bytes and previous.absolute_weight == absolute_weight
       and previous.bigrams == bigrams and previous.bigram_weight == bigram_weight
@@ -92,7 +96,7 @@ function M.decode(code, env, policy)
       local entries
       if left >= 0 and (paths[left] or trace) then
         entries = lookup(code:sub(left + 1, right), env, options, reverse)
-        if trace then trace('edge', right, left, entries) end
+        if trace and not exact_k then trace('edge', right, left, entries) end
       end
       if paths[left] then
         local internal, heads = {}, {}
@@ -128,6 +132,10 @@ function M.decode(code, env, policy)
                     bonus = bonus + trigram_weight * (bigrams[tail .. text:sub(1, 6)] or 0)
                   end
                 end
+              end
+              if exact_k then
+                expansions = expansions + 1
+                if expansions > 1000000 then return {}, 'budget' end
               end
               nexts[#nexts + 1] = {text = prefix.text .. text,
                 cost = prefix.cost + 0.22 + lexical_cost - bonus
@@ -191,10 +199,24 @@ function M.decode(code, env, policy)
         end
       end
     end
-    retain(diversify)
-    -- When there are few distinct tails, do not leave beam slots empty.
-    if diversify and #kept < beam then retain(false) end
-    if trace then trace('beam', right, kept) end
+    if exact_k then
+      for _, row in ipairs(nexts) do
+        if not seen[row.text] and (right < #code or row.parts > 1) then
+          local state = #row.text .. ':' .. row.text:sub(-6)
+          if (groups[state] or 0) < exact_k then
+            groups[state] = (groups[state] or 0) + 1
+            seen[row.text] = true
+            kept[#kept + 1] = row
+            if right == #code and #kept == exact_k then break end
+          end
+        end
+      end
+    else
+      retain(diversify)
+      -- When there are few distinct tails, do not leave beam slots empty.
+      if diversify and #kept < beam then retain(false) end
+    end
+    if trace and (not exact_k or right == #code) then trace('beam', right, kept) end
     if #kept > 0 then paths[right] = kept end
   end
   local final = paths[#code] or {}
@@ -205,7 +227,7 @@ function M.decode(code, env, policy)
     end
     final = restored
   end
-  if not trace and policy and policy.incremental then
+  if not exact_k and not trace and policy and policy.incremental then
     paths[#code] = nil
     env.sentence_search = {code = code, paths = paths, final = final, policy = policy,
       max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight,

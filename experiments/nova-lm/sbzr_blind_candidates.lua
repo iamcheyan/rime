@@ -53,6 +53,8 @@ function M.init(env)
   -- Explicit sandbox diagnostics only; the file contains selected replay keys.
   local trace_path = cfg:get_string('blind_probe/trace_keys')
   if env.search_policy and not env.search_policy.reverse and trace_path then
+    local exact_k = cfg:get_int('blind_probe/exact_k')
+    if exact_k and exact_k > 0 then env.exact_k = math.min(20, exact_k) end
     local file = io.open(trace_path, 'r')
     if file then
       env.trace_keys = {}
@@ -136,6 +138,8 @@ function M.func(input, env)
         if env.trace_keys and env.trace_keys[keys] then
           policy = {}
           for k, v in pairs(env.search_policy) do policy[k] = v end
+          policy.exact_k = env.exact_k
+          if policy.exact_k then policy.lookahead = 0 end
           io.stderr:write('sbzr-trace\tbegin\t', keys, '\n')
           policy.trace = function(kind, right, left, entries)
             if kind == 'beam' then entries, left = left, -1 end
@@ -144,7 +148,9 @@ function M.func(input, env)
             io.stderr:write(table.concat(fields, '\t'), '\n')
           end
         end
-        for _, row in ipairs(decoder.decode(keys, env, policy)) do
+        local rows, status = decoder.decode(keys, env, policy)
+        if status == 'budget' then io.stderr:write('sbzr-exact-budget\t', keys, '\n') end
+        for _, row in ipairs(rows) do
           if not seen[row.text] then
             seen[row.text] = true
             batch[#batch + 1] = Candidate('sbzr_blind_probe', 0, #keys, row.text, '')

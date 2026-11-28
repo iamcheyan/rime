@@ -92,4 +92,14 @@ for _, keys in ipairs(inputs) do
     assert(row.text == y[i].text and row.cost == y[i].cost and row.shape == y[i].shape, keys)
   end
 end
-print('Incremental parity, lookahead invalidation, diversity quotas, state recombination and bidirectional trigram accounting passed')
+-- The two distinct prefixes with the same ending must both remain eligible.
+local exact = decoder.decode('abcdefgh', environment(), {exact_k = 6, beam = 1, per_shape = 1})
+local texts = {}
+for i, row in ipairs(exact) do
+  assert(i == 1 or exact[i - 1].cost <= row.cost)
+  assert(not texts[row.text])
+  texts[row.text] = true
+end
+assert(texts['你好吗呀'] and texts['泥好吗呀'])
+assert(not texts['你好呀']) -- single-chunk candidates are Rime's job
+print('Incremental parity, exact alternatives and bidirectional scoring passed')
