@@ -11,7 +11,9 @@ NC='\033[0m'
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 RIME_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 JP_DICT_DIR="$RIME_DIR/sbzr.chrome.extension/dicts.jp"
-RAW_BASE_URL="https://raw.githubusercontent.com/lazyfoxchan/rime-jaroomaji/master"
+# Tested upstream dictionary snapshot; existing local files are never overwritten.
+UPSTREAM_REV="dd225fbf9452f19cc6b51635388f8b563503df75"
+RAW_BASE_URL="https://raw.githubusercontent.com/lazyfoxchan/rime-jaroomaji/$UPSTREAM_REV"
 
 ROOT_FILES=(
   "jaroomaji.dict.yaml"
