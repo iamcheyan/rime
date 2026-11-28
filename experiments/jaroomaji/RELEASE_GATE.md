@@ -69,6 +69,10 @@ Diphylleia 束宽 4 沙箱的 v2 两次回放保持 192/200、54/60，P95 约 5.
 
 冻结数据、候选锁和原始报告留在本机 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/`。冻结 SHA-256：短句 `463fbee9e99202b5b139ccf4cb53392e319324b05052e9b7aa84dacc6ad5399c`，长文 `47648999fe23d3eafb9ed33491298140e4e6e489450fa71d93520d4c455dd86b`。
 
+### v3 诊断：两模型候选是否互补
+
+对冻结读音直接运行完整假名转换，不计 Rime 延迟。Diphylleia / Cymbidium 首选分别为短句 172/200 / 174/200、长文 42/60 / 41/60。两模型各取前六后合并，短句覆盖 198/200、长文覆盖 55/60；固定等权倒数名次融合首选仅 172/200、44/60。这说明候选确实互补，但简单融合不足以达到盲打目标，不能把覆盖率当首选率，也不应直接为逐键路径增加第二次推理。v3 此后仅作诊断。Cymbidium 原始输出位于同一诊断目录的 `offline-cymbidium.json`。
+
 ## 验收样本预检
 
 先用与候选引擎无关的 SudachiPy 0.6.10 / SudachiDict-core 20260428 检查草稿：`python3 audit_release_drafts.py daily.tsv long.tsv audit.json`。预检列出空格、重复按键和读音不一致的条目；不能替代对自然度、罗马字和每个表记变体的逐条校对。未经复核的条目不进入冻结验收集，也不根据试跑候选反过来改答案。
