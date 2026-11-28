@@ -89,6 +89,19 @@ GSD 开发集 390 条（自动读音，非正式验收）：基础首选 186，�
 
 Python 束搜索另需 76.02 / 112.77 ms（P95），不可用来估算原生实现耗时。贪心省去这项开销但没有首选优势。CTC 解码对小型输入的枚举结果通过单元测试。这只是公开诊断，不是发布验收，暂不集成。
 
+## Bletilla ONNX 对照（不接入）
+
+[Bletilla v0.1 small](https://huggingface.co/esehe/Bletilla-v0.1-small) revision `8cb28c50abe4b046958c155223aff83b8a6683dd`。ONNX SHA-256 `2424da819ac2377ce336a631bee8ea79c86acd151ae3d2b37ae94da5fe653d3b`，字对及单词重排表 SHA-256 分别为 `b781f34fcb598244f8230bae80c5bea996b8d37a0fabffab0254e8b497c94976`、`ed56c407ad4512954dee62b5b122901b1194272d32e39643f8b895adec27d110`。
+
+普通 ONNX Runtime 不能加载 `neo_ime` 自定义算子，当前 Setsuna 又只加载原生权重。因此在独立目录构建上游 `3521f51cae325e97e86de1fa9764bf014b8a2636` 的 `setsuna-engine`，用其注册的自定义算子、ONNX Runtime 1.24.4 CPU 及 manifest 默认排序表，才运行成功。可用 `SETSUNA_ORT_DYLIB=/path/to/libonnxruntime.so python3 setsuna_probe.py ENGINE MANIFEST AJIMEE_JSON` 复跑。
+
+| 分组（去标点） | Bletilla 首选 / 前六 / 前20 | 引擎 P95 |
+| --- | ---: | ---: |
+| 无前文 100 条 | 81 / 93 / 95 | 452 ms |
+| 有参考前文 100 条 | 71 / 87 / 89 | 574 ms |
+
+无前文同样本 Cymbidium 首选 84/100。Bletilla 在这组前20比 Cymbidium 多覆盖 2 条，但首选更差；仅完整读音解码已远超预算，不接入逐键流程。这不是正式验收，也不代表其他运行时或硬件。
+
 ## 隔离的 Rime 原型
 
 `setsuna_filter.lua` 用 `translator/preedit_format` 转换罗马字，调用本地 Lua 模块提供至多六个整句候选。保留首位简码和学习词条、原有 Rime 候选；短码、未完音节、ASCII 和缺模块时走原路径。当前在进程内用单个工作线程推理。每键最多等待 15 ms（不含 Rime 本身的处理及系统调度）；超时或线程忙时立刻走原候选，不积压请求、不返回迟到结果。首次加载仍是同步的，关闭 Lua 模块时也会等待正在运行的推理收尾；尚无跨平台发布包。
