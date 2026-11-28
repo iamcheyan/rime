@@ -18,16 +18,18 @@ end
 function M.init(env)
   sentence.init(env)
   local cfg = env.engine.schema.config
+  env.chat_profile = cfg:get_string('sbzr_nova/profile') == 'chat_trial'
   local home = os.getenv('HOME') or ''
   local lib = cfg:get_string('sbzr_nova/library') or (home .. '/.local/share/sbzr-nova/lib/sbzr_nova_native.so')
   local model = cfg:get_string('sbzr_nova/model') or (home .. '/.local/share/sbzr-nova/gpt2.gguf')
   if not lib or not model then return end
-  local key = lib .. '\0' .. model
+  local threads = env.chat_profile and 6 or 4
+  local key = lib .. '\0' .. model .. '\0' .. threads
   if shared[key] == nil then
     shared[key] = false
     local open = package.loadlib(lib, 'luaopen_sbzr_nova_native')
     if open then
-      local ok, scorer = pcall(function() return open().load(model) end)
+      local ok, scorer = pcall(function() return open().load(model, threads) end)
       if ok and scorer then shared[key] = scorer end
     end
   end
@@ -44,13 +46,15 @@ function M.func(input, env)
   end
   local first, positions, texts, seen = {}, {}, {}, {}
   local long = #code >= 8 and #code % 2 == 0
-  local score_limit = long and (#code <= 16 and 12 or 4) or limit
+  local late_limit = env.chat_profile and 6 or 4
+  local score_limit = long and (#code <= 16 and limit or late_limit) or limit
+  local per_shape = env.chat_profile and #code <= 12 and 3 or 2
   local function flush()
     if long and #texts > 0 then
       local shapes = {}
       for _, row in ipairs(sentence.decode(code, env)) do
         if #texts >= score_limit then break end
-        if #row.text >= 12 and not seen[row.text] and (shapes[row.shape] or 0) < 2 then
+        if #row.text >= 12 and not seen[row.text] and (shapes[row.shape] or 0) < per_shape then
           shapes[row.shape] = (shapes[row.shape] or 0) + 1
           seen[row.text] = true
           first[#first + 1] = Candidate('nova_sentence', 0, #code, row.text, '〔组句〕')

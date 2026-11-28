@@ -11,6 +11,7 @@ p.add_argument('destination', type=Path)
 p.add_argument('--dictionary', type=Path, help='generated sbzr_nova_extra dictionary')
 p.add_argument('--library', type=Path)
 p.add_argument('--model', type=Path)
+p.add_argument('--profile', choices=['chat_trial'], help='opt-in short-chat benchmark profile')
 a = p.parse_args()
 root = Path(__file__).resolve().parents[2]
 dst = a.destination.resolve()
@@ -18,6 +19,8 @@ if dst.is_relative_to(root) or dst.exists():
     p.error('destination must not exist and must be outside the Rime repository')
 if bool(a.library) != bool(a.model):
     p.error('--library and --model must be supplied together')
+if a.profile and not a.library:
+    p.error('--profile requires --library and --model')
 for f in (a.dictionary, a.library, a.model):
     if f and not f.is_file():
         p.error(f'{f} is not a file')
@@ -44,6 +47,8 @@ if a.library:
     clone = clone.replace('    - uniquifier\n', '    - uniquifier\n    - lua_filter@*sbzr_nova_rank\n', 1)
     clone = clone.replace('switches:\n', 'switches:\n  - name: sbzr_nova_on\n    reset: 1\n    states: [Nova关, Nova开]\n', 1)
     clone += f'\nsbzr_nova:\n  library: {json.dumps(str(a.library.resolve()), ensure_ascii=False)}\n  model: {json.dumps(str(a.model.resolve()), ensure_ascii=False)}\n'
+    if a.profile:
+        clone += f'  profile: {a.profile}\n'
 (dst / 'sbzr_nova.schema.yaml').write_text(clone)
 custom = (dst / 'sbzr.custom.yaml').read_text()
 if a.library:

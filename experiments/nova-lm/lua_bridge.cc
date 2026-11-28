@@ -15,8 +15,8 @@ struct Scorer {
   nova_lm::TreeLM lm;
   std::unordered_map<std::string, int> ids;
   int cls = -1;
-  bool load(const char *path) {
-    if (!lm.load(path, 4, 512)) return false;
+  bool load(const char *path, int threads) {
+    if (!lm.load(path, threads, 512)) return false;
     int i = 0;
     for (const auto &tok : lm.tokens()) {
       if (tok == "[CLS]") cls = i;
@@ -34,13 +34,14 @@ int gc(lua_State *L) {
 }
 int load(lua_State *L) {
   const char *path = luaL_checkstring(L, 1);
+  const int threads = luaL_optinteger(L, 2, 4) == 6 ? 6 : 4;
   auto h = static_cast<Holder>(lua_newuserdata(L, sizeof(Scorer *)));
   *h = nullptr;
   luaL_getmetatable(L, tag);
   lua_setmetatable(L, -2);
   try {
     *h = new Scorer;
-    if ((*h)->load(path)) return 1;
+    if ((*h)->load(path, threads)) return 1;
   } catch (...) {}
   lua_pushnil(L);
   return 1;
@@ -67,15 +68,18 @@ int score(lua_State *L) {
       lua_pop(L, 1);
     }
     s.lm.truncate(0);
-    auto root = s.lm.add(-1, s.cls);
+    const int root = s.lm.add(-1, s.cls);
     if (root < 0) return 0;
     std::map<std::pair<int, int>, int> tree;
     std::vector<std::vector<int>> parents;
     for (const auto &ids : inputs) {
       auto &chain = parents.emplace_back();
       int parent = root;
-      for (int tok : ids) {
+      for (size_t j = 0; j < ids.size(); ++j) {
         chain.push_back(parent);
+        // The last token is scored from its parent; it needs no forward pass.
+        if (j + 1 == ids.size()) break;
+        const int tok = ids[j];
         auto [it, insert] = tree.emplace(std::make_pair(parent, tok), -1);
         if (insert) it->second = s.lm.add(parent, tok);
         if (it->second < 0) return 0;
