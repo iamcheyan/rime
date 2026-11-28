@@ -152,6 +152,14 @@ v2 复测曾有一轮长文从 53 降为 51；连续两轮又恢复 53，提示�
 
 两种窗口在开发集均只从 186/390 到 187/390，选中关联权重 1。v2 首选均保持 195/200 和 53/60，额外六候选打分 P95 为 0.22–0.23 ms / 0.36–0.46 ms，不含 Rime 和解码。明确排除这种局部统计关联作为日用修复，不继续在 v2 上增补手写关联规则。
 
+## azooKey 完整转换器（未接入 Rime）
+
+上游 `fddde10d346ed13b4ae0058327be38e8b26c8900`，字典子模块 `b96b78357d5697eea1809850aad0a8032995aa65`、emoji 子模块 `67b822603391b01238d7b80b8b61b63f966cf357`。在 rootless Podman 的 Swift 6.1.3 容器中构建 CliTool（镜像 digest `sha256:b4faae2c164ede53a1ce8014fe014a1f9b9511bf053b9cd1fcf5f9e9a5332aca`），未安装系统输入法或变更系统配置。宿主工具链只有 Swift 5.10，不能直接构建其 Swift 6.1 包。容器需命令行 `--storage-opt overlay.ignore_chown_errors=true` 才能在当前单 UID 映射下加载镜像；未修改 subuid/subgid。
+
+`azookey_probe.py export NEW_JSON` 导出已冻结的 v2 明确假名与参考，不改答案。运行 `CliTool evaluate INPUT --prediction_mode disabled --config_typo_mode off --only_whole_conversion --output OUTPUT`；纯词典首选 164/200、42/60，前六 197/200、53/60。
+
+完整 ZenzaiCPU 使用之前固定的 azooKey llama.cpp fork，在同一容器内构建共享库，避免宿主 glibc 的 ABI 混用。Swift 加 `--traits ZenzaiCPU -Xlinker -lggml -Xlinker -lggml-base`；评测加 `--zenz /model/model.gguf --zenz_v3`。用 Zenz 3.2 xsmall Q5_K_M，v2 首选 190/200、52/60，前六 195/200、54/60，总转换时间 14.90 秒。用 `azookey_probe.py score INPUT OUTPUT` 检查结果与输入完全配对。没有测逐键 P95，不能以平均时间代替；准确率仍未达长文门槛，没有接入或部署。这批样本已是诊断用途，不能把这次换后端评测作为独立最终验收。
+
 ## 隔离的 Rime 原型
 
 `setsuna_filter.lua` 用 `translator/preedit_format` 转换罗马字，调用本地 Lua 模块提供至多六个整句候选。保留首位简码和学习词条、原有 Rime 候选；短码、未完音节、ASCII 和缺模块时走原路径。当前在进程内用单个工作线程推理。每键最多等待 15 ms（不含 Rime 本身的处理及系统调度）；超时或线程忙时立刻走原候选，不积压请求。后台只保留最近一条已完成结果，后续渲染可无等待轮询；只有读音与前文完全相同时才可取回，绝不把上一条迟到结果用于新输入。首次加载仍是同步的，关闭 Lua 模块时也会等待正在运行的推理收尾；尚无跨平台发布包。
