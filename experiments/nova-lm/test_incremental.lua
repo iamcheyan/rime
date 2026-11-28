@@ -102,4 +102,17 @@ for i, row in ipairs(exact) do
 end
 assert(texts['你好吗呀'] and texts['泥好吗呀'])
 assert(not texts['你好呀']) -- single-chunk candidates are Rime's job
-print('Incremental parity, exact alternatives and bidirectional scoring passed')
+local transition = {['你好|吗呀'] = 4}
+policy.bigrams, baseline.bigrams = transition, transition
+for _, weight in ipairs({0, 0.25, 0.5, 0}) do
+  policy.word_weight, baseline.word_weight = weight, weight
+  for _, keys in ipairs(inputs) do
+    local x, y = decoder.decode(keys, cached, policy), decoder.decode(keys, fresh, baseline)
+    assert(#x == #y, keys)
+    for i, row in ipairs(x) do assert(row.text == y[i].text and row.cost == y[i].cost, keys) end
+  end
+end
+local before = decoder.decode('abcdefgh', environment(), {bigrams = transition})
+local after = decoder.decode('abcdefgh', environment(), {bigrams = transition, word_weight = 0.25})
+assert(math.abs(cost(before, '44') - cost(after, '44') - 1) < 1e-9)
+print('Incremental parity, exact alternatives, bidirectional and word-boundary scoring passed')

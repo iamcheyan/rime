@@ -50,6 +50,7 @@ function M.decode(code, env, policy)
   local bigrams = policy and policy.bigrams
   local bigram_weight = policy and policy.bigram_weight or 0
   local trigram_weight = policy and policy.trigram_weight or 0
+  local word_weight = bigrams and (policy.word_weight or 0) or 0
   if not env.sentence_memory or #code < 8 or #code > max_keys or #code % 2 ~= 0 then return {} end
   local paths = {[0] = {{text = '', cost = 0, parts = 0, shape = ''}}}
   local first = 2
@@ -61,7 +62,7 @@ function M.decode(code, env, policy)
   local recombine = policy and policy.recombine
   -- Diagnostic oracle: exact top-K for this truncated dictionary lattice,
   -- without the global beam, lookahead, or shape quotas.
-  local exact_k = policy and policy.exact_k
+  local exact_k = word_weight == 0 and policy and policy.exact_k
   local lookahead = not exact_k and bigrams and (policy.lookahead or 0) or 0
   local horizon = lookahead > 0 and 8 or 0
   local expansions = 0
@@ -74,7 +75,7 @@ function M.decode(code, env, policy)
       and previous.options == options and previous.per_shape == per_shape
       and previous.per_tail == per_tail and previous.per_head == per_head
       and previous.reverse == reverse and previous.lookahead == lookahead
-      and previous.recombine == recombine then
+      and previous.recombine == recombine and previous.word_weight == word_weight then
     if previous.code == code then return previous.final end
     -- The last beam forbids single-token paths; it cannot serve as an
     -- intermediate beam. Reuse only unchanged, previously interior prefixes.
@@ -133,6 +134,9 @@ function M.decode(code, env, policy)
                   end
                 end
               end
+              if word_weight > 0 and prefix.word then
+                bonus = bonus + word_weight * (bigrams[prefix.word .. '|' .. text] or 0)
+              end
               if exact_k then
                 expansions = expansions + 1
                 if expansions > 1000000 then return {}, 'budget' end
@@ -141,7 +145,8 @@ function M.decode(code, env, policy)
                 cost = prefix.cost + 0.22 + lexical_cost - bonus
                   + math.log(rank) * 0.10 + math.abs(#text / 3 - width / 2) * 0.95
                   + (width == 2 and 0.48 or (width > 4 and 0.65 or 0)),
-                parts = prefix.parts + 1, shape = prefix.shape .. width}
+                parts = prefix.parts + 1, shape = prefix.shape .. width,
+                word = word_weight > 0 and text or nil}
             end
           end
         end
@@ -188,10 +193,13 @@ function M.decode(code, env, policy)
           group = recombine and (#row.text .. ':' .. row.text:sub(-6))
             or (per_head and row.text:sub(1, 6) or row.text:sub(-6))
         end
+        -- The same surface can end in different words; they are distinct
+        -- scoring states until the sentence is complete.
+        local identity = word_weight > 0 and right < #code and (row.text .. '|' .. row.word) or row.text
         if (not group or (groups[group] or 0) < (recombine or per_head or per_tail))
-            and (counts[row.shape] or 0) < per_shape and not seen[row.text]
+            and (counts[row.shape] or 0) < per_shape and not seen[identity]
             and (right < #code or row.parts > 1) then
-          seen[row.text] = true
+          seen[identity] = true
           counts[row.shape] = (counts[row.shape] or 0) + 1
           if group then groups[group] = (groups[group] or 0) + 1 end
           kept[#kept + 1] = row
@@ -233,7 +241,7 @@ function M.decode(code, env, policy)
       max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight,
       bigrams = bigrams, bigram_weight = bigram_weight, trigram_weight = trigram_weight,
       beam = beam, options = options, per_shape = per_shape, per_tail = per_tail, per_head = per_head, reverse = reverse,
-      lookahead = lookahead, recombine = recombine}
+      lookahead = lookahead, recombine = recombine, word_weight = word_weight}
   end
   return final
 end

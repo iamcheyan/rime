@@ -16,6 +16,7 @@ def main():
         parser.add_argument(name, type=Path)
     parser.add_argument('--exclude', action='append', type=Path, default=[])
     parser.add_argument('--trigrams', action='store_true')
+    parser.add_argument('--words', action='store_true', help='include Jieba word transitions')
     parser.add_argument('--written', action='append', type=Path, default=[], help='external Markdown training article')
     parser.add_argument('--written-weight', type=float, default=1.0)
     args = parser.parse_args()
@@ -27,6 +28,9 @@ def main():
                         path.read_text(encoding='utf-8').splitlines() if line and not line.startswith('#'))
     seen = set()
     pairs = Counter()
+    words = Counter()
+    if args.words:
+        import jieba
     for line in bz2.open(args.source, 'rt', encoding='utf-8'):
         _, lang, text = line.rstrip('\n').split('\t', 2)
         parts = HAN.findall(text)
@@ -36,6 +40,9 @@ def main():
         seen.add(key)
         for part in parts:
             pairs.update(a + b for a, b in zip(part, part[1:]))
+            if args.words:
+                tokens = list(jieba.cut(part, HMM=False))
+                words.update(a + '|' + b for a, b in zip(tokens, tokens[1:]) if len(a) <= 4 and len(b) <= 4)
             if args.trigrams:
                 pairs.update(a + b + c for a, b, c in zip(part, part[1:], part[2:]))
     # Keep source files separate from replay files. Skip exact matches and
@@ -63,6 +70,9 @@ def main():
                 if prose >= 2:
                     score += args.written_weight * min(2.0, math.log1p(prose))
                 print(pair, round(score, 4), sep='\t', file=f)
+        for pair, count in sorted(words.items()):
+            if count >= 3:
+                print(pair, round(math.log1p(count / 3), 4), sep='\t', file=f)
     print(f'{len(seen)} distinct training sentences, {len(written_seen)} written runs, {len(excluded)} exclusions')
 
 

@@ -30,18 +30,24 @@ function M.init(env)
       local pairs = {}
       for line in file:lines() do
         local key, weight = line:match('^([^\t]+)\t([0-9.]+)$')
-        if key and (#key == 6 or #key == 9) and tonumber(weight) then pairs[key] = tonumber(weight) end
+        if key and (#key == 6 or #key == 9 or key:find('|', 1, true)) and tonumber(weight) then
+          pairs[key] = tonumber(weight)
+        end
       end
       file:close()
       env.forward_prior = pairs
       env.search_policy.bigrams = pairs
+      env.search_policy.word_weight = math.min(1, math.max(0, tonumber(cfg:get_string('blind_probe/word_weight')) or 0))
       if cfg:get_string('blind_probe/reverse') == 'true' then
         local reversed = {}
         for gram, value in next, pairs do
-          local key = gram:sub(4, 6) .. gram:sub(1, 3)
-          if #gram == 9 then key = gram:sub(7, 9) .. key end
-          reversed[key] = value
+          if not gram:find('|', 1, true) then
+            local key = gram:sub(4, 6) .. gram:sub(1, 3)
+            if #gram == 9 then key = gram:sub(7, 9) .. key end
+            reversed[key] = value
+          end
         end
+        env.search_policy.word_weight = 0
         env.search_policy.reverse = true
         env.search_policy.incremental = false
         env.search_policy.bigrams = reversed
