@@ -37,6 +37,10 @@
 
 这是离线校验耗时，不包含 Rime 或解码。它只能识别部分读音明显不符的候选，解决不了同音词排序。收益不足，不在日用路径增加 Sudachi 依赖。
 
+## 字对频率重排（不接入）
+
+用 `prepare_prior_manifest.py MANIFEST BLETILLA_DIR NEW_MODEL_DIR` 在实验目录复制现有 Cymbidium 模型并挂载经 SHA-256 校验的 Bletilla 字对表。用输出 manifest 替换隔离方案的 `setsuna/manifest`；不修改原模型及日用方案。`--pair-weight` / `--word-weight` 可对照两种统计项。用完整假名做探索后，再对字对权重 0.25、词频权重 0 做 Rime 逐键回放：短句 185/205 → 186/205，长段 34/60 → 36/60，P95 分别为 4.56、8.75 ms。两组准确率仍未达标，原有 104 项日语回归通过。此处在同一批诊断样本上比较设置，不能当作独立验收。
+
 ## 公共压力测试（不是发布验收集）
 
 [AJIMEE-Bench](https://github.com/azooKey/AJIMEE-Bench) `401666cd56d1a570c2021798b64b6da4396bfd45` 的 JWTD_v2/v1：用无左文 100 条，去掉输入和目标标点，转换为罗马字后逐键回放。修改后的输入使这组分数不能和上游原始协议直接比较。测试数据不在本仓库；上游数据授权 CC BY-SA 3.0。用 `ajimee.py` 和当前 `../nova-lm/replay.c` 构建的回放器：
