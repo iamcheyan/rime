@@ -8,4 +8,10 @@ assert(anchor.keep_source(entries, 'まだきていません', 'まだ来てい�
 assert(not anchor.keep_source(entries, 'いって', '行って', '言って'))
 assert(not anchor.keep_source(entries, 'まだきていません', 'まだきて今戦', 'まだ着ていません'))
 assert(not anchor.keep_source(entries, 'あした', '明日', 'あした'))
-print('verb anchor: 4 checks passed')
+assert(anchor.supported_source(entries, 'まだきていません', 'まだ来ていません',
+  {'まだ着ていません', 'まだ来ていません'}))
+assert(not anchor.supported_source(entries, 'まだきていません', 'まだ来ていません',
+  {'まだ着ていません', '他の候補', 'まだ来ていません'}))
+assert(not anchor.supported_source(entries, 'まだきていません', 'まだ来ていません', nil))
+assert(not anchor.supported_source(entries, 'いって', '行って', {'言って', '行って'}))
+print('verb anchor: 8 checks passed')

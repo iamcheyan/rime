@@ -74,8 +74,7 @@ function M.func(input, env)
   end
   local emitted = {}
   if first and first.start == 0 and first._end == #keys and env.anchors and
-      env.last_results and env.last_results[1] and
-      env.anchor_module.keep_source(env.anchors, reading, first.text, env.last_results[1]) then
+      env.anchor_module.supported_source(env.anchors, reading, first.text, env.last_results) then
     emitted[first.text] = true
     yield(first)
   end

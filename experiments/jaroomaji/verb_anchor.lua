@@ -46,6 +46,11 @@ function M.load(root, projection)
   return M.build(rows)
 end
 
+function M.supported_source(entries, reading, original, results)
+  if type(results) ~= 'table' or results[2] ~= original then return false end
+  return M.keep_source(entries, reading, original, results[1])
+end
+
 function M.keep_source(entries, reading, original, proposed)
   for _, entry in ipairs(entries) do
     if ends(reading, entry.reading) then
