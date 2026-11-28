@@ -16,6 +16,14 @@ class FreezeTests(unittest.TestCase):
         rows += load_extra(root / 'acceptance-daily-extra.tsv')
         self.assertEqual(len(compile_rows(rows, 200, 0)['daily']), 200)
 
+    def test_checked_in_complete_suite_has_60_distinct_long_readings(self):
+        root = Path(__file__).parent
+        rows = [json.loads(l) for l in (root / 'acceptance-draft.jsonl').read_text(encoding='utf-8').splitlines()]
+        rows += load_extra(root / 'acceptance-daily-extra.tsv')
+        rows += load_extra(root / 'acceptance-long.tsv', 1, 'long')
+        groups = compile_rows(rows)
+        self.assertEqual((len(groups['daily']), len(groups['long'])), (200, 60))
+
     def test_requires_minimum_case_counts(self):
         with self.assertRaisesRegex(ValueError, 'at least'):
             compile_rows([sample()])
