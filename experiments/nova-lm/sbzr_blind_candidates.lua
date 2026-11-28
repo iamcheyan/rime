@@ -8,7 +8,8 @@ function M.init(env)
   local library = cfg:get_string('blind_probe/library')
   local model = cfg:get_string('blind_probe/model')
   if cfg:get_string('blind_probe/search_policy') == 'lexical' then
-    env.search_policy = {max_keys = 112, max_chars = 65, absolute_weight = 0.30}
+    env.search_policy = {max_keys = 112, max_chars = 65, absolute_weight = 0.30,
+      incremental = cfg:get_string('blind_probe/incremental') ~= 'false'}
   end
   env.score_limit = math.max(2, math.min(6, cfg:get_int('blind_probe/score_limit') or 2))
   env.max_score_keys = math.max(8, math.min(48, cfg:get_int('blind_probe/max_score_keys') or 12))

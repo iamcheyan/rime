@@ -1,0 +1,50 @@
+-- From the Rime repository root: lua experiments/nova-lm/test_incremental.lua
+local decoder = dofile('lua/sbzr_nova_sentence.lua')
+local dictionary = {
+  ab = {{text = '你', weight = -7}, {text = '泥', weight = -9}},
+  cd = {{text = '好', weight = -8}},
+  ef = {{text = '吗', weight = -9}},
+  gh = {{text = '呀', weight = -10}},
+  abcd = {{text = '你好', weight = -7}},
+  abcdefgh = {{text = '你好呀', weight = -6}},
+  efgh = {{text = '吗呀', weight = -10}},
+}
+
+local function environment()
+  local memory = {}
+  function memory:dict_lookup(code)
+    self.entries = dictionary[code]
+    return self.entries ~= nil
+  end
+  function memory:iter_dict()
+    local i = 0
+    return function()
+      i = i + 1
+      return self.entries[i]
+    end
+  end
+  return {sentence_memory = memory, sentence_cache = {}}
+end
+
+local cached, fresh = environment(), environment()
+local policy = {incremental = true, max_keys = 112, max_chars = 65, absolute_weight = 0.30}
+local baseline = {max_keys = 112, max_chars = 65, absolute_weight = 0.30}
+local inputs = {
+  'abcdefgh', 'abcdefgh', 'abcdefghab', 'abcdefghabcd',
+  'abcdefghab', 'abcdefgh', 'abcdefcd', 'abcdefcdab',
+  'abcdzzcdab', 'abcdefghabcd', 'abcdabcdabcd', 'abcdefgh',
+}
+for _, keys in ipairs(inputs) do
+  local a, b = decoder.decode(keys, cached, policy), decoder.decode(keys, fresh, baseline)
+  assert(#a == #b, keys)
+  for i, row in ipairs(a) do
+    assert(row.text == b[i].text and row.cost == b[i].cost and row.shape == b[i].shape, keys)
+  end
+end
+assert(#decoder.decode('abcdefghabcd', cached, policy) > 0)
+policy.absolute_weight = 0.8
+baseline.absolute_weight = 0.8
+local a, b = decoder.decode('abcdefghabcd', cached, policy), decoder.decode('abcdefghabcd', fresh, baseline)
+assert(#a == #b)
+for i, row in ipairs(a) do assert(row.text == b[i].text and row.cost == b[i].cost) end
+print('Incremental parity passed (extension, repeat, backspace, replacement, unreachable path, policy change)')

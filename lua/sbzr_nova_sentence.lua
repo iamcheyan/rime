@@ -40,7 +40,20 @@ function M.decode(code, env, policy)
   local absolute_weight = policy and policy.absolute_weight
   if not env.sentence_memory or #code < 8 or #code > max_keys or #code % 2 ~= 0 then return {} end
   local paths = {[0] = {{text = '', cost = 0, parts = 0, shape = ''}}}
-  for right = 2, #code, 2 do
+  local first = 2
+  local previous = policy and policy.incremental and env.sentence_search
+  if previous and previous.policy == policy and previous.max_keys == max_keys
+      and previous.max_bytes == max_bytes and previous.absolute_weight == absolute_weight then
+    if previous.code == code then return previous.final end
+    -- The last beam forbids single-token paths; it cannot serve as an
+    -- intermediate beam. Reuse only unchanged, previously interior prefixes.
+    for right = 2, math.min(#code, #previous.code) - 2, 2 do
+      if code:sub(right - 1, right) ~= previous.code:sub(right - 1, right) then break end
+      paths[right] = previous.paths[right]
+      first = right + 2
+    end
+  end
+  for right = first, #code, 2 do
     local nexts = {}
     for _, width in ipairs(widths) do
       local left = right - width
@@ -79,7 +92,13 @@ function M.decode(code, env, policy)
     end
     if #kept > 0 then paths[right] = kept end
   end
-  return paths[#code] or {}
+  local final = paths[#code] or {}
+  if policy and policy.incremental then
+    paths[#code] = nil
+    env.sentence_search = {code = code, paths = paths, final = final, policy = policy,
+      max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight}
+  end
+  return final
 end
 
 return M
