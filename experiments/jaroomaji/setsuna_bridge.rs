@@ -12,6 +12,14 @@ use std::{
 };
 
 const WAIT: Duration = Duration::from_millis(15);
+
+// Experimental process-local override. Keep headroom for the Rime/Lua path.
+fn worker_wait(raw: Option<&str>) -> Duration {
+    raw.and_then(|s| s.parse::<u64>().ok())
+        .filter(|ms| (15..=18).contains(ms))
+        .map(Duration::from_millis)
+        .unwrap_or(WAIT)
+}
 struct Job {
     reading: String,
     context: String,
@@ -28,6 +36,7 @@ pub struct Worker {
     thread: Option<thread::JoinHandle<()>>,
     completed: Arc<Mutex<Option<Completed>>>,
     trace: bool,
+    wait: Duration,
 }
 
 // Sandbox only. No readings, candidates, or committed context go to stderr.
@@ -69,7 +78,8 @@ impl Worker {
                 }
             }
         }).ok()?;
-        Some(Self { tx: Some(tx), busy, thread: Some(handle), completed, trace })
+        let wait = worker_wait(std::env::var("RIME_SETSUNA_WAIT_MS").ok().as_deref());
+        Some(Self { tx: Some(tx), busy, thread: Some(handle), completed, trace, wait })
     }
 
     fn cached(&self, reading: &str, context: &str) -> Option<Vec<String>> {
@@ -159,7 +169,8 @@ unsafe fn convert_impl(worker: *mut Worker, reading: *const c_char, context: *co
         if reading.is_empty() || reading.chars().count() > 96 || !reading.chars().all(|c| ('ぁ'..='ゖ').contains(&c) || c == 'ー') { return 0; }
         let Ok(context) = CStr::from_ptr(context).to_str() else { return 0; };
         if context.len() > 192 { return 0; }
-        let result = if poll { (*worker).cached(reading, context) } else { (*worker).convert(reading, context, WAIT) };
+        let worker = &*worker;
+        let result = if poll { worker.cached(reading, context) } else { worker.convert(reading, context, worker.wait) };
         let Some(entries) = result else { return 0; };
         for entry in entries {
             if let Ok(text) = CString::new(entry) { emit(text.as_ptr(), data); }
@@ -196,6 +207,14 @@ mod tests {
         assert_eq!(worker.cached("fresh", "old:"), None);
         assert_eq!(worker.convert("fresh", "new:", Duration::from_secs(1)), Some(vec!["new:fresh".into()]));
         assert_eq!(worker.cached("slow", "old:"), None);
+    }
+
+    #[test]
+    fn experimental_wait_is_bounded() {
+        for raw in [None, Some(""), Some("19"), Some("14"), Some("-1"), Some("NaN")] {
+            assert_eq!(worker_wait(raw), WAIT);
+        }
+        assert_eq!(worker_wait(Some("18")), Duration::from_millis(18));
     }
 
     #[test]
