@@ -48,6 +48,8 @@ def main():
     p.add_argument('--context-rows', action='store_true',
                    help='evaluate the other AJIMEE split, still without feeding its left context')
     p.add_argument('--min-kana', type=int, default=1, help='minimum reading length after removing punctuation')
+    p.add_argument('--include-candidates', action='store_true',
+                   help='include keys, reference answers and candidates for local error analysis')
     a = p.parse_args()
     if a.min_kana < 1 or (a.release and (a.context_rows or a.min_kana != 1)):
         p.error('--context-rows and --min-kana apply only to --dataset; length must be positive')
@@ -101,6 +103,8 @@ def main():
         cand = fields[2:]
         rows.append({'index': index, 'top1': bool(cand and cand[0] in expected),
                      'top6': any(t in expected for t in cand[:6]), 'top30': any(t in expected for t in cand[:30])})
+        if a.include_candidates:
+            rows[-1].update(keys=keys, expected=expected, candidates=cand)
     summary = {k: sum(row[k] for row in rows) for k in ('top1', 'top6', 'top30')}
     def p95(samples):
         return sorted(samples)[math.ceil(.95 * len(samples)) - 1]

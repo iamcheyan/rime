@@ -12,6 +12,12 @@ Cymbidium 用原标点为 89/100 首选；标点输入不同，不能直接对�
 
 复现：先按外部仓库指定 revision 构建 `cargo build --locked --release -p setsuna-engine -p setsuna-bench`；用该 revision 的 `crates/linux/fetch-model.sh --cache-dir <实验目录>` 获取校验过的 int8 权重及 manifest，运行 `setsuna_probe.py <setsuna-engine> <manifest> <evaluation_items.json>`。可传 `--keep-punctuation`。模型与第三方语料不入仓。
 
+## 搜索宽度与前文对照
+
+Cymbidium int8 的搜索宽度 8、20、32、48 在相同 100 条无前文样本均为 84/100 首选，在相同 100 条提供左文的样本均为 81/100。宽度 8 接入 Rime 后，外部诊断短句仍为 141/200，长段仍为 46/69，逐键 P95 分别为 5.46 和 12.89 ms；没有准确率收益。默认宽度保持不变。
+
+对有左文且至少 14 假名的 70 个片段，独立引擎无标点无前文为 49/70；只保留标点为 51/70；只提供前文为 55/70；两者都用为 57/70，最后一种的引擎 P95 为 25.02 ms。这里不是逐键，也不等同于 Rime 69 条（有一条无法转写）。可用 `setsuna_probe.py --context-rows --min-kana 14` 加 `--keep-punctuation` / `--feed-context` 复测。即使提供了基准前文和标点，首选仍不达标。
+
 ## 隔离的 Rime 原型
 
 `setsuna_filter.lua` 用 `translator/preedit_format` 转换罗马字，调用本地 Lua 模块提供至多六个整句候选。保留首位简码和学习词条、原有 Rime 候选；短码、未完音节、ASCII 和缺模块时走原路径。当前在进程内用单个工作线程推理。每键最多等待 15 ms（不含 Rime 本身的处理及系统调度）；超时或线程忙时立刻走原候选，不积压请求、不返回迟到结果。首次加载仍是同步的，关闭 Lua 模块时也会等待正在运行的推理收尾；尚无跨平台发布包。
