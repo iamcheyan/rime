@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Run offline decoder protocol and constraint tests against an explicit binary."""
+import argparse
+import os
+from pathlib import Path
+import subprocess
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('binary', type=Path)
+    parser.add_argument('model', type=Path)
+    args = parser.parse_args()
+    fixture = ('begin\tabcdefgh\nedge\t0\t4\t你好\nedge\t4\t8\t世界\nend\n'
+               'begin\tijklmnop\nedge\t0\t4\t中国\nend\n'
+               'begin\tqrstuvwx\nedge\t0\t4\t的\nedge\t0\t6\t你好\nedge\t6\t8\t世界\nend\n')
+    base_env = {k: v for k, v in os.environ.items() if not k.startswith('NOVA_LATTICE_')}
+
+    def run(text, **env):
+        return subprocess.run([str(args.binary.resolve()), str(args.model.resolve()), '6'],
+                              input=text, text=True, encoding='utf-8', capture_output=True,
+                              timeout=30, env={**base_env, **env})
+
+    results = []
+    for flags in ({'NOVA_LATTICE_NO_MEMO': '1'}, {}, {'NOVA_LATTICE_PRUNE_DEAD': '1'}):
+        result = run(fixture, **flags)
+        assert result.returncode == 0, result.stderr
+        rows = [line.split('\t') for line in result.stdout.splitlines()]
+        assert len(rows) == 3
+        assert rows[0][0] == 'abcdefgh' and rows[0][2:] == ['你好世界']
+        assert rows[1][0] == 'ijklmnop' and rows[1][2:] == []
+        assert rows[2][0] == 'qrstuvwx' and rows[2][2:] == ['你好世界']
+        results.append([(row[0], row[2:]) for row in rows])
+    assert results[0] == results[1] == results[2]
+    for text in ('begin\tabcdefgh\nedge\t0\t4\t你好\n', 'end\n', 'garbage\n'):
+        assert run(text).returncode != 0
+    print('Native decoder: exact coverage, incomplete graph, dead-edge pruning, cache parity and malformed input PASS')
+
+
+if __name__ == '__main__':
+    main()

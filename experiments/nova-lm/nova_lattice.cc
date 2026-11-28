@@ -4,6 +4,7 @@
 #include "tree_lm.h"
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <iostream>
 #include <map>
 #include <set>
@@ -46,6 +47,15 @@ public:
   }
   std::vector<Hyp> decode(const std::vector<std::vector<Edge>> &graph, int beam) {
     const int length = graph.size() - 1;
+    const bool memoize = std::getenv("NOVA_LATTICE_NO_MEMO") == nullptr;
+    const bool prune_dead = std::getenv("NOVA_LATTICE_PRUNE_DEAD") != nullptr;
+    std::vector<bool> reaches_end(graph.size(), false);
+    reaches_end[length] = true;
+    for (int pos = length - 1; pos >= 0; --pos) {
+      for (const auto &edge : graph[pos]) {
+        if (reaches_end[edge.end]) { reaches_end[pos] = true; break; }
+      }
+    }
     lm.truncate(0);
     const int root = lm.add(-1, cls);
     if (root < 0) return {};
@@ -56,14 +66,22 @@ public:
       lm.flush();
       struct Step { Hyp hyp; int token; };
       std::vector<Step> proposed;
+      std::map<std::pair<int, int>, float> probabilities;
+      auto logp = [&](int node, int token) {
+        if (!memoize) return lm.logp(node, token);
+        auto [it, fresh] = probabilities.emplace(std::make_pair(node, token), 0.0f);
+        if (fresh) it->second = lm.logp(node, token);
+        return it->second;
+      };
       for (const auto &hyp : active) {
         auto extend = [&](const Edge &edge, int at) {
+          if (prune_dead && !reaches_end[edge.end]) return;
           Hyp next = hyp;
           next.edge = &edge;
           next.end = edge.end;
           next.at = at + 1;
           const int token = edge.ids[at];
-          next.score += lm.logp(hyp.node, token);
+          next.score += logp(hyp.node, token);
           ++next.count;
           next.text += edge.text.substr(at * 3, 3);
           if (next.at == (int)edge.ids.size()) {
