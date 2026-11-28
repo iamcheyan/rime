@@ -310,6 +310,12 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 18 ms 短句完整复核为 171/200、8,712 键、P95 7.806 ms，与长文结果一起记录；没有短句收益，仍不修改默认。原始目录：`~/development/nova-ime/jp-bench/v3-route-yiG0/daily18-ufJT/`。
 
+## v4 常用句验收集审计：拒绝把坏读音当成模型回归
+
+本轮按新的“常用短句＋长句”方向草拟了 200 条日常句和 63 条长句，但在冻结前做了答案反推读音审计，发现样本本身不合格：263 条中仅 159 条原读音与 Sudachi core 从答案推导的读音一致，72 条需要修读音，32 条无法可靠推导或答案变体读音不一致。典型问题是把「帰り」写成「キンオカエリ」，这会产生“金お帰り”候选；另有机械拼接的长句、答案变体混用和不自然测试文本。
+
+因此 v4 **没有用于调参、没有冻结、没有验收、没有改词频**。`audit_repair_acceptance.py` 只生成本机 `repaired.jsonl` 和 `repair-audit.json` 供人工复核，不自动替换发布样本；它会在答案读音唯一且可分析时修正显式假名，否则丢弃并记录理由。当前 v4 草稿不能证明模型准确率，也不能作为发布门槛。后续应重新编写自然、独立、答案与读音逐条校对的短句／长文，再冻结后才开始词频或 Setsuna 对照。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
