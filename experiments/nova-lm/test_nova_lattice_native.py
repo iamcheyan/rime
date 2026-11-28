@@ -23,7 +23,9 @@ def main():
 
     results = []
     for flags in ({'NOVA_LATTICE_NO_MEMO': '1'}, {}, {'NOVA_LATTICE_PRUNE_DEAD': '1'},
-                  {'NOVA_LATTICE_PRUNE_DEAD': '1', 'NOVA_LATTICE_PROGRESS_BEAM': '1'}):
+                  {'NOVA_LATTICE_PRUNE_DEAD': '1', 'NOVA_LATTICE_PROGRESS_BEAM': '1'},
+                  {'NOVA_LATTICE_PRUNE_DEAD': '1', 'NOVA_LATTICE_PROGRESS_BEAM': '1',
+                   'NOVA_LATTICE_TEXT_SLOTS': '1', 'NOVA_LATTICE_STATS': '1'}):
         result = run(fixture, **flags)
         assert result.returncode == 0, result.stderr
         rows = [line.split('\t') for line in result.stdout.splitlines()]
@@ -31,6 +33,11 @@ def main():
         assert rows[0][0] == 'abcdefgh' and rows[0][2:] == ['你好世界']
         assert rows[1][0] == 'ijklmnop' and rows[1][2:] == []
         assert rows[2][0] == 'qrstuvwx' and rows[2][2:] == ['你好世界']
+        if flags.get('NOVA_LATTICE_STATS'):
+            stats = [line.split('\t') for line in result.stderr.splitlines() if line.startswith('lattice-stats\t')]
+            assert len(stats) == 3
+            for _, paths, created, reused, overflow in stats:
+                assert int(paths) == int(created) + int(reused) and int(overflow) == 0
         results.append([(row[0], row[2:]) for row in rows])
     assert all(result == results[0] for result in results[1:])
     accepted = run(fixture, NOVA_LATTICE_DUMP_ACCEPTED='1')

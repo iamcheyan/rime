@@ -70,6 +70,9 @@ public:
   }
   std::vector<Hyp> decode(const std::vector<std::vector<Edge>> &graph, int beam) {
     const int length = graph.size() - 1;
+    const bool text_slots = std::getenv("NOVA_LATTICE_TEXT_SLOTS") != nullptr;
+    const bool stats = std::getenv("NOVA_LATTICE_STATS") != nullptr;
+    size_t paths_kept = 0, nodes_created = 0, nodes_reused = 0, node_overflow = 0;
     const bool progress_beam = std::getenv("NOVA_LATTICE_PROGRESS_BEAM") != nullptr;
     const bool memoize = std::getenv("NOVA_LATTICE_NO_MEMO") == nullptr;
     const bool prune_dead = std::getenv("NOVA_LATTICE_PRUNE_DEAD") != nullptr;
@@ -128,24 +131,36 @@ public:
       std::set<std::string> seen;
       std::map<std::pair<int, int>, int> nodes;
       std::map<int, int> progress;
+      std::set<std::pair<int, std::string>> bucket_texts;
       for (auto &step : proposed) {
         auto &h = step.hyp;
         // At one character depth, different consumed key positions must not
         // compete for the entire beam. Pending words belong to their end bucket.
         const int bucket = h.edge ? h.end : h.pos;
-        if (progress_beam && progress[bucket] >= beam) continue;
+        const auto surface_slot = std::make_pair(bucket, h.text);
+        const bool already_counted = text_slots && bucket_texts.count(surface_slot);
+        if (progress_beam && !already_counted && progress[bucket] >= beam) continue;
         const std::string key = h.text + ":" + std::to_string(h.pos) + ":" +
           std::to_string(h.end) + ":" + std::to_string(h.at) + ":" + (h.edge ? h.edge->text : "");
         if (!seen.insert(key).second) continue;
         auto [it, inserted] = nodes.emplace(std::make_pair(h.node, step.token), -1);
-        if (inserted) it->second = lm.add(h.node, step.token);
-        if (it->second < 0) continue;
+        if (inserted) {
+          it->second = lm.add(h.node, step.token);
+          if (it->second >= 0) ++nodes_created;
+        } else {
+          ++nodes_reused;
+        }
+        if (it->second < 0) { ++node_overflow; continue; }
         h.node = it->second;
         active.push_back(std::move(h));
-        ++progress[bucket];
+        ++paths_kept;
+        if (!already_counted) ++progress[bucket];
+        if (text_slots) bucket_texts.insert(surface_slot);
         if ((int)active.size() == (progress_beam ? beam * 8 : beam)) break;
       }
     }
+    if (stats) std::cerr << "lattice-stats\t" << paths_kept << '\t' << nodes_created << '\t'
+                         << nodes_reused << '\t' << node_overflow << '\n';
     std::sort(completed.begin(), completed.end(), [](const Hyp &a, const Hyp &b) {
       const double x = a.score / a.count, y = b.score / b.count;
       return x != y ? x > y : a.text < b.text;
