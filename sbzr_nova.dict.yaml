@@ -26,6 +26,7 @@ columns:
 #     - length_in_range: [2, 32]
 #       formula: "AaAbAcAdBaBbBcBdCaCbCcCdDaDbDcDdEaEbEcEdFaFbFcFdGaGbGcGdHaHbHcHd"
 import_tables:
+  - sbzr_nova_common34
   - sbzr_nova_extra
   - sbzr.chrome.extension/dicts/sbzr.shortcut
   - sbzr.chrome.extension/dicts/sbzr.userdb
