@@ -82,6 +82,7 @@ function M.init(env)
     end
   end
   env.prior_margin = tonumber(cfg:get_string('blind_probe/prior_margin'))
+  env.freeze_order = cfg:get_string('blind_probe/freeze_order') == 'true'
   env.same_length_scores = cfg:get_string('blind_probe/same_length_scores') == 'true'
   env.score_limit = math.max(2, math.min(6, cfg:get_int('blind_probe/score_limit') or 2))
   env.max_score_keys = math.max(8, math.min(48, cfg:get_int('blind_probe/max_score_keys') or 12))
@@ -166,6 +167,7 @@ end
 
 function M.func(input, env)
   local keys = env.engine.context.input
+  if env.frozen and env.frozen.keys ~= keys then env.frozen = nil end
   local seen, first = {}, true
   for c in input:iter() do
     if first then
@@ -201,7 +203,27 @@ function M.func(input, env)
           end
         end
       end
-      if not promote(batch, env, #keys) then promote_prior(batch, env) end
+      local identity = {}
+      for _, candidate in ipairs(batch) do
+        identity[#identity + 1] = candidate.type .. ':' .. candidate.start .. ':' .. candidate._end .. ':' .. candidate.text
+      end
+      identity = table.concat(identity, '\0')
+      local frozen = env.freeze_order and env.frozen
+      if frozen and frozen.identity == identity then
+        local chosen = table.remove(batch, frozen.position)
+        if frozen.comment then chosen = ShadowCandidate(chosen, chosen.type, chosen.text, frozen.comment) end
+        table.insert(batch, 1, chosen)
+      else
+        local original = {}
+        for i, candidate in ipairs(batch) do original[candidate.text] = i end
+        if not promote(batch, env, #keys) then promote_prior(batch, env) end
+        if env.freeze_order then
+          local head = batch[1]
+          local position = original[head.text]
+          env.frozen = {keys = keys, identity = identity, position = position,
+            comment = position > 1 and head.comment or nil}
+        end
+      end
       for _, candidate in ipairs(batch) do yield(candidate) end
     elseif c.start ~= 0 or c._end ~= #keys or not seen[c.text] then
       yield(c)
