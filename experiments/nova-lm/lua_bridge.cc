@@ -21,6 +21,13 @@ struct Scorer {
   using Batch = std::vector<std::vector<int>>;
   std::future<std::vector<double>> pending;
   std::thread worker;
+  Batch pending_inputs;
+  std::map<Batch, std::vector<double>> cache;
+  void remember(const Batch &inputs, const std::vector<double> &scores) {
+    if (inputs.size() != scores.size()) return;
+    if (cache.size() >= 32 && cache.find(inputs) == cache.end()) cache.clear();
+    cache[inputs] = scores;
+  }
   ~Scorer() { if (worker.joinable()) worker.join(); }
   std::vector<double> evaluate(const Batch &inputs);
   bool load(const char *path, int threads) {
@@ -66,6 +73,9 @@ int score_impl(lua_State *L, bool bounded) {
     if (s.worker.joinable()) {
       if (s.pending.wait_for(std::chrono::milliseconds(0)) != std::future_status::ready) return 0;
       s.worker.join();
+      auto completed = s.pending.get();
+      s.remember(s.pending_inputs, completed);
+      s.pending_inputs.clear();
     }
     Scorer::Batch inputs;
     for (size_t i = 1; i <= count; ++i) {
@@ -82,17 +92,25 @@ int score_impl(lua_State *L, bool bounded) {
       lua_pop(L, 1);
     }
     std::vector<double> scores;
-    if (wait_ms) {
+    const auto cached = s.cache.find(inputs);
+    if (cached != s.cache.end()) {
+      scores = cached->second;
+    } else if (wait_ms) {
+      s.pending_inputs = inputs;
       const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(wait_ms);
       std::packaged_task<std::vector<double>()> task([&s, batch = std::move(inputs)] { return s.evaluate(batch); });
       s.pending = task.get_future();
       s.worker = std::thread(std::move(task));
       if (s.pending.wait_until(deadline) != std::future_status::ready) return 0;
       s.worker.join();
-      if (std::chrono::steady_clock::now() >= deadline) return 0;
+      const bool late = std::chrono::steady_clock::now() >= deadline;
       scores = s.pending.get();
+      s.remember(s.pending_inputs, scores);
+      s.pending_inputs.clear();
+      if (late) return 0;
     } else {
       scores = s.evaluate(inputs);
+      s.remember(inputs, scores);
     }
     if (scores.size() != count) return 0;
     lua_createtable(L, count, 0);
