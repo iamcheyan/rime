@@ -73,6 +73,8 @@ def main():
                    help='include keys, reference answers and candidates for local error analysis')
     p.add_argument('--provenance', type=Path, help='freeze_acceptance provenance.json; verifies both release suites')
     a = p.parse_args()
+    if a.release and 'RIME_REPLAY_REFRESH_MS' in os.environ:
+        p.error('post-key refresh is diagnostic only; unset RIME_REPLAY_REFRESH_MS for --release')
     if a.provenance and not a.release:
         p.error('--provenance requires --release')
     frozen = None

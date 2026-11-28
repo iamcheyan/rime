@@ -279,6 +279,19 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 原始对照：`~/development/nova-ime/jp-bench/v3-route-yiG0/route-{15,18}.{tsv,log}`。复现时用本次编译的 `replay.c`，同时启用 `RIME_REPLAY_KEY_TIMES=1 RIME_REPLAY_COMPOSITION_TRACE=1 RIME_SETSUNA_ROUTE_TRACE=1`，关闭 `RIME_SETSUNA_TRACE`。此为长文诊断，不是独立验收。
 
+## 优化实验 18：末键后刷新同一输入
+
+保持桥接默认等待 15 ms，比较普通回放和末键之后等 25 ms 再用 librime `set_input` 写回同一输入。仅当组合内容仍与完整输入相同、光标仍在末尾时操作；不提交、不加字符。25 ms 等待和刷新不计入按键耗时，因此 `ajimee.py --release` 明确拒绝这个诊断开关。
+
+| v3 长文（5,876 键，60 段） | 首选 | 前 30 覆盖 | 逐键 P95（不含刷新） |
+|---|---:|---:|---:|
+| 不刷新 | 33/60 | 39/60 | 15.76 ms |
+| 等 25 ms 后写回相同输入 | 30/60 | 37/60 | 16.03 ms |
+
+两次是独立回放，不能把差值归因于刷新。另用带 Lua 路径追踪的 12 段冒烟回放：每段完整输入只触发一次滤镜，其中 3 段走回退；写回相同输入没有产生第二次滤镜调用。本实现不能用来交付迟到候选。不接入日用；后续应找能显式重建候选且不改写用户输入的刷新入口，再验证过期结果及键位保护。
+
+原始路径：`~/development/nova-ime/jp-bench/v3-route-yiG0/refresh-ab-9kCg/` 和同级 `refresh-smoke.log`。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。

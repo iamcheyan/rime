@@ -19,6 +19,14 @@ int main(int argc, char **argv) {
     interkey_ms = strtol(pace, &end, 10);
     if (errno || end == pace || *end || interkey_ms < 0 || interkey_ms > 1000) return 2;
   }
+  const char *refresh = getenv("RIME_REPLAY_REFRESH_MS");
+  long refresh_ms = 0;
+  if (refresh) {
+    char *end;
+    errno = 0;
+    refresh_ms = strtol(refresh, &end, 10);
+    if (errno || end == refresh || *end || refresh_ms < 1 || refresh_ms > 1000) return 2;
+  }
   RIME_STRUCT(RimeTraits, traits);
   const char *modules[] = {"default", "lua", NULL};
   traits.modules = modules;
@@ -78,6 +86,14 @@ int main(int argc, char **argv) {
                   raw ? strlen(raw) : 0, committed);
         }
         if (report_keys) fprintf(stderr, "key-ms\t%.6f\n", ms);
+      }
+      if (refresh_ms && !strcmp(argv[3], "jaroomaji")) {
+        const char *raw = r->get_input(sid);
+        if (raw && !strcmp(raw, line) && r->get_caret_pos(sid) == strlen(line)) {
+          struct timespec delay = {refresh_ms / 1000, (refresh_ms % 1000) * 1000000};
+          while (nanosleep(&delay, &delay) && errno == EINTR) {}
+          if (!r->set_input(sid, line)) return 5;
+        }
       }
       printf("%s\t%.3f", line, max_ms);
       RimeCandidateListIterator it;
