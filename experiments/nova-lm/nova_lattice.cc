@@ -80,6 +80,10 @@ public:
   }
   std::vector<Hyp> decode(const std::vector<std::vector<Edge>> &graph, int beam) {
     const int length = graph.size() - 1;
+    const bool profile = std::getenv("NOVA_LATTICE_PROFILE") != nullptr;
+    double flush_ms = 0, probability_ms = 0;
+    size_t flush_calls = 0, score_calls = 0, score_misses = 0;
+    const bool prefetch_forced = std::getenv("NOVA_LATTICE_PREFETCH_FORCED") != nullptr;
     const bool text_slots = std::getenv("NOVA_LATTICE_TEXT_SLOTS") != nullptr;
     const bool stats = std::getenv("NOVA_LATTICE_STATS") != nullptr;
     size_t paths_kept = 0, nodes_created = 0, nodes_reused = 0, node_overflow = 0;
@@ -126,15 +130,46 @@ public:
     active[0].node = root;
     std::vector<Hyp> completed;
     for (int depth = 0; depth < 65 && !active.empty(); ++depth) {
+      // Speculatively batch the next two forced in-word states. Search and
+      // pruning still run one character at a time. Extra states are reusable,
+      // but never become candidates unless selected by the normal search.
+      // Keep a conservative spare capacity; otherwise do no prefetching.
+      if (prefetch_forced && reuse_prefixes && lm.size() + reserve + int(active.size()) * 2 < 4096) {
+        for (const auto &hyp : active) {
+          if (!hyp.edge) continue;
+          int parent = hyp.node;
+          for (int at = hyp.at; at < std::min(hyp.at + 2, int(hyp.edge->ids.size())); ++at) {
+            auto [it, fresh] = prefix_nodes.emplace(std::make_pair(parent, hyp.edge->ids[at]), -1);
+            if (fresh) it->second = lm.add(parent, hyp.edge->ids[at]);
+            if (it->second < 0) break;
+            parent = it->second;
+          }
+        }
+      }
+      const auto flush_start = profile ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
       lm.flush();
+      if (profile) {
+        flush_ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - flush_start).count();
+        ++flush_calls;
+      }
       struct Step { Hyp hyp; int token; };
       std::vector<Step> proposed;
       std::map<std::pair<int, int>, float> probabilities;
+      auto evaluate_logp = [&](int node, int token) {
+        const auto start = profile ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
+        float result = lm.logp(node, token);
+        if (profile) {
+          probability_ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+          ++score_misses;
+        }
+        return result;
+      };
       auto logp = [&](int node, int token) {
-        if (!memoize) return lm.logp(node, token);
+        if (profile) ++score_calls;
+        if (!memoize) return evaluate_logp(node, token);
         auto &cache = reuse_prefixes ? prefix_probabilities : probabilities;
         auto [it, fresh] = cache.emplace(std::make_pair(node, token), 0.0f);
-        if (fresh) it->second = lm.logp(node, token);
+        if (fresh) it->second = evaluate_logp(node, token);
         return it->second;
       };
       for (const auto &hyp : active) {
@@ -197,6 +232,8 @@ public:
         if ((int)active.size() == (progress_beam ? beam * 8 : beam)) break;
       }
     }
+    if (profile) std::cerr << "lattice-profile\t" << flush_ms << '\t' << probability_ms << '\t'
+                           << flush_calls << '\t' << score_calls << '\t' << score_misses << '\n';
     if (stats) std::cerr << "lattice-stats\t" << paths_kept << '\t' << nodes_created << '\t'
                          << nodes_reused << '\t' << node_overflow << '\n';
     std::sort(completed.begin(), completed.end(), [](const Hyp &a, const Hyp &b) {

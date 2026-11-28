@@ -30,7 +30,10 @@ def main():
                    'NOVA_LATTICE_TEXT_SLOTS': '1', 'NOVA_LATTICE_REUSE_PREFIXES': '1'},
                   {'NOVA_LATTICE_PRUNE_DEAD': '1', 'NOVA_LATTICE_PROGRESS_BEAM': '1',
                    'NOVA_LATTICE_TEXT_SLOTS': '1', 'NOVA_LATTICE_REUSE_PREFIXES': '1',
-                   'NOVA_LATTICE_ADAPT_RESERVE': '1'}):
+                   'NOVA_LATTICE_ADAPT_RESERVE': '1'},
+                  {'NOVA_LATTICE_PRUNE_DEAD': '1', 'NOVA_LATTICE_PROGRESS_BEAM': '1',
+                   'NOVA_LATTICE_TEXT_SLOTS': '1', 'NOVA_LATTICE_REUSE_PREFIXES': '1',
+                   'NOVA_LATTICE_ADAPT_RESERVE': '1', 'NOVA_LATTICE_PREFETCH_FORCED': '1'}):
         result = run(fixture, **flags)
         assert result.returncode == 0, result.stderr
         rows = [line.split('\t') for line in result.stdout.splitlines()]

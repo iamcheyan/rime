@@ -136,4 +136,10 @@
 
 首选和前六候选集合在220次请求完全一致；2及8线程各有3次请求只改变后排顺序（浮点计算差异），不宣称逐项顺序一致。本机6线程更合适，默认不变。推理仍超20ms，因此调线程不能解决主要瓶颈。测试包含全部合法值与6种非法值，不更改系统CPU策略。
 
+## 词内预计算与耗时分解（未部署）
+
+`NOVA_LATTICE_PREFETCH_FORCED=1` 在保留路径已经进入一个词内部时，预先向模型树添加最多两个确定后续字，和当前层一起前向计算；搜索仍逐字执行，不让未被选中的预计算节点成为候选。仅配合跨请求复用，在容量充足时工作，默认关闭。220次旧前缀请求完整候选一致，但请求中位数由18.71ms升至26.16ms，P95由50.55ms升至67.11ms。推测浪费在后来被剪掉的路径和更大的计算图；没有额外数据前不把推测当确定原因。
+
+`NOVA_LATTICE_PROFILE=1` 将计时汇总到stderr，不输出输入文字。另一轮同样220次请求：总解码3489.98ms，其中Transformer前向flush累计3416.46ms，按指定token取概率仅9.47ms；2175次flush、93434次取分调用、10371次取分缓存未命中。带计时和不带计时的完整候选逐项一致。主要瓶颈是每层Transformer计算，不是词图排序或取单字概率，下一步优化应直接针对前向层数或模型推理，而非继续调词频。
+
 编译：`c++ -std=c++17 -O3 -I<PINNED_NOVA/nova-lm> -I<GGML/include> nova_lattice.cc -L<GGML_LIB> -Wl,-rpath,<GGML_LIB> -Wl,--no-as-needed -lggml-cpu -lggml -lggml-base -o nova-lattice`。运行 `nova-lattice GPT2_GGUF BEAM < lattice.tsv`。`test_export_lattice.py` 检查只导出所选输入的精确边，单路径中文词图也验证了输出必须完整覆盖编码。
