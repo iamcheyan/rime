@@ -83,13 +83,15 @@ setsuna-artifact = {path="../artifact"}
     run('cc', '-Wall', '-Wextra', '-O2', '-fPIC', '-shared', '-I' + str(a.lua_include.resolve()),
         HERE / 'setsuna_lua.c', a.lua_library.resolve(), '-L' + str(lib), '-lrime_probe',
         '-Wl,-rpath,$ORIGIN', '-o', lib / 'jaroomaji_setsuna.so')
-    shutil.copyfile(HERE / 'setsuna_filter.lua', dest / 'setsuna_filter.lua')
+    lua_files = ('setsuna_filter.lua', 'verb_anchor.lua')
+    for name in lua_files:
+        shutil.copyfile(HERE / name, dest / name)
     for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md'):
         shutil.copyfile(source / name, dest / name)
-    paths = [lib / 'jaroomaji_setsuna.so', lib / 'librime_probe.so', dest / 'setsuna_filter.lua']
+    paths = [lib / 'jaroomaji_setsuna.so', lib / 'librime_probe.so', *(dest / name for name in lua_files)]
     receipt = dict(upstream=REVISION, lua_library=str(a.lua_library.resolve()),
                    lock_sha256=sha(source / 'Cargo.lock'),
-                   sources={name: sha(HERE / name) for name in ('setsuna_bridge.rs', 'setsuna_lua.c', 'setsuna_filter.lua')},
+                   sources={name: sha(HERE / name) for name in ('setsuna_bridge.rs', 'setsuna_lua.c', *lua_files)},
                    files={str(path.relative_to(dest)): sha(path) for path in paths})
     (dest / 'build-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
     print(json.dumps(receipt))
