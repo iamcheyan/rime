@@ -12,13 +12,14 @@ function ShadowCandidate(c, kind, text, comment)
   return Candidate(kind, c.start, c._end, text, comment)
 end
 local filter = dofile('experiments/nova-lm/sbzr_blind_candidates.lua')
-local function run(native_type, scores, margin, alternative)
+local function run(native_type, scores, margin, alternative, same_length)
   local keys = 'abcdefgh'
-  alternatives = {{text = alternative or '今晚吃饭'}}
+  alternatives = type(alternative) == 'table' and alternative or {{text = alternative or '今晚吃饭'}}
   local env = {
     engine = {context = {input = keys}},
     search_policy = {max_keys = 112, bigrams = {['今晚'] = 3, ['晚吃'] = 2, ['吃饭'] = 3}},
     scorer = {score_bounded = function() return scores end},
+    same_length_scores = same_length,
     prior_margin = margin, wait_ms = 16, max_score_keys = 48, score_limit = 2,
   }
   local yielded = {}
@@ -40,6 +41,8 @@ assert(top('sentence', nil, 0.16, '吃饭') == '今晚吃反')
 assert(top('zdy', nil, 0.16) == '今晚吃反')
 assert(top('user_phrase', nil, 0.16) == '今晚吃反')
 assert(top('sentence', nil, 4) == '今晚吃反')
+assert(top('sentence', {0, 1}, nil, {{text = '吃饭'}, {text = '今晚吃饭'}}, true) == '今晚吃饭')
+assert(top('sentence', {0, 1}, nil, {{text = '吃饭'}}, true) == '今晚吃反')
 local fallback = run('sentence', nil, 0.16)
 assert(#fallback == 3 and fallback[1].comment == '〔搭配〕')
 assert(fallback[2].text == '今晚吃反' and fallback[3].text == '今晚')

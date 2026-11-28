@@ -82,6 +82,7 @@ function M.init(env)
     end
   end
   env.prior_margin = tonumber(cfg:get_string('blind_probe/prior_margin'))
+  env.same_length_scores = cfg:get_string('blind_probe/same_length_scores') == 'true'
   env.score_limit = math.max(2, math.min(6, cfg:get_int('blind_probe/score_limit') or 2))
   env.max_score_keys = math.max(8, math.min(48, cfg:get_int('blind_probe/max_score_keys') or 12))
   env.wait_ms = math.max(0, math.min(16, cfg:get_int('blind_probe/wait_ms') or 0))
@@ -138,8 +139,14 @@ end
 
 local function promote(batch, env, key_count)
   if not env.scorer or #batch < 2 or key_count > env.max_score_keys then return false end
-  local texts = {}
-  for i = 1, math.min(env.score_limit, #batch) do texts[i] = batch[i].text end
+  local texts, positions = {}, {}
+  for i, candidate in ipairs(batch) do
+    if not env.same_length_scores or #candidate.text == #batch[1].text then
+      texts[#texts + 1], positions[#positions + 1] = candidate.text, i
+      if #texts == env.score_limit then break end
+    end
+  end
+  if #texts < 2 then return false end
   local method = env.scorer.score
   if env.wait_ms > 0 then method = env.scorer.score_bounded end
   if not method then return false end
@@ -150,7 +157,7 @@ local function promote(batch, env, key_count)
     if scores[i] > scores[best] then best = i end
   end
   if best ~= 1 and scores[best] - scores[1] >= 0.35 then
-    local c = table.remove(batch, best)
+    local c = table.remove(batch, positions[best])
     table.insert(batch, 1, ShadowCandidate(c, c.type, c.text, '〔Nova〕'))
   end
   return true
