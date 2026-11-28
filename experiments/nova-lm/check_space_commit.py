@@ -48,7 +48,11 @@ def main():
         selected = [(c, row) for c, row in zip(cases, rows) if c[0] == group]
         print(f'{group}: committed exact {sum(c[2] == row[3] for c, row in selected)}/{len(selected)}; '
               f'empty {sum(not row[3] for _, row in selected)}')
+    sentence_slowest = [float(row[1]) for row in rows]
     print(f'key P95 {p95(key_ms):.3f} ms; Space P95 {p95([float(r[2]) for r in rows]):.3f} ms')
+    print(f'Slowest key per sentence: P95 {p95(sentence_slowest):.3f} ms; '
+          f'max {max(sentence_slowest):.3f} ms; '
+          f'keys over 20 ms {sum(ms > 20 for ms in key_ms)}/{len(key_ms)}')
 
 
 if __name__ == '__main__':
