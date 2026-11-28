@@ -177,6 +177,19 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 原始对照：`~/development/nova-ime/jp-bench/suffix-alignment-final-XtjH/{borrowed,native}.jsonl`。复跑借用路径：`suffix_context_probe.py ENGINE DIPHYLLEIA_MANIFEST SOURCE --alignment-manifest CYMBIDIUM_MANIFEST`。
 
+## 优化实验 11：用单次解码的 CTC 对齐拼接候选
+
+根据实验 10 的结论，取消额外的整句对齐推理和后半句重解码：只用 Cymbidium 一次输出的前六候选及自带对齐。两条候选须在同一假名位置切分、共享切分前最后两字，并通过原分句标记检查，才拼接一条的前半与另一条的后半。按原候选名次优先尝试，排除原完整列表及已生成的重复项，每句最多补 12 条。参考只参与计分，不选切分或候选。此实验只测新增覆盖，未提权或更换首选。
+
+| v3 诊断 | 有新增候选的样本 | 新增候选总数 | 前六＋拼接覆盖（前六基线） | 全列表＋拼接覆盖（全列表基线） | 拼接 P95 |
+|---|---:|---:|---:|---:|---:|
+| 短句 200 条 | 21 | 55 | 188（188） | 192（192） | 0.27 ms |
+| 长文 60 段 | 22 | 68 | 47（47） | 50（50） | 0.69 ms |
+
+共生成 123 条未出现在原列表中的候选，但两组覆盖都没增加；首选仍是基线的 174/200、41/60。计时只覆盖 Python 拼接，不含模型或 Rime，不是逐键延迟。此办法证明拼接开销低，却没找到额外正确答案，因此不接入；不继续扩大同类拼接预算。后续优先测来自不同候选生成机制、而不是重新排列同一组片段的候选。
+
+复跑：`aligned_splice_probe.py ENGINE CYMBIDIUM_MANIFEST V3_SOURCE`。原始输出：`~/development/nova-ime/jp-bench/aligned-splice-final-euDx.jsonl`。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
