@@ -11,6 +11,11 @@ function M.init(env)
     env.search_policy = {max_keys = 112, max_chars = 65, absolute_weight = 0.30,
       incremental = cfg:get_string('blind_probe/incremental') ~= 'false'}
   end
+  if env.search_policy then
+    env.search_policy.beam = math.max(1, math.min(96, cfg:get_int('blind_probe/beam') or 36))
+    env.search_policy.options = math.max(1, math.min(24, cfg:get_int('blind_probe/options') or 6))
+    env.search_policy.per_shape = math.max(1, math.min(24, cfg:get_int('blind_probe/per_shape') or 5))
+  end
   local prior = cfg:get_string('blind_probe/bigram_file')
   if env.search_policy and prior then
     local file = io.open(prior, 'r')
@@ -24,6 +29,16 @@ function M.init(env)
       env.search_policy.bigrams = pairs
       env.search_policy.trigram_weight = math.min(1, math.max(0, tonumber(cfg:get_string('blind_probe/trigram_weight')) or 0))
       env.search_policy.bigram_weight = math.min(1, math.max(0, tonumber(cfg:get_string('blind_probe/bigram_weight')) or 0.12))
+    end
+  end
+  -- Explicit sandbox diagnostics only; the file contains selected replay keys.
+  local trace_path = cfg:get_string('blind_probe/trace_keys')
+  if env.search_policy and trace_path then
+    local file = io.open(trace_path, 'r')
+    if file then
+      env.trace_keys = {}
+      for line in file:lines() do if line:match('^[a-z]+$') then env.trace_keys[line] = true end end
+      file:close()
     end
   end
   env.prior_margin = tonumber(cfg:get_string('blind_probe/prior_margin'))
@@ -98,7 +113,19 @@ function M.func(input, env)
           and c.type ~= 'user_phrase' and c.text:find('[\228-\233][\128-\191][\128-\191]') then
         seen[c.text] = true
         local n = 0
-        for _, row in ipairs(decoder.decode(keys, env, env.search_policy)) do
+        local policy = env.search_policy
+        if env.trace_keys and env.trace_keys[keys] then
+          policy = {}
+          for k, v in pairs(env.search_policy) do policy[k] = v end
+          io.stderr:write('sbzr-trace\tbegin\t', keys, '\n')
+          policy.trace = function(kind, right, left, entries)
+            if kind == 'beam' then entries, left = left, -1 end
+            local fields = {'sbzr-trace', kind, right, left}
+            for _, row in ipairs(entries) do fields[#fields + 1] = row.text end
+            io.stderr:write(table.concat(fields, '\t'), '\n')
+          end
+        end
+        for _, row in ipairs(decoder.decode(keys, env, policy)) do
           if not seen[row.text] then
             seen[row.text] = true
             batch[#batch + 1] = Candidate('sbzr_blind_probe', 0, #keys, row.text, '')

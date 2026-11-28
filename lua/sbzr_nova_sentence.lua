@@ -1,8 +1,7 @@
 -- Bounded full-coverage SBZR decoder. No new codes or free-form generation.
 local M = {}
 local widths = {2, 4, 6, 8}
-local beam, options = 36, 6
-local per_shape = 5
+local default_beam, default_options, default_per_shape = 36, 6, 5
 
 function M.init(env)
   env.sentence_memory = Memory(env.engine, env.engine.schema, 'translator')
@@ -13,9 +12,10 @@ function M.fini(env)
   if env.sentence_memory then env.sentence_memory:disconnect() end
 end
 
-local function lookup(code, env)
+local function lookup(code, env, options)
+  local key = options .. ':' .. code
   local cache, memory = env.sentence_cache, env.sentence_memory
-  if cache[code] then return cache[code] end
+  if cache[key] then return cache[key] end
   if env.sentence_cache_size == 512 then
     cache = {}; env.sentence_cache = cache; env.sentence_cache_size = 0
   end
@@ -29,7 +29,7 @@ local function lookup(code, env)
       end
     end
   end
-  cache[code] = entries
+  cache[key] = entries
   env.sentence_cache_size = (env.sentence_cache_size or 0) + 1
   return entries
 end
@@ -44,11 +44,16 @@ function M.decode(code, env, policy)
   if not env.sentence_memory or #code < 8 or #code > max_keys or #code % 2 ~= 0 then return {} end
   local paths = {[0] = {{text = '', cost = 0, parts = 0, shape = ''}}}
   local first = 2
-  local previous = policy and policy.incremental and env.sentence_search
+  local beam = policy and policy.beam or default_beam
+  local options = policy and policy.options or default_options
+  local per_shape = policy and policy.per_shape or default_per_shape
+  local trace = policy and policy.trace
+  local previous = not trace and policy and policy.incremental and env.sentence_search
   if previous and previous.policy == policy and previous.max_keys == max_keys
       and previous.max_bytes == max_bytes and previous.absolute_weight == absolute_weight
       and previous.bigrams == bigrams and previous.bigram_weight == bigram_weight
-      and previous.trigram_weight == trigram_weight then
+      and previous.trigram_weight == trigram_weight and previous.beam == beam
+      and previous.options == options and previous.per_shape == per_shape then
     if previous.code == code then return previous.final end
     -- The last beam forbids single-token paths; it cannot serve as an
     -- intermediate beam. Reuse only unchanged, previously interior prefixes.
@@ -62,8 +67,12 @@ function M.decode(code, env, policy)
     local nexts = {}
     for _, width in ipairs(widths) do
       local left = right - width
+      local entries
+      if left >= 0 and (paths[left] or trace) then
+        entries = lookup(code:sub(left + 1, right), env, options)
+        if trace then trace('edge', right, left, entries) end
+      end
       if paths[left] then
-        local entries = lookup(code:sub(left + 1, right), env)
         local internal, heads = {}, {}
         if bigrams then
           for rank, entry in ipairs(entries) do
@@ -121,14 +130,16 @@ function M.decode(code, env, policy)
         if #kept == beam then break end
       end
     end
+    if trace then trace('beam', right, kept) end
     if #kept > 0 then paths[right] = kept end
   end
   local final = paths[#code] or {}
-  if policy and policy.incremental then
+  if not trace and policy and policy.incremental then
     paths[#code] = nil
     env.sentence_search = {code = code, paths = paths, final = final, policy = policy,
       max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight,
-      bigrams = bigrams, bigram_weight = bigram_weight, trigram_weight = trigram_weight}
+      bigrams = bigrams, bigram_weight = bigram_weight, trigram_weight = trigram_weight,
+      beam = beam, options = options, per_shape = per_shape}
   end
   return final
 end
