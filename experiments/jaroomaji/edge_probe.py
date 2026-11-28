@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure direct Edge-33M kana conversion using a local llama-server."""
+"""Measure direct Edge-33M or Zenz v3 kana conversion using a local llama-server."""
 import argparse
 import json
 import math
@@ -15,6 +15,7 @@ def main():
     p.add_argument('--port', type=int, required=True)
     p.add_argument('--context-rows', action='store_true')
     p.add_argument('--feed-context', action='store_true')
+    p.add_argument('--zenz-v3', action='store_true', help='use the azooKey v3 prompt and tokenizer')
     a = p.parse_args()
     if not 1 <= a.port <= 65535:
         p.error('invalid port')
@@ -31,7 +32,8 @@ def main():
     # Verify that tokenization recognizes the model-specific control markers.
     markers = post('tokenize', {'content': '\uee02\uee00\uee01', 'add_special': False,
                                 'parse_special': True})['tokens']
-    if markers != [6000, 6001, 6002]:
+    expected_markers = [172, 120, 204, 172, 120, 202, 172, 120, 203] if a.zenz_v3 else [6000, 6001, 6002]
+    if markers != expected_markers:
         raise RuntimeError(f'unexpected control tokens: {markers}')
     hits = skipped = limited = 0
     times = []
@@ -45,13 +47,14 @@ def main():
             skipped += 1
             continue
         context = row['context_text'] if a.feed_context else ''
-        text = '\uee02' + context + '\uee00' + reading + '\uee01'
+        prefix = '\uee02' + context if context or not a.zenz_v3 else ''
+        text = prefix + '\uee00' + reading + '\uee01'
         ids = post('tokenize', {'content': text, 'add_special': False, 'parse_special': True})['tokens']
         result = post('completion', {'prompt': ids, 'n_predict': min(128, len(reading) + 16),
                                      'temperature': 0, 'top_k': 1, 'cache_prompt': False, 'seed': 1})
         timing = result['timings']
         times.append(timing['prompt_ms'] + timing['predicted_ms'])
-        limited += result['stop_type'] != 'eos'
+        limited += not (result.get('stop_type') == 'eos' or result.get('stopped_eos') is True)
         hits += PUNCT.sub('', result['content']) in {PUNCT.sub('', x) for x in row['expected_output']}
     if not times:
         p.error('no cases evaluated')

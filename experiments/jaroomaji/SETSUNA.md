@@ -102,6 +102,12 @@ Python 束搜索另需 76.02 / 112.77 ms（P95），不可用来估算原生实�
 
 无前文同样本 Cymbidium 首选 84/100。Bletilla 在这组前20比 Cymbidium 多覆盖 2 条，但首选更差；仅完整读音解码已远超预算，不接入逐键流程。这不是正式验收，也不代表其他运行时或硬件。
 
+## Zenz v3.2 xsmall 独立转换（不接入）
+
+[Zenz v3.2 xsmall Q5_K_M](https://huggingface.co/Miwa-Keita/zenz-v3.2-xsmall-gguf) revision `42cab8392a3727d1cf80932cf2275b7d523fbb9f`，GGUF SHA-256 `00c64b3d318045a708d0cad5434faccab10f5481a49e6362864551fd0995fa58`。本机标准 llama.cpp 不识别其日文预分词器；用 [azooKey 的 fork](https://github.com/azooKey/llama.cpp) `88b97a47dc7f5892e2d5a6856fbe9cfe237f9e5c` 构建临时 CPU server，绑定回环地址。`edge_probe.py --zenz-v3` 使用 azooKey v3 提示格式并检查控制标记转写。这里只测裸模型贪心，不等于 azooKey 完整的词典约束解码。
+
+AJIMEE 去标点组：无前文 68/100，整段 CPU 推理 P95 93.63 ms；提供参考前文的另一组 66/99，P95 109.04 ms。第一组 1 条未在生成预算内达到 EOS。首选与延迟均无优势，没有接入 Rime。实验结束后关闭了临时服务。
+
 ## 隔离的 Rime 原型
 
 `setsuna_filter.lua` 用 `translator/preedit_format` 转换罗马字，调用本地 Lua 模块提供至多六个整句候选。保留首位简码和学习词条、原有 Rime 候选；短码、未完音节、ASCII 和缺模块时走原路径。当前在进程内用单个工作线程推理。每键最多等待 15 ms（不含 Rime 本身的处理及系统调度）；超时或线程忙时立刻走原候选，不积压请求、不返回迟到结果。首次加载仍是同步的，关闭 Lua 模块时也会等待正在运行的推理收尾；尚无跨平台发布包。
