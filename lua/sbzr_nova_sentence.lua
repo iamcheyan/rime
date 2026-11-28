@@ -12,8 +12,15 @@ function M.fini(env)
   if env.sentence_memory then env.sentence_memory:disconnect() end
 end
 
-local function lookup(code, env, options)
-  local key = options .. ':' .. code
+local function reverse_han(text)
+  local chars = {}
+  for i = #text - 2, 1, -3 do chars[#chars + 1] = text:sub(i, i + 2) end
+  return table.concat(chars)
+end
+
+local function lookup(code, env, options, reverse)
+  local key = (reverse and 'r' or 'f') .. options .. ':' .. code
+  if reverse then code = code:reverse() end
   local cache, memory = env.sentence_cache, env.sentence_memory
   if cache[key] then return cache[key] end
   if env.sentence_cache_size == 512 then
@@ -24,7 +31,7 @@ local function lookup(code, env, options)
     for e in memory:iter_dict() do
       if not seen[e.text] and e.text:match('^[\228-\233\128-\191]+$') and #e.text % 3 == 0 then
         seen[e.text] = true
-        entries[#entries + 1] = {text = e.text, weight = e.weight}
+        entries[#entries + 1] = {text = reverse and reverse_han(e.text) or e.text, weight = e.weight}
         if #entries == options then break end
       end
     end
@@ -35,6 +42,8 @@ local function lookup(code, env, options)
 end
 
 function M.decode(code, env, policy)
+  local reverse = policy and policy.reverse
+  if reverse then code = code:reverse() end
   local max_keys = policy and policy.max_keys or 48
   local max_bytes = (policy and policy.max_chars or 32) * 3
   local absolute_weight = policy and policy.absolute_weight
@@ -47,13 +56,17 @@ function M.decode(code, env, policy)
   local beam = policy and policy.beam or default_beam
   local options = policy and policy.options or default_options
   local per_shape = policy and policy.per_shape or default_per_shape
+  local per_tail = policy and policy.per_tail
+  local per_head = policy and policy.per_head
   local trace = policy and policy.trace
   local previous = not trace and policy and policy.incremental and env.sentence_search
   if previous and previous.policy == policy and previous.max_keys == max_keys
       and previous.max_bytes == max_bytes and previous.absolute_weight == absolute_weight
       and previous.bigrams == bigrams and previous.bigram_weight == bigram_weight
       and previous.trigram_weight == trigram_weight and previous.beam == beam
-      and previous.options == options and previous.per_shape == per_shape then
+      and previous.options == options and previous.per_shape == per_shape
+      and previous.per_tail == per_tail and previous.per_head == per_head
+      and previous.reverse == reverse then
     if previous.code == code then return previous.final end
     -- The last beam forbids single-token paths; it cannot serve as an
     -- intermediate beam. Reuse only unchanged, previously interior prefixes.
@@ -69,7 +82,7 @@ function M.decode(code, env, policy)
       local left = right - width
       local entries
       if left >= 0 and (paths[left] or trace) then
-        entries = lookup(code:sub(left + 1, right), env, options)
+        entries = lookup(code:sub(left + 1, right), env, options, reverse)
         if trace then trace('edge', right, left, entries) end
       end
       if paths[left] then
@@ -121,25 +134,42 @@ function M.decode(code, env, policy)
       if a.cost ~= b.cost then return a.cost < b.cost end
       return a.text < b.text
     end)
-    local kept, seen, counts = {}, {}, {}
-    for _, row in ipairs(nexts) do
-      if (counts[row.shape] or 0) < per_shape and not seen[row.text] and (right < #code or row.parts > 1) then
-        seen[row.text] = true
-        counts[row.shape] = (counts[row.shape] or 0) + 1
-        kept[#kept + 1] = row
-        if #kept == beam then break end
+    local kept, seen, counts, groups = {}, {}, {}, {}
+    local diversify = (per_head or per_tail) and right < #code
+    local function retain(limit_group)
+      for _, row in ipairs(nexts) do
+        local group = limit_group and (per_head and row.text:sub(1, 6) or row.text:sub(-6))
+        if (not group or (groups[group] or 0) < (per_head or per_tail))
+            and (counts[row.shape] or 0) < per_shape and not seen[row.text]
+            and (right < #code or row.parts > 1) then
+          seen[row.text] = true
+          counts[row.shape] = (counts[row.shape] or 0) + 1
+          if group then groups[group] = (groups[group] or 0) + 1 end
+          kept[#kept + 1] = row
+          if #kept == beam then return end
+        end
       end
     end
+    retain(diversify)
+    -- When there are few distinct tails, do not leave beam slots empty.
+    if diversify and #kept < beam then retain(false) end
     if trace then trace('beam', right, kept) end
     if #kept > 0 then paths[right] = kept end
   end
   local final = paths[#code] or {}
+  if reverse then
+    local restored = {}
+    for i, row in ipairs(final) do
+      restored[i] = {text = reverse_han(row.text), cost = row.cost, parts = row.parts, shape = row.shape:reverse()}
+    end
+    final = restored
+  end
   if not trace and policy and policy.incremental then
     paths[#code] = nil
     env.sentence_search = {code = code, paths = paths, final = final, policy = policy,
       max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight,
       bigrams = bigrams, bigram_weight = bigram_weight, trigram_weight = trigram_weight,
-      beam = beam, options = options, per_shape = per_shape}
+      beam = beam, options = options, per_shape = per_shape, per_tail = per_tail, per_head = per_head, reverse = reverse}
   end
   return final
 end

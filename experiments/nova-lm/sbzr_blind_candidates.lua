@@ -15,6 +15,10 @@ function M.init(env)
     env.search_policy.beam = math.max(1, math.min(96, cfg:get_int('blind_probe/beam') or 36))
     env.search_policy.options = math.max(1, math.min(24, cfg:get_int('blind_probe/options') or 6))
     env.search_policy.per_shape = math.max(1, math.min(24, cfg:get_int('blind_probe/per_shape') or 5))
+    local per_tail = cfg:get_int('blind_probe/per_tail')
+    if per_tail and per_tail > 0 then env.search_policy.per_tail = math.min(24, per_tail) end
+    local per_head = cfg:get_int('blind_probe/per_head')
+    if per_head and per_head > 0 then env.search_policy.per_head = math.min(24, per_head) end
   end
   local prior = cfg:get_string('blind_probe/bigram_file')
   if env.search_policy and prior then
@@ -26,14 +30,26 @@ function M.init(env)
         if key and (#key == 6 or #key == 9) and tonumber(weight) then pairs[key] = tonumber(weight) end
       end
       file:close()
+      env.forward_prior = pairs
       env.search_policy.bigrams = pairs
+      if cfg:get_string('blind_probe/reverse') == 'true' then
+        local reversed = {}
+        for gram, value in next, pairs do
+          local key = gram:sub(4, 6) .. gram:sub(1, 3)
+          if #gram == 9 then key = gram:sub(7, 9) .. key end
+          reversed[key] = value
+        end
+        env.search_policy.reverse = true
+        env.search_policy.incremental = false
+        env.search_policy.bigrams = reversed
+      end
       env.search_policy.trigram_weight = math.min(1, math.max(0, tonumber(cfg:get_string('blind_probe/trigram_weight')) or 0))
       env.search_policy.bigram_weight = math.min(1, math.max(0, tonumber(cfg:get_string('blind_probe/bigram_weight')) or 0.12))
     end
   end
   -- Explicit sandbox diagnostics only; the file contains selected replay keys.
   local trace_path = cfg:get_string('blind_probe/trace_keys')
-  if env.search_policy and trace_path then
+  if env.search_policy and not env.search_policy.reverse and trace_path then
     local file = io.open(trace_path, 'r')
     if file then
       env.trace_keys = {}
@@ -63,7 +79,7 @@ local function prior_score(text, pairs)
 end
 
 local function promote_prior(batch, env)
-  local pairs = env.search_policy and env.search_policy.bigrams
+  local pairs = env.forward_prior or (env.search_policy and env.search_policy.bigrams)
   if not pairs or not env.prior_margin or env.prior_margin <= 0 or #batch < 2 then return end
   local base = prior_score(batch[1].text, pairs)
   if not base then return end

@@ -68,4 +68,17 @@ local without = decoder.decode('abcdefgh', environment(), test)
 test.trigram_weight = 0.25
 local with = decoder.decode('abcdefgh', environment(), test)
 assert(math.abs(cost(without, '44') - cost(with, '44') - 1.75) < 1e-9)
-print('Incremental parity and cross-boundary trigram accounting passed')
+local reversed = decoder.decode('abcdefgh', cached, {
+  reverse = true, bigrams = {['吗好你'] = 2, ['呀吗好'] = 5}, trigram_weight = 0.25,
+})
+assert(math.abs(cost(reversed, '44') - cost(with, '44')) < 1e-9)
+for _, field in ipairs({'per_head', 'per_tail'}) do
+  policy[field], baseline[field] = 1, 1
+  for _, keys in ipairs(inputs) do
+    local x, y = decoder.decode(keys, cached, policy), decoder.decode(keys, fresh, baseline)
+    assert(#x == #y, keys)
+    for i, row in ipairs(x) do assert(row.text == y[i].text and row.cost == y[i].cost, keys) end
+  end
+  policy[field], baseline[field] = nil, nil
+end
+print('Incremental parity, diversity quotas and bidirectional trigram accounting passed')
