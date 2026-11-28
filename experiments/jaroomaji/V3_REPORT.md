@@ -86,6 +86,19 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 原始指标及全部分差对照：`~/development/nova-ime/jp-bench/pairwise-rank-QkNi.jsonl`。
 
+## 优化实验 5：用格助词连接名词与动词
+
+`particle_rank_probe.py CORPUS V3_DIR` 使用 Sudachi 的规范词形，抽取相邻的「名词＋を／に／で／が＋实义动词」。例如比较「機械を動かす」和「機会を動かす」，不把同音词本身合并。候选需有相同数量的搭配，且只允许其中一组改变一个词；不同助词、名词与动词同时变化、或中间夹有其他词时不使用这条证据。这是保守的表面规则，不是句法解析，也不能保证候选只在这一个位置有文本差异。
+
+在固定 SHA-256 的日语语料中排除与 v3 参考或候选整句完全相同的文本，去重后统计 248,562 句；439 种待查搭配中只有 118 种出现过。每种搭配在每句最多计一次。两种搭配合计至少出现 8 次才尝试用平滑频次比调整等权分数融合；阈值和权重固定，不用 v3 选参数。
+
+| v3 诊断 | 分数融合首选 | 加格助词搭配 | 首选变化 | 新正确 / 新错误 |
+|---|---:|---:|---:|---:|
+| 短句 | 175/200 | 175/200 | 0 | 0 / 0 |
+| 长文 | 43/60 | 42/60 | 1 | 0 / 1 |
+
+未增加正确首选，反而损失一段长文，不接入 Rime。计数稀疏，且局部搭配本身不足以证明整个替换句正确；不再在 v3 上扫阈值。下一步优先测量一个可直接改善候选覆盖的生成方案，而不是继续调整这一批固定候选的排名。原始结果：`~/development/nova-ime/jp-bench/particle-rank-n264.jsonl`。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
