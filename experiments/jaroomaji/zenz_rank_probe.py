@@ -9,6 +9,14 @@ import subprocess
 from fusion_probe import decode
 
 
+def candidate_pool(base, alternate, depth, disagreement_only):
+    if not base or not alternate:
+        raise ValueError('both decoders must provide a first candidate')
+    if disagreement_only and base[0] == alternate[0]:
+        return base[:1]
+    return list(dict.fromkeys(base[:depth] + alternate[:depth]))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('scorer', 'model', 'baseline', 'alternate', 'trace'):
@@ -18,6 +26,8 @@ def main():
     parser.add_argument('--engine', type=Path, help='generate whole-reading candidates using Setsuna')
     parser.add_argument('--manifests', nargs=2, type=Path, metavar=('BASE', 'ALT'),
                         help='manifests for --engine; positional reports supply keys and references')
+    parser.add_argument('--disagreement-only', action='store_true',
+                        help='rerank the expanded pool only when the two first choices differ')
     a = parser.parse_args()
     if bool(a.engine) != bool(a.manifests):
         parser.error('--engine and --manifests must be supplied together')
@@ -44,7 +54,7 @@ def main():
     for x, y in zip(base, other, strict=True):
         if a.depth > 1 and not (x.get('engine_only') is True and y.get('engine_only') is True):
             parser.error('expanded pools require engine-only reports, not mixed Rime fallback candidates')
-        c = list(dict.fromkeys(x['candidates'][:a.depth] + y['candidates'][:a.depth]))
+        c = candidate_pool(x['candidates'], y['candidates'], a.depth, a.disagreement_only)
         reading = trace[x['keys']].translate(kata)
         requests.append((x['index'].split(':')[0], reading, c, set(x['expected'])))
     changed = [r for r in requests if len(r[2]) > 1]
