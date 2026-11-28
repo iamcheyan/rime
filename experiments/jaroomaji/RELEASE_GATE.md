@@ -60,6 +60,12 @@
 
 另以两个 Rime 沙箱已生成的候选作离线倒数名次融合（Cymbidium 前六、Diphylleia 前四）。Cymbidium 权重 0.4 / 0.5 / 0.6 时，短句首选为 188 / 186 / 185，长段为 38 / 37 / 36，均未超过 Diphylleia 单独使用。两模型的首选在 191/205、50/60 条上相同；分别有 13 和 17 条是两边一致但未命中参考。离线融合不计双后端逐键延迟，也不视为正式验收。
 
+### 按模型分差选择首选（离线）
+
+`confidence_probe.py ENGINE BASE_MANIFEST FLASH_MANIFEST FIXTURE_DIR TRACE` 用同一份投影假名直接对照两个引擎。只有 Diphylleia 束宽 4 的第一、第二名均有有效分数，且分差 ≥0.5，才采用其首选。诊断集短句由 185/205 到 188/205（新增 3、无退步），长段由 34/60 到 37/60（新增 3、无退步）；42 条既有句子仍为 42/42，包括 `madakiteimasen`。可用 `--additional-trace` 添加其他隔离回放的假名日志，并用 `--regression sentences.tsv sentences-holdout.tsv` 加入句子回归。此处的阈值是在诊断样本上对照的，不算独立验收。
+
+分差只能在运行两个引擎之后得知。按每条请求的两次引擎时间求和，短句 P95 10.49 ms，长段 P95 20.77 ms，不含 Rime、调度或桥接。未测并行逐键实现。该规则保住了既有语义回归，但长文准确率和顺序双引擎耗时仍不宜部署。
+
 ## 公共压力测试（不是发布验收集）
 
 [AJIMEE-Bench](https://github.com/azooKey/AJIMEE-Bench) `401666cd56d1a570c2021798b64b6da4396bfd45` 的 JWTD_v2/v1：用无左文 100 条，去掉输入和目标标点，转换为罗马字后逐键回放。修改后的输入使这组分数不能和上游原始协议直接比较。测试数据不在本仓库；上游数据授权 CC BY-SA 3.0。用 `ajimee.py` 和当前 `../nova-lm/replay.c` 构建的回放器：
