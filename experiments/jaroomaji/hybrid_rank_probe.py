@@ -9,6 +9,7 @@ import random
 import re
 import signal
 import statistics
+import subprocess
 import time
 
 from ajimee import romaji
@@ -49,10 +50,35 @@ def fit(groups, seed=13):
     return w
 
 
+def forced_score(scorer, manifest, name, cases, groups, neural):
+    requests = [{'id': i, 'reading': reading, 'candidates': list(dict.fromkeys(
+        [*n['candidates'][:20], *(s for s, _ in c)]))}
+        for i, ((_, reading, _), (c, _), n) in enumerate(zip(cases, groups, neural, strict=True))]
+    response = subprocess.run([scorer.resolve(), manifest.resolve()],
+                              input=''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in requests),
+                              encoding='utf-8', capture_output=True, check=True, timeout=60)
+    ready, *ranked = map(json.loads, response.stdout.splitlines())
+    if not ready.get('ready'):
+        raise RuntimeError('CTC scorer not ready')
+    forced_top1 = gained = lost = 0
+    for req, out, (_, gold) in zip(requests, ranked, groups, strict=True):
+        if req['id'] != out['id'] or len(req['candidates']) != len(out['scores']):
+            raise RuntimeError('mismatched CTC scores')
+        winner = max(zip(req['candidates'], out['scores'], strict=True),
+                     key=lambda row: row[1] if row[1] is not None else -math.inf)[0]
+        before, after = req['candidates'][0] in gold, winner in gold
+        forced_top1 += after
+        gained += after and not before
+        lost += before and not after
+    print(json.dumps(dict(suite=name, forced_top1=forced_top1, gained=gained, lost=lost,
+                          forced_p95_ms=statistics.quantiles([r['ms'] for r in ranked], n=100, method='inclusive')[94])))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ('engine', 'manifest', 'mozc', 'train', 'dev', 'external', 'projection_trace'):
         p.add_argument(name, type=Path)
+    p.add_argument('--ctc-scorer', type=Path, help='also force-score all pooled candidates with the same CTC model')
     a = p.parse_args()
     from sudachipy import dictionary
     tokenizer = dictionary.Dictionary(dict='core').create()
@@ -117,6 +143,8 @@ def main():
             cases = [(keys, trace[keys], set(text.split('|'))) for keys, text in
                      (line.split('\t') for line in (a.external / (name + '.tsv')).read_text().splitlines())]
             groups, neural, ms = evaluate(cases)
+            if a.ctc_scorer:
+                forced_score(a.ctc_scorer, a.manifest, name, cases, groups, neural)
             score = lambda f: sum(x * y for x, y in zip(f, weights, strict=True))
             print(json.dumps(dict(suite=name, count=len(cases), feature_p95_ms=ms,
                                   baseline=sum(n['candidates'][0] in g for n, (_, g) in zip(neural, groups, strict=True)),
