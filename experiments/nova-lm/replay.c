@@ -1,5 +1,6 @@
 #include <rime_api.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
@@ -21,6 +22,7 @@ int main(int argc, char **argv) {
   r->initialize(&traits);
   RimeSessionId sid = r->create_session();
   if (!sid || !r->select_schema(sid, argv[3])) return 3;
+  const int report_keys = getenv("RIME_REPLAY_KEY_TIMES") != NULL;
   char line[1024];
   while (fgets(line, sizeof line, stdin)) {
     line[strcspn(line, "\r\n")] = 0;
@@ -45,6 +47,7 @@ int main(int argc, char **argv) {
         clock_gettime(CLOCK_MONOTONIC, &b);
         double ms = elapsed(a, b);
         if (ms > max_ms) max_ms = ms;
+        if (report_keys) fprintf(stderr, "key-ms\t%.6f\n", ms);
       }
       printf("%s\t%.3f", line, max_ms);
       RimeCandidateListIterator it;

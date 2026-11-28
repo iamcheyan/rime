@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Replay AJIMEE JWTD kana input through jaroomaji, without supplying left context."""
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+import re
+import subprocess
+
+SYLLABLES = dict(zip(
+    'アイウエオ カキクケコ ガギグゲゴ サシスセソ ザジズゼゾ タチツテト ダヂヅデド ナニヌネノ ハヒフヘホ バビブベボ パピプペポ マミムメモ ヤユヨ ラリルレロ ワヲン ー'.replace(' ', ''),
+    'a i u e o ka ki ku ke ko ga gi gu ge go sa shi su se so za ji zu ze zo ta chi tsu te to da di du de do na ni nu ne no ha hi fu he ho ba bi bu be bo pa pi pu pe po ma mi mu me mo ya yu yo ra ri ru re ro wa wo nn -'.split(), strict=True))
+for kana, head in zip('キギシジチニヒビピミリ', ['ky', 'gy', 'sh', 'j', 'ch', 'ny', 'hy', 'by', 'py', 'my', 'ry'], strict=True):
+    for small, vowel in zip('ャュョ', 'auo', strict=True):
+        SYLLABLES[kana + small] = head + vowel
+SYLLABLES.update({'ティ': 'thi', 'ディ': 'dhi', 'ファ': 'fa', 'フィ': 'fi', 'フェ': 'fe', 'フォ': 'fo',
+                  'ウィ': 'wi', 'ウェ': 'we', 'ウォ': 'who', 'ジェ': 'je', 'デュ': 'dhu',
+                  'ヴ': 'vu', 'ヴァ': 'va', 'ヴィ': 'vi', 'ヴェ': 've', 'ヴォ': 'vo'})
+PUNCT = re.compile(r'[\s、。？！!?，,．（）()「」『』【】・：；…]')
+
+
+def romaji(kana):
+    out = []
+    i = 0
+    while i < len(kana):
+        if kana[i] == 'ッ':
+            out.append(None)
+            i += 1
+            continue
+        piece = kana[i:i + 2]
+        if piece not in SYLLABLES:
+            piece = kana[i]
+        out.append(SYLLABLES[piece])
+        i += len(piece)
+    return ''.join((out[j + 1][0] if j + 1 < len(out) and out[j + 1] else 'xtu') if part is None else part
+                   for j, part in enumerate(out))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    for name in ('replay', 'sandbox', 'shared', 'report'):
+        p.add_argument(name, type=Path)
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument('--dataset', type=Path, help='AJIMEE evaluation_items.json')
+    source.add_argument('--release', nargs=2, type=Path, metavar=('DAILY_TSV', 'LONG_TSV'),
+                        help='score frozen romaji/expected TSV suites instead of the public stress test')
+    a = p.parse_args()
+    sandbox = a.sandbox.resolve()
+    live = Path(__file__).resolve().parents[2]
+    if sandbox == live or not (sandbox / 'build/jaroomaji.schema.yaml').is_file():
+        p.error('use a compiled isolated sandbox')
+    cases, skipped = [], []
+    suites = {}
+    if a.release:
+        seen = set()
+        for group, path, minimum, threshold in zip(('daily', 'long'), a.release, (200, 60), (95, 90), strict=True):
+            start = len(cases)
+            for line in path.read_text(encoding='utf-8').splitlines():
+                if not line or line.startswith('#'):
+                    continue
+                keys, answers = line.split('\t')
+                if not re.fullmatch(r'[a-z-]{1,1000}', keys) or keys in seen or not all(answers.split('|')):
+                    p.error(f'{path}: invalid or repeated input {keys!r}')
+                seen.add(keys)
+                cases.append((f'{group}:{len(cases)-start+1}', keys, answers.split('|')))
+            if len(cases) - start < minimum:
+                p.error(f'{path}: requires at least {minimum} distinct cases')
+            suites[group] = (start, len(cases), threshold)
+    for row in ([] if a.release else json.loads(a.dataset.read_text(encoding='utf-8'))):
+        if row['context_text']:
+            continue
+        kana = PUNCT.sub('', row['input'])
+        try:
+            keys = romaji(kana)
+        except KeyError as e:
+            skipped.append({'index': row['index'], 'unsupported': e.args[0]})
+            continue
+        cases.append((row['index'], keys, [PUNCT.sub('', t) for t in row['expected_output']]))
+    result = subprocess.run([str(a.replay.resolve()), str(sandbox), str(a.shared.resolve()), 'jaroomaji'],
+                            input=''.join(keys + '\n' for _, keys, _ in cases),
+                            text=True, encoding='utf-8', capture_output=True, check=True, timeout=180,
+                            env={**os.environ, 'RIME_REPLAY_KEY_TIMES': '1'})
+    times = sorted(float(s.split('\t')[1]) for s in result.stderr.splitlines() if s.startswith('key-ms\t'))
+    if len(times) != sum(len(keys) for _, keys, _ in cases):
+        raise RuntimeError('missing per-key timings')
+    rows = []
+    for (index, keys, expected), line in zip(cases, result.stdout.splitlines(), strict=True):
+        fields = line.split('\t')
+        if fields[0] != keys:
+            raise RuntimeError(f'{index}: mismatched replay keys')
+        cand = fields[2:]
+        rows.append({'index': index, 'top1': bool(cand and cand[0] in expected),
+                     'top6': any(t in expected for t in cand[:6]), 'top30': any(t in expected for t in cand[:30])})
+    summary = {k: sum(row[k] for row in rows) for k in ('top1', 'top6', 'top30')}
+    summary.update(cases=len(rows), skipped=len(skipped), keys=len(times), p95_key_ms=times[math.ceil(.95 * len(times)) - 1])
+    if suites:
+        summary['suites'] = {}
+        for group, (start, end, threshold) in suites.items():
+            hits = sum(row['top1'] for row in rows[start:end])
+            summary['suites'][group] = {'top1': hits, 'cases': end - start,
+                                       'passed': hits * 100 >= threshold * (end - start)}
+        summary['accuracy_latency_passed'] = (summary['p95_key_ms'] <= 20 and
+                                               all(s['passed'] for s in summary['suites'].values()))
+    with a.report.open('x', encoding='utf-8') as f:
+        json.dump({'summary': summary, 'rows': rows, 'skipped': skipped}, f, ensure_ascii=False, indent=2)
+    print(json.dumps(summary))
+    return 2 if suites and not summary['accuracy_latency_passed'] else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
