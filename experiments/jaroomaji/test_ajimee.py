@@ -14,6 +14,7 @@ class RomanizationTests(unittest.TestCase):
         self.assertEqual(romaji('ジェットコースター'), 'jettoko-suta-')
         self.assertEqual(romaji('プロデューサー'), 'purodhu-sa-')
         self.assertEqual(romaji('ヴィッツ'), 'vittsu')
+        self.assertEqual(romaji('チェックイン'), 'chekkuinn')
 
     def test_unsupported_input_is_not_guessed(self):
         with self.assertRaises(KeyError):

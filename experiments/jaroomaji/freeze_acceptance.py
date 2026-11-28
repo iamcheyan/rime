@@ -42,14 +42,29 @@ def compile_rows(rows, minimum_daily=200, minimum_long=60):
     return groups
 
 
-def freeze(source, destination):
+def load_extra(path, start=81):
+    rows = []
+    for line in path.read_text(encoding='utf-8').splitlines():
+        if not line or line.startswith('#'):
+            continue
+        kana, answers = line.split('\t')
+        rows.append(dict(id=f'daily-v2-{start + len(rows):03}', group='daily',
+                         kana=kana, answers=answers.split('|'), reviewed=True))
+    return rows
+
+
+def freeze(source, destination, daily_extra=None):
     raw = source.read_bytes()
     rows = [json.loads(line) for line in raw.decode('utf-8').splitlines() if line]
+    if daily_extra:
+        rows.extend(load_extra(daily_extra))
     groups = compile_rows(rows)
     if destination.exists():
         raise ValueError('destination already exists; do not replace a frozen suite')
     destination.mkdir(parents=True)
     hashes = {'source_sha256': hashlib.sha256(raw).hexdigest(), 'files': {}}
+    if daily_extra:
+        hashes['daily_extra_sha256'] = hashlib.sha256(daily_extra.read_bytes()).hexdigest()
     for group, cases in groups.items():
         data = ''.join(f'{keys}\t{"|".join(answers)}\n' for _, keys, answers in cases).encode()
         (destination / (group + '.tsv')).write_bytes(data)
@@ -62,9 +77,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('destination', type=Path)
+    parser.add_argument('--daily-extra', type=Path, help='explicitly reviewed kana/reference TSV, IDs start at 81')
     args = parser.parse_args()
     try:
-        freeze(args.source, args.destination)
+        freeze(args.source, args.destination, args.daily_extra)
     except (ValueError, KeyError) as error:
         parser.error(str(error))
 

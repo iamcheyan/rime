@@ -1,6 +1,8 @@
 import unittest
 
-from freeze_acceptance import compile_rows
+from freeze_acceptance import compile_rows, load_extra
+from pathlib import Path
+import json
 
 
 def sample(name='d1', group='daily', kana='デンチヲコウカンシマス'):
@@ -8,6 +10,12 @@ def sample(name='d1', group='daily', kana='デンチヲコウカンシマス'):
 
 
 class FreezeTests(unittest.TestCase):
+    def test_checked_in_daily_draft_has_200_distinct_readings(self):
+        root = Path(__file__).parent
+        rows = [json.loads(l) for l in (root / 'acceptance-draft.jsonl').read_text(encoding='utf-8').splitlines()]
+        rows += load_extra(root / 'acceptance-daily-extra.tsv')
+        self.assertEqual(len(compile_rows(rows, 200, 0)['daily']), 200)
+
     def test_requires_minimum_case_counts(self):
         with self.assertRaisesRegex(ValueError, 'at least'):
             compile_rows([sample()])

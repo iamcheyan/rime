@@ -15,7 +15,7 @@ for kana, head in zip('キギシジチニヒビピミリ', ['ky', 'gy', 'sh', 'j
     for small, vowel in zip('ャュョ', 'auo', strict=True):
         SYLLABLES[kana + small] = head + vowel
 SYLLABLES.update({'ティ': 'thi', 'ディ': 'dhi', 'ファ': 'fa', 'フィ': 'fi', 'フェ': 'fe', 'フォ': 'fo',
-                  'ウィ': 'wi', 'ウェ': 'we', 'ウォ': 'who', 'ジェ': 'je', 'デュ': 'dhu',
+                  'ウィ': 'wi', 'ウェ': 'we', 'ウォ': 'who', 'ジェ': 'je', 'チェ': 'che', 'デュ': 'dhu',
                   'ヴ': 'vu', 'ヴァ': 'va', 'ヴィ': 'vi', 'ヴェ': 've', 'ヴォ': 'vo'})
 PUNCT = re.compile(r'[\s、。？！!?，,．（）()「」『』【】・：；…]')
 
