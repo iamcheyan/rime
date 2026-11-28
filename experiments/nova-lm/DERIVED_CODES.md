@@ -24,3 +24,9 @@
 `sbzr_three_code.lua` 只在整段输入恰好3个小写字母、segment.start=0时代理原生 `table_translator`；不是给精确主翻译器增加词边。先保留原含派生规则的prism，另名 `sbzr_derived.prism.bin`；主schema删除自动派生并编译主prism。在沙箱添加 `lua_translator@*sbzr_three_code`，配置 `three_code/dictionary: sbzr`、`three_code/prism: sbzr_derived`、`enable_user_dict: false`、`enable_sentence: false`、`enable_completion: false`、`initial_quality: 1000`。不在日用build中手改。
 
 试过手写候选重建，但它破坏原质量和排序，已不用。现版直接保留原生Candidate对象、质量及顺序。固定从常用二字词表采样150个三码：旧首选150/150保留，旧首屏所有项150/150仍在新前30里；完整30候选列表只有104/150逐项一致，不能宣称完全相同。226条即时空格（200新口语、26新文章）与精确码方案的提交文字逐项一致，仍91/200与6/26，逐键P95 3.14ms。`srfa`与日语往返通过。短码覆盖有希望保住，但尾部排序差异和Windows实机仍需复测；未部署。
+
+## 单路原生翻译器路由（未部署）
+
+`sbzr_exact_router.lua` 在完整输入正好三码时只调用旧派生prism的原生翻译器，其他输入只调用精确prism的原生翻译器，避免双通道混排。用 `lua_translator@*sbzr_exact_router` 替换主 `table_translator`，不要再并行挂 `sbzr_three_code`。three_code 档除旧prism外，sentence、initial_quality、max_homographs等需与原翻译器相同。只在隔离已编译schema测试，尚未提供跨平台安装器或同步用户学习桥接。
+
+150组三码完整前30候选逐项与原版一致（原并行通道只有104组一致）；226条即时空格的文字与精确主翻译器一致，仍91/200、6/26，逐键P95 2.61ms。再加限时Nova，本轮98/200、6/26，P95 19.06ms；150组三码仍逐项相同。但用户四条回归只首选2/4、首屏4/4，限时调度仍会影响结果，所以不部署。具体不能用98条这一轮数字宣称稳定准确率。
