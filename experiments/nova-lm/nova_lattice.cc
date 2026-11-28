@@ -24,6 +24,7 @@ class Decoder {
   nova_lm::TreeLM lm;
   std::unordered_map<std::string, int> vocab;
   int cls = -1;
+  double score_gap = 0;
   std::map<std::pair<int, int>, int> prefix_nodes;
   std::map<std::pair<int, int>, float> prefix_probabilities;
 public:
@@ -33,6 +34,11 @@ public:
       const std::string option(value);
       if (option != "1" && option != "2" && option != "4" && option != "6" && option != "8") return false;
       threads = std::stoi(option);
+    }
+    if (const char *value = std::getenv("NOVA_LATTICE_SCORE_GAP")) {
+      char *end = nullptr;
+      score_gap = std::strtod(value, &end);
+      if (end == value || *end || !std::isfinite(score_gap) || score_gap < 0 || score_gap > 20) return false;
     }
     if (!lm.load(file, threads, 4096)) return false;
     if (std::getenv("NOVA_LATTICE_BACKEND_INFO")) {
@@ -213,6 +219,7 @@ public:
       std::set<std::string> seen;
       std::map<std::pair<int, int>, int> nodes;
       std::map<int, int> progress;
+      std::map<int, double> leaders;
       std::set<std::pair<int, std::string>> bucket_texts;
       for (auto &step : proposed) {
         auto &h = step.hyp;
@@ -221,6 +228,9 @@ public:
         const int bucket = h.edge ? h.end : h.pos;
         const auto surface_slot = std::make_pair(bucket, h.text);
         const bool already_counted = text_slots && bucket_texts.count(surface_slot);
+        const int leader_bucket = progress_beam ? bucket : 0;
+        const auto leader = leaders.find(leader_bucket);
+        if (score_gap > 0 && leader != leaders.end() && h.score < leader->second - score_gap) continue;
         if (progress_beam && !already_counted && progress[bucket] >= beam) continue;
         const std::string key = h.text + ":" + std::to_string(h.pos) + ":" +
           std::to_string(h.end) + ":" + std::to_string(h.at) + ":" + (h.edge ? h.edge->text : "");
@@ -234,6 +244,7 @@ public:
           ++nodes_reused;
         }
         if (it->second < 0) { ++node_overflow; continue; }
+        leaders.emplace(leader_bucket, h.score);
         h.node = it->second;
         active.push_back(std::move(h));
         ++paths_kept;

@@ -57,6 +57,13 @@ def main():
         result = run(fixture, NOVA_LATTICE_THREADS=threads, NOVA_LATTICE_REUSE_PREFIXES='1')
         assert result.returncode == 0
         assert [(r[0], r[2:]) for r in (s.split('\t') for s in result.stdout.splitlines())] == results[0]
+    for gap in ('0', '2', '4', '6'):
+        result = run(fixture, NOVA_LATTICE_SCORE_GAP=gap, NOVA_LATTICE_PROGRESS_BEAM='1',
+                     NOVA_LATTICE_TEXT_SLOTS='1', NOVA_LATTICE_PRUNE_DEAD='1')
+        assert result.returncode == 0
+        assert [(r[0], r[2:]) for r in (s.split('\t') for s in result.stdout.splitlines())] == results[0]
+    for gap in ('-1', '21', 'nan', 'inf', '2x', ''):
+        assert run(fixture, NOVA_LATTICE_SCORE_GAP=gap).returncode == 3
     for threads in ('0', '3', '9', '-1', 'abc', '6x'):
         assert run(fixture, NOVA_LATTICE_THREADS=threads).returncode == 3
     accepted = run(fixture, NOVA_LATTICE_DUMP_ACCEPTED='1')
