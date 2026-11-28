@@ -16,6 +16,7 @@ def main():
         parser.add_argument(name, type=Path)
     parser.add_argument('--exclude', action='append', type=Path, default=[])
     parser.add_argument('--trigrams', action='store_true')
+    parser.add_argument('--association', action='store_true', help='discount frequency-only rewards using marginal character counts')
     parser.add_argument('--words', action='store_true', help='include Jieba word transitions')
     parser.add_argument('--written', action='append', type=Path, default=[], help='external Markdown training article')
     parser.add_argument('--written-weight', type=float, default=1.0)
@@ -28,6 +29,7 @@ def main():
                         path.read_text(encoding='utf-8').splitlines() if line and not line.startswith('#'))
     seen = set()
     pairs = Counter()
+    marginals = Counter()
     words = Counter()
     if args.words:
         import jieba
@@ -39,6 +41,7 @@ def main():
             continue
         seen.add(key)
         for part in parts:
+            marginals.update(part)
             pairs.update(a + b for a, b in zip(part, part[1:]))
             if args.words:
                 tokens = list(jieba.cut(part, HMM=False))
@@ -60,6 +63,9 @@ def main():
             written.update(a + b for a, b in zip(part, part[1:]))
             if args.trigrams:
                 written.update(a + b + c for a, b, c in zip(part, part[1:], part[2:]))
+    if args.association and args.written:
+        parser.error('--association currently requires no --written articles')
+    total_chars = sum(marginals.values())
     # Bounded domain bonus; one article repeating a phrase cannot dominate.
     # Discount rare pairs. Score within and across words alike.
     with args.output.open('x', encoding='utf-8') as f:
@@ -67,6 +73,12 @@ def main():
             count, prose = pairs[pair], written[pair]
             if count >= 3 or (args.written_weight and prose >= 2):
                 score = (math.log1p(count / 3) if count >= 3 else 0)
+                if args.association:
+                    # Discount rare coincidences, compare against independently
+                    # sampled characters, and clip to avoid unbounded bonuses.
+                    numerator = count * total_chars ** (len(pair) - 1)
+                    denominator = math.prod(max(1, marginals[ch]) for ch in pair)
+                    score = min(6.0, max(0.0, math.log(numerator / denominator))) * count / (count + 10)
                 if prose >= 2:
                     score += args.written_weight * min(2.0, math.log1p(prose))
                 print(pair, round(score, 4), sep='\t', file=f)
