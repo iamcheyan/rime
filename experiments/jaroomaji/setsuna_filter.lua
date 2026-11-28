@@ -20,6 +20,20 @@ function M.init(env)
     env.projection = projection
     env.decoder = models[id]
   end
+  -- Experimental opt-in. Only the last actual commit in this Rime session;
+  -- never read surrounding application text or persist it.
+  if env.decoder and cfg:get_string('setsuna/committed_context') == 'true' then
+    env.commit_conn = env.engine.context.commit_notifier:connect(function(ctx)
+      local text = ctx:get_commit_text() or ''
+      local tail = #text > 96 and text:sub(-96):gsub('^[\128-\191]+', '') or text
+      env.left_context = not ctx:get_option('ascii_mode') and tail:find('[\227-\233][\128-\191][\128-\191]') and tail or ''
+      env.last_reading, env.last_context, env.last_results = nil, nil, nil
+    end)
+  end
+end
+
+function M.fini(env)
+  if env.commit_conn then env.commit_conn:disconnect() end
 end
 
 function M.func(input, env)
@@ -40,9 +54,10 @@ function M.func(input, env)
     return
   end
   local reading = env.projection:apply(keys)
-  if reading ~= env.last_reading then
-    env.last_reading = reading
-    local ok, results = pcall(env.decoder.convert, env.decoder, reading)
+  local context = env.left_context or ''
+  if reading ~= env.last_reading or context ~= env.last_context then
+    env.last_reading, env.last_context = reading, context
+    local ok, results = pcall(env.decoder.convert, env.decoder, reading, context)
     env.last_results = ok and results or nil
   end
   local emitted = {}

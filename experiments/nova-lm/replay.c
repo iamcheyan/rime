@@ -26,6 +26,14 @@ int main(int argc, char **argv) {
   char line[1024];
   while (fgets(line, sizeof line, stdin)) {
     line[strcspn(line, "\r\n")] = 0;
+    if (!strcmp(line, "@commit")) {
+      RIME_STRUCT(RimeCommit, commit);
+      if (!r->select_candidate(sid, 0) || !r->get_commit(sid, &commit)) return 4;
+      printf("@commit\t%s\n", commit.text);
+      r->free_commit(&commit);
+      fflush(stdout);
+      continue;
+    }
     r->clear_composition(sid);
     if (!strcmp(line, "@toggle")) {
       r->process_key(sid, 0xffc5, 5); // Ctrl+Shift+F8

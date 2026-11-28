@@ -14,6 +14,7 @@ use std::{
 const WAIT: Duration = Duration::from_millis(15);
 struct Job {
     reading: String,
+    context: String,
     expires: Instant,
     reply: mpsc::Sender<Vec<String>>,
 }
@@ -25,14 +26,14 @@ pub struct Worker {
 }
 
 impl Worker {
-    fn spawn(mut decode: impl FnMut(&str) -> Vec<String> + Send + 'static) -> Option<Self> {
+    fn spawn(mut decode: impl FnMut(&str, &str) -> Vec<String> + Send + 'static) -> Option<Self> {
         let (tx, rx) = mpsc::channel::<Job>();
         let busy = Arc::new(AtomicBool::new(false));
         let running = Arc::clone(&busy);
         let handle = thread::Builder::new().name("jp-setsuna".into()).spawn(move || {
             while let Ok(job) = rx.recv() {
                 let output = if Instant::now() < job.expires {
-                    catch_unwind(AssertUnwindSafe(|| decode(&job.reading)))
+                    catch_unwind(AssertUnwindSafe(|| decode(&job.reading, &job.context)))
                 } else {
                     Ok(Vec::new())
                 };
@@ -47,11 +48,11 @@ impl Worker {
         Some(Self { tx: Some(tx), busy, thread: Some(handle) })
     }
 
-    fn convert(&self, reading: &str, wait: Duration) -> Option<Vec<String>> {
+    fn convert(&self, reading: &str, context: &str, wait: Duration) -> Option<Vec<String>> {
         let expires = Instant::now() + wait;
         if self.busy.swap(true, Ordering::AcqRel) { return None; }
         let (reply, response) = mpsc::channel();
-        if self.tx.as_ref()?.send(Job { reading: reading.to_owned(), expires, reply }).is_err() {
+        if self.tx.as_ref()?.send(Job { reading: reading.to_owned(), context: context.to_owned(), expires, reply }).is_err() {
             self.busy.store(false, Ordering::Release);
             return None;
         }
@@ -78,8 +79,8 @@ pub unsafe extern "C" fn jp_decoder_open(path: *const c_char) -> *mut Worker {
         let path = CStr::from_ptr(path).to_str().ok()?;
         let manifest = CtcNatManifest::load(Path::new(path)).ok()?;
         let mut session = EngineSession::from_manifest(&manifest, &DecodeDefaults::default()).ok()?;
-        let worker = Worker::spawn(move |reading| {
-            session.convert(ConversionRequest { reading, context: "", continue_beam: 0 })
+        let worker = Worker::spawn(move |reading, context| {
+            session.convert(ConversionRequest { reading, context, continue_beam: 0 })
                 .map(|r| r.candidates.into_iter().take(6).map(|c| c.text).collect())
                 .unwrap_or_default()
         })?;
@@ -93,13 +94,15 @@ pub unsafe extern "C" fn jp_decoder_close(worker: *mut Worker) {
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn jp_decoder_convert(worker: *mut Worker, reading: *const c_char,
+pub unsafe extern "C" fn jp_decoder_convert_with_context(worker: *mut Worker, reading: *const c_char, context: *const c_char,
     emit: extern "C" fn(*const c_char, *mut c_void), data: *mut c_void) -> c_int {
     catch_unwind(AssertUnwindSafe(|| {
-        if worker.is_null() || reading.is_null() { return 0; }
+        if worker.is_null() || reading.is_null() || context.is_null() { return 0; }
         let Ok(reading) = CStr::from_ptr(reading).to_str() else { return 0; };
         if reading.is_empty() || reading.chars().count() > 96 || !reading.chars().all(|c| ('ぁ'..='ゖ').contains(&c) || c == 'ー') { return 0; }
-        let Some(entries) = (*worker).convert(reading, WAIT) else { return 0; };
+        let Ok(context) = CStr::from_ptr(context).to_str() else { return 0; };
+        if context.len() > 192 { return 0; }
+        let Some(entries) = (*worker).convert(reading, context, WAIT) else { return 0; };
         for entry in entries {
             if let Ok(text) = CString::new(entry) { emit(text.as_ptr(), data); }
         }
@@ -115,28 +118,28 @@ mod tests {
     fn deadline_skips_busy_worker_and_discards_late_result() {
         let (release, hold) = mpsc::channel();
         let (started, did_start) = mpsc::channel();
-        let worker = Worker::spawn(move |reading| {
+        let worker = Worker::spawn(move |reading, context| {
             if reading == "slow" {
                 started.send(()).unwrap();
                 hold.recv().unwrap();
             }
-            vec![reading.to_owned()]
+            vec![format!("{context}{reading}")]
         }).unwrap();
         let start = Instant::now();
-        assert_eq!(worker.convert("slow", WAIT), None);
+        assert_eq!(worker.convert("slow", "old:", WAIT), None);
         assert!(start.elapsed() < Duration::from_millis(200));
         did_start.recv_timeout(Duration::from_secs(1)).unwrap();
-        assert_eq!(worker.convert("skipped", WAIT), None);
+        assert_eq!(worker.convert("skipped", "", WAIT), None);
         release.send(()).unwrap();
         let deadline = Instant::now() + Duration::from_secs(1);
         while worker.busy.load(Ordering::Acquire) && Instant::now() < deadline { thread::yield_now(); }
-        assert_eq!(worker.convert("fresh", Duration::from_secs(1)), Some(vec!["fresh".into()]));
+        assert_eq!(worker.convert("fresh", "new:", Duration::from_secs(1)), Some(vec!["new:fresh".into()]));
     }
 
     #[test]
     fn worker_exits_after_handle_drop() {
         let (exit, finished) = mpsc::channel::<()>();
-        let worker = Worker::spawn(move |_| { let _ = &exit; Vec::new() }).unwrap();
+        let worker = Worker::spawn(move |_, _| { let _ = &exit; Vec::new() }).unwrap();
         drop(worker);
         assert!(matches!(finished.recv_timeout(Duration::from_secs(1)), Err(mpsc::RecvTimeoutError::Disconnected)));
     }
