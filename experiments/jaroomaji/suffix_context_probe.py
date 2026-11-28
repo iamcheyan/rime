@@ -26,14 +26,22 @@ def anchor_cuts(reading, surface):
     return sorted(cuts, key=lambda pair: (abs(pair[0] * 2 - len(reading)), pair))
 
 
-def split_requests(requests, rows, *, kana_anchors=False):
+def split_requests(requests, rows, *, kana_anchors=False, aligner_rows=None):
     owners, jobs = [], []
-    for req, row in zip(requests, rows, strict=True):
+    if aligner_rows is None:
+        aligner_rows = [None] * len(rows)
+    for req, row, aligner in zip(requests, rows, aligner_rows, strict=True):
         if req['id'] != row['id']:
             raise ValueError('whole-reading row mismatch')
         reading = req['reading']
         surface = row['candidates'][0]
         alignment = row['candidate_reading_pos'][0]
+        if not alignment and aligner is not None:
+            if aligner['id'] != req['id']:
+                raise ValueError('alignment row mismatch')
+            # Transfer positions only for the identical surface, not an approximate match.
+            alignment = next((pos for text, pos in zip(aligner['candidates'],
+                aligner['candidate_reading_pos'], strict=True) if text == surface and pos), [])
         cuts = boundaries(reading, surface, alignment)
         if not alignment and kana_anchors:
             cuts = anchor_cuts(reading, surface)
@@ -69,6 +77,8 @@ def main():
         parser.add_argument(name, type=Path)
     parser.add_argument('--kana-anchors', action='store_true',
                         help='try unique shared kana anchors if model alignment is unavailable')
+    parser.add_argument('--alignment-manifest', type=Path,
+                        help='borrow alignment only for an identical surface from this model')
     a = parser.parse_args()
     engine, manifest = a.engine.resolve(), a.manifest.resolve()
     source = [r for line in a.source.read_text(encoding='utf-8').splitlines()
@@ -76,9 +86,12 @@ def main():
     hira = {cp: cp - 96 for cp in range(0x30a1, 0x30f7)}
     requests = [dict(id=i, reading=r['kana'].translate(hira)) for i, r in enumerate(source)]
     whole = run(engine, manifest, requests)
-    owners, jobs = split_requests(requests, whole, kana_anchors=a.kana_anchors)
+    alignment = run(engine, a.alignment_manifest.resolve(), requests) if a.alignment_manifest else None
+    owners, jobs = split_requests(requests, whole, kana_anchors=a.kana_anchors, aligner_rows=alignment)
+    align_ms = sorted(row['engine_ms'] for row in alignment or [])
     print(json.dumps(dict(rows_with_alignment=sum(bool(r['candidate_reading_pos'][0]) for r in whole),
-                          kana_anchors=a.kana_anchors, suffix_requests=len(jobs))))
+                          kana_anchors=a.kana_anchors, suffix_requests=len(jobs),
+                          extra_aligner_p95_ms=align_ms[math.ceil(len(align_ms) * .95) - 1] if align_ms else None)))
     for use_context in (False, True):
         suffix = run(engine, manifest, jobs if use_context else [dict(j, context='') for j in jobs]) if jobs else []
         result = compare(source, whole, owners, suffix)

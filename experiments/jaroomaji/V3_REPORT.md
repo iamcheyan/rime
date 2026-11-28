@@ -164,6 +164,19 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 复现报告：`~/development/nova-ime/jp-bench/suffix-context-final-MmTS.jsonl`（严格模式）和 `suffix-context-final-0IGU.jsonl`（`--kana-anchors`）。
 
+## 优化实验 10：用 CTC 对齐扩大可切分范围
+
+在实验 9 的探针加 `--alignment-manifest CYMBIDIUM_MANIFEST`。对同一条完整假名获取 Cymbidium 的 CTC 对齐，仅当其候选文字与 Diphylleia 首选逐字相同时借用对齐；不同表记或不同句子不借用。仍使用原切分规则，取最靠近中点的合法边界，不根据参考选边界。另用 Cymbidium 自带对齐做单模型对照。v3 仅用于诊断。
+
+| 路径 | 切分数（原首选错例） | 基线首选 | 重解码首选：无前文 / 有前文 | 合并覆盖：基线 → 无前文 / 有前文 |
+|---|---:|---:|---:|---:|
+| Diphylleia + 借用对齐 | 34（8） | 42/60 | 42/60 / 43/60 | 54 → 54 / 54 |
+| Cymbidium 自带对齐 | 38（13） | 41/60 | 42/60 / 40/60 | 47 → 49 / 47 |
+
+借用对齐比上一轮假名标记的 10 处覆盖更广，但 Diphylleia 加前文仅多答对 2 段、同时少答对 1 段，未新增任何正确候选；Cymbidium 没有借用成本，却在加入前文后净少答对 1 段。额外对齐推理 P95 为 11.73 ms，Diphylleia 后半句重解码 P95 为 11.23 / 11.84 ms（无前文 / 有前文）；分别计时，不可相加当作逐键 P95。不能从这些结果推导出可上线的改进，不接入。后续不再为同一套重解码增加切分规则，优先测不需要第二次整句推理的生成或排序方法。
+
+原始对照：`~/development/nova-ime/jp-bench/suffix-alignment-final-XtjH/{borrowed,native}.jsonl`。复跑借用路径：`suffix_context_probe.py ENGINE DIPHYLLEIA_MANIFEST SOURCE --alignment-manifest CYMBIDIUM_MANIFEST`。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
