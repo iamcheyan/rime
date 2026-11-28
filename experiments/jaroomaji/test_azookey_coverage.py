@@ -1,6 +1,6 @@
 import unittest
 
-from azookey_probe import coverage
+from azookey_probe import corroborated_choice, coverage
 
 
 class AzooKeyCoverageTests(unittest.TestCase):
@@ -16,6 +16,14 @@ class AzooKeyCoverageTests(unittest.TestCase):
         self.assertEqual(report['daily']['neural'], 0)
         self.assertEqual(report['daily']['neural_dictionary'], 1)
         self.assertEqual(report['daily']['neural_zenz'], 0)
+
+    def test_corroboration_only_promotes_shared_existing_candidate(self):
+        choose = corroborated_choice
+        self.assertEqual(choose(['A', 'B'], ['A', 'B'], ['B'], ['C', 'B'], ['B']), 'B')
+        self.assertEqual(choose(['A', 'B'], ['A', 'B'], ['C'], ['B'], ['B']), 'A')
+        self.assertEqual(choose(['A', 'B'], ['A', 'B'], ['B'], ['B', 'A'], ['B']), 'A')
+        self.assertEqual(choose(['A', 'B'], ['A', 'B'], ['B'], ['B'], ['B', 'A']), 'A')
+        self.assertEqual(choose(['A', 'B'], ['A', 'B'], ['B'], ['B'], []), 'A')
 
     def test_mismatched_reference_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'row mismatch'):

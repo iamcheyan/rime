@@ -207,6 +207,19 @@ Rime 的日常 P95 **8.08 ms**、长文 **15.71 ms**，延迟达标，但准确�
 
 新增 `azookey_probe.py export OUTPUT --source V3_JSONL` 和 `coverage FIXTURES EXPORTED DIPHYLLEIA CYMBIDIUM DICTIONARY ZENZ`，比较前核对导出读音、参考和候选行号。原始输出在 `~/development/nova-ime/jp-bench/azoo-v3-ndxN/`，容器和依赖版本见 [SETSUNA.md](SETSUNA.md)。
 
+## 优化实验 13：用字典约束转换的结果佐证首选
+
+实验 12 发现 azooKey 新增覆盖有限。本轮复用四份离线输出，测试它能否帮助选对已有候选，而非增加候选。基线为两套 Setsuna 等权分数融合。只有 azooKey + Zenz 的首选同时出现在 azooKey 字典前三、两套 Setsuna 各自前六，且原首选不在字典前三或 Zenz 列表中，才提升该候选。规则固定，不用参考答案选候选。字典和 Zenz 共享 azooKey 转换机制，不能把它们视作独立投票。
+
+| v3 诊断 | 基线首选 | 加佐证后 | 改动数 | 新正确 / 新错误 |
+|---|---:|---:|---:|---:|
+| 短句 | 175/200 | 173/200 | 4 | 1 / 3 |
+| 长文 | 43/60 | 42/60 | 1 | 0 / 1 |
+
+即使严格筛选，额外的一致意见也没有带来净收益，不接入日用。此对照复用离线输出，不测逐键延迟。停止将这条 azooKey 路径当作投票加权信号；后续优先在独立开发数据上验证单模型内部的候选得分，不再针对 v3 调投票条件。
+
+复现：对实验 12 的同一组文件运行 `azookey_probe.py corroboration FIXTURES EXPORTED DIPHYLLEIA CYMBIDIUM DICTIONARY ZENZ`。与覆盖实验共用读音、参考及行号校验。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。

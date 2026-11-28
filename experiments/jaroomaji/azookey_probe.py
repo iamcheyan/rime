@@ -38,8 +38,7 @@ def summarize(source, result):
     return dict(groups=groups, total_conversion_seconds=output['execution_time'])
 
 
-def coverage(fixtures, exported, models, converters):
-    groups = {}
+def paired_rows(fixtures, exported, models, converters):
     for i, (ref, query, a, b, dictionary, zenz) in enumerate(zip(fixtures, exported, *models, *converters, strict=True)):
         if query != dict(query=ref['kana'], answer=ref['answers'], tag=[ref['group']]):
             raise ValueError(f'export does not match fixture at row {i}')
@@ -47,6 +46,12 @@ def coverage(fixtures, exported, models, converters):
             row['query'] != query['query'] or row['answers'] != query['answer'] for row in (dictionary, zenz)
         ):
             raise ValueError(f'decoder or converter row mismatch at row {i}')
+        yield ref, a, b, dictionary, zenz
+
+
+def coverage(fixtures, exported, models, converters):
+    groups = {}
+    for ref, a, b, dictionary, zenz in paired_rows(fixtures, exported, models, converters):
         neural = set(a['candidates'][:6] + b['candidates'][:6])
         plain, ranked = ({x['text'] for x in row['outputs']} for row in (dictionary, zenz))
         gold = set(ref['answers'])
@@ -59,15 +64,43 @@ def coverage(fixtures, exported, models, converters):
     return groups
 
 
+def corroborated_choice(ranking, left, right, plain, zenz):
+    head = ranking[0]
+    # A Zenz choice may promote an existing candidate, but never introduce one.
+    if not zenz or zenz[0] == head or head in plain[:3] or head in zenz:
+        return head
+    alt = zenz[0]
+    if alt in plain[:3] and alt in left[:6] and alt in right[:6]:
+        return alt
+    return head
+
+
+def corroboration(fixtures, exported, models, converters):
+    from score_fusion_probe import rank
+
+    groups = {}
+    for ref, a, b, dictionary, zenz in paired_rows(fixtures, exported, models, converters):
+        ranking = rank(a, b)
+        plain, ranked = ([x['text'] for x in row['outputs']] for row in (dictionary, zenz))
+        head = ranking[0]
+        winner = corroborated_choice(ranking, a['candidates'], b['candidates'], plain, ranked)
+        before, after = head in ref['answers'], winner in ref['answers']
+        groups.setdefault(ref['group'], Counter()).update(
+            cases=1, baseline=before, reranked=after, changed=head != winner,
+            gained=after and not before, lost=before and not after)
+    return groups
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     command = parser.add_subparsers(dest='command', required=True)
     prepare = command.add_parser('export')
     prepare.add_argument('output', type=Path)
     prepare.add_argument('--source', type=Path, help='optional reviewed JSONL instead of v2')
-    union = command.add_parser('coverage')
-    for name in ('fixtures', 'exported', 'diphylleia', 'cymbidium', 'dictionary', 'zenz'):
-        union.add_argument(name, type=Path)
+    for probe in ('coverage', 'corroboration'):
+        combined = command.add_parser(probe)
+        for name in ('fixtures', 'exported', 'diphylleia', 'cymbidium', 'dictionary', 'zenz'):
+            combined.add_argument(name, type=Path)
     compare = command.add_parser('score')
     compare.add_argument('source', type=Path)
     compare.add_argument('result', type=Path)
@@ -78,7 +111,7 @@ def main():
     args = parser.parse_args()
     if args.command == 'export':
         export(args.output, args.source)
-    elif args.command == 'coverage':
+    elif args.command in ('coverage', 'corroboration'):
         def read(path):
             return json.loads(path.read_text(encoding='utf-8'))
 
@@ -86,7 +119,8 @@ def main():
         compile_rows(fixtures)
         models = [read(args.diphylleia), read(args.cymbidium)]
         converters = [read(args.dictionary)['items'], read(args.zenz)['items']]
-        print(json.dumps(coverage(fixtures, read(args.exported), models, converters)))
+        evaluate = coverage if args.command == 'coverage' else corroboration
+        print(json.dumps(evaluate(fixtures, read(args.exported), models, converters)))
     else:
         result = summarize(args.source, args.result)
         if args.baseline:
