@@ -1,5 +1,6 @@
 #include <rime_api.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
@@ -11,7 +12,8 @@ int main(int argc, char **argv) {
   if (argc != 4) return 2;
   RIME_STRUCT(RimeTraits, traits);
   const char *modules[] = {"default", "lua", NULL};
-  traits.modules = modules;
+  const char *grammar_modules[] = {"default", "lua", "octagram", NULL};
+  traits.modules = getenv("RIME_REPLAY_OCTAGRAM") ? grammar_modules : modules;
   traits.user_data_dir = argv[1];
   traits.shared_data_dir = argv[2];
   traits.app_name = "rime.sbzr-nova-replay";
@@ -45,6 +47,7 @@ int main(int argc, char **argv) {
         clock_gettime(CLOCK_MONOTONIC, &b);
         double ms = elapsed(a, b);
         if (ms > max_ms) max_ms = ms;
+        if (getenv("RIME_REPLAY_KEY_TIMES")) fprintf(stderr, "key-ms\t%.6f\n", ms);
       }
       printf("%s\t%.3f", line, max_ms);
       RimeCandidateListIterator it;
