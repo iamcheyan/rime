@@ -47,6 +47,7 @@ def main():
     compare.add_argument('--baseline', type=Path, help='paired prior azooKey evaluation for gains/losses')
     compare.add_argument('--timing-log', type=Path,
                          help='case-ms instrumentation from the isolated Evaluate command')
+    compare.add_argument('--incremental-log', type=Path, help='one incremental-ms line per input kana')
     args = parser.parse_args()
     if args.command == 'export':
         export(args.output)
@@ -77,6 +78,20 @@ def main():
                 grouped.setdefault(row['tag'][0], []).append(ms)
             result['whole_conversion_p95_ms'] = {
                 group: sorted(ms)[math.ceil(.95 * len(ms)) - 1] for group, ms in grouped.items()}
+        if args.incremental_log:
+            times = [float(line.split('\t')[1]) for line in args.incremental_log.read_text().splitlines()
+                     if line.startswith('incremental-ms\t')]
+            source = json.loads(args.source.read_text(encoding='utf-8'))
+            if len(times) != sum(len(r['query']) for r in source) or not all(math.isfinite(t) and t >= 0 for t in times):
+                raise ValueError('incremental timing rows do not match input kana')
+            grouped = {}
+            offset = 0
+            for row in source:
+                n = len(row['query'])
+                grouped.setdefault(row['tag'][0], []).extend(times[offset:offset+n])
+                offset += n
+            result['incremental_kana_p95_ms'] = {g: sorted(ms)[math.ceil(.95*len(ms))-1] for g, ms in grouped.items()}
+            result['first_kana_ms'] = times[0]
         print(json.dumps(result))
 
 
