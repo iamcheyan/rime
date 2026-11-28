@@ -1,6 +1,13 @@
 -- Sandbox probe. Generate complete alternatives before optionally scoring them locally.
 local decoder = require('sbzr_nova_sentence')
-local M = {fini = decoder.fini}
+local M = {}
+function M.fini(env)
+  decoder.fini(env)
+  if env.prefix_stats then
+    io.stderr:write('sbzr-prefix-stats\t', env.prefix_stats.calls, '\t',
+      env.prefix_stats.success, '\n')
+  end
+end
 
 function M.init(env)
   decoder.init(env)
@@ -78,6 +85,21 @@ function M.init(env)
       return assert(package.loadlib(library, 'luaopen_sbzr_nova_native'))().load(model, threads)
     end)
     if ok then env.scorer = scorer end
+  end
+  local prefix_weight = tonumber(cfg:get_string('blind_probe/prefix_weight'))
+  -- Explicitly offline: several synchronous model batches per key are costly.
+  if env.scorer and env.search_policy and prefix_weight and prefix_weight > 0
+      and cfg:get_string('blind_probe/offline_prefix') == 'true' then
+    env.prefix_stats = {calls = 0, success = 0}
+    env.search_policy.prefix_weight = math.min(2, prefix_weight)
+    env.search_policy.prefix_score = function(texts)
+      env.prefix_stats.calls = env.prefix_stats.calls + 1
+      local ok, scores = pcall(env.scorer.score, env.scorer, texts)
+      if ok and type(scores) == 'table' and #scores == #texts then
+        env.prefix_stats.success = env.prefix_stats.success + 1
+        return scores
+      end
+    end
   end
 end
 

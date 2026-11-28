@@ -115,4 +115,16 @@ end
 local before = decoder.decode('abcdefgh', environment(), {bigrams = transition})
 local after = decoder.decode('abcdefgh', environment(), {bigrams = transition, word_weight = 0.25})
 assert(math.abs(cost(before, '44') - cost(after, '44') - 1) < 1e-9)
-print('Incremental parity, exact alternatives, bidirectional and word-boundary scoring passed')
+local function score_prefix(texts)
+  local scores = {}
+  for i, text in ipairs(texts) do scores[i] = text:find('泥', 1, true) and 1 or 0 end
+  return scores
+end
+policy.prefix_score, baseline.prefix_score = score_prefix, score_prefix
+policy.prefix_weight, baseline.prefix_weight = 0.3, 0.3
+for _, keys in ipairs(inputs) do
+  local x, y = decoder.decode(keys, cached, policy), decoder.decode(keys, fresh, baseline)
+  assert(#x == #y, keys)
+  for i, row in ipairs(x) do assert(row.text == y[i].text and row.cost == y[i].cost, keys) end
+end
+print('Incremental parity, prefix scoring, exact alternatives and boundary scoring passed')

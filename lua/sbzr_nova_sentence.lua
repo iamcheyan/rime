@@ -75,7 +75,8 @@ function M.decode(code, env, policy)
       and previous.options == options and previous.per_shape == per_shape
       and previous.per_tail == per_tail and previous.per_head == per_head
       and previous.reverse == reverse and previous.lookahead == lookahead
-      and previous.recombine == recombine and previous.word_weight == word_weight then
+      and previous.recombine == recombine and previous.word_weight == word_weight
+      and previous.prefix_score == policy.prefix_score and previous.prefix_weight == policy.prefix_weight then
     if previous.code == code then return previous.final end
     -- The last beam forbids single-token paths; it cannot serve as an
     -- intermediate beam. Reuse only unchanged, previously interior prefixes.
@@ -182,6 +183,38 @@ function M.decode(code, env, policy)
       if x ~= y then return x < y end
       return a.text < b.text
     end)
+    -- Experimental prefix scorer. It only reorders existing exact-code
+    -- paths, and never supplies new characters or uses a reference answer.
+    if policy and policy.prefix_score and right >= 8 and right % 8 == 0 then
+      local shortlist, unique = {}, {}
+      for _, row in ipairs(nexts) do
+        if not unique[row.text] and #row.text >= 12 and #row.text <= 96 then
+          unique[row.text] = true
+          shortlist[#shortlist + 1] = row
+          if #shortlist == 12 then break end
+        end
+      end
+      if #shortlist > 1 then
+        local texts = {}
+        for i, row in ipairs(shortlist) do texts[i] = row.text end
+        local scores = policy.prefix_score(texts)
+        if scores and #scores == #shortlist then
+          -- Relative prefix advantage: keep the lexical-best reference at
+          -- its original cost, and propagate model advantages to later steps.
+          -- This is an offline heuristic, not an exact LM probability search.
+          local reference = scores[1]
+          for i, row in ipairs(shortlist) do
+            row.cost = row.cost - policy.prefix_weight * (scores[i] - reference)
+            row.priority = row.cost
+          end
+          table.sort(nexts, function(a, b)
+            local x, y = a.priority or a.cost, b.priority or b.cost
+            if x ~= y then return x < y end
+            return a.text < b.text
+          end)
+        end
+      end
+    end
     local kept, seen, counts, groups = {}, {}, {}, {}
     local diversify = (recombine or per_head or per_tail) and right < #code
     local function retain(limit_group)
@@ -241,7 +274,8 @@ function M.decode(code, env, policy)
       max_keys = max_keys, max_bytes = max_bytes, absolute_weight = absolute_weight,
       bigrams = bigrams, bigram_weight = bigram_weight, trigram_weight = trigram_weight,
       beam = beam, options = options, per_shape = per_shape, per_tail = per_tail, per_head = per_head, reverse = reverse,
-      lookahead = lookahead, recombine = recombine, word_weight = word_weight}
+      lookahead = lookahead, recombine = recombine, word_weight = word_weight,
+      prefix_score = policy.prefix_score, prefix_weight = policy.prefix_weight}
   end
   return final
 end
