@@ -10,17 +10,42 @@ import re
 HAN = re.compile(r'[\u4e00-\u9fff]+')
 
 
+def conditional_prior(pairs, marginals):
+    """Interpolated log probabilities with a sparse exact backoff representation."""
+    total = sum(marginals.values())
+    norm = total + 20992  # U+4E00..U+9FFF, one pseudocount per character
+    histories = Counter()
+    for gram, count in pairs.items():
+        histories[gram[:-1]] += count
+    values = {char: math.log((count + 1) / norm) for char, count in marginals.items()}
+    values['?'] = -math.log(norm)
+    for history, count in histories.items():
+        mass = 12 if len(history) == 1 else 8
+        values['~' + history] = math.log(mass / (mass + count))
+    for gram, count in sorted(pairs.items(), key=lambda item: (len(item[0]), item[0])):
+        history, char = gram[:-1], gram[-1]
+        backoff = values[char]
+        if len(history) == 2:
+            backoff = values.get(gram[1:], backoff + values.get('~' + history[-1], 0))
+        mass = 12 if len(history) == 1 else 8
+        values[gram] = math.log((count + mass * math.exp(backoff)) / (histories[history] + mass))
+    return values
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('source', 'cases', 'output'):
         parser.add_argument(name, type=Path)
     parser.add_argument('--exclude', action='append', type=Path, default=[])
     parser.add_argument('--trigrams', action='store_true')
+    parser.add_argument('--conditional', action='store_true', help='write interpolated character log probabilities')
     parser.add_argument('--association', action='store_true', help='discount frequency-only rewards using marginal character counts')
     parser.add_argument('--words', action='store_true', help='include Jieba word transitions')
     parser.add_argument('--written', action='append', type=Path, default=[], help='external Markdown training article')
     parser.add_argument('--written-weight', type=float, default=1.0)
     args = parser.parse_args()
+    if args.conditional and (args.association or args.written or args.words):
+        parser.error('--conditional cannot be combined with --association, --written or --words')
     if not 0 <= args.written_weight <= 1:
         parser.error('--written-weight must be between 0 and 1')
     excluded = set()
@@ -46,7 +71,7 @@ def main():
             if args.words:
                 tokens = list(jieba.cut(part, HMM=False))
                 words.update(a + '|' + b for a, b in zip(tokens, tokens[1:]) if len(a) <= 4 and len(b) <= 4)
-            if args.trigrams:
+            if args.trigrams or args.conditional:
                 pairs.update(a + b + c for a, b, c in zip(part, part[1:], part[2:]))
     # Keep source files separate from replay files. Skip exact matches and
     # fragments containing an excluded passage; avoid code and link URLs.
@@ -65,6 +90,12 @@ def main():
                 written.update(a + b + c for a, b, c in zip(part, part[1:], part[2:]))
     if args.association and args.written:
         parser.error('--association currently requires no --written articles')
+    if args.conditional:
+        with args.output.open('x', encoding='utf-8') as f:
+            for key, score in sorted(conditional_prior(pairs, marginals).items()):
+                print(key, round(score, 6), sep='\t', file=f)
+        print(f'{len(seen)} distinct training sentences, {len(excluded)} exclusions')
+        return
     total_chars = sum(marginals.values())
     # Bounded domain bonus; one article repeating a phrase cannot dominate.
     # Discount rare pairs. Score within and across words alike.
