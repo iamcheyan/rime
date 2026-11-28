@@ -32,6 +32,13 @@ def main():
         assert rows[2][0] == 'qrstuvwx' and rows[2][2:] == ['你好世界']
         results.append([(row[0], row[2:]) for row in rows])
     assert results[0] == results[1] == results[2]
+    accepted = run(fixture, NOVA_LATTICE_DUMP_ACCEPTED='1')
+    assert accepted.returncode == 0 and accepted.stdout == fixture
+    scoring = run('你好世界\n你好世界\n', NOVA_LATTICE_SCORE_TEXT='1')
+    assert scoring.returncode == 0
+    lines = [line.split('\t') for line in scoring.stdout.splitlines()]
+    assert len(lines) == 2 and lines[0] == lines[1] and lines[0][0] == '你好世界'
+    assert float(lines[0][1]) < 0
     for text in ('begin\tabcdefgh\nedge\t0\t4\t你好\n', 'end\n', 'garbage\n'):
         assert run(text).returncode != 0
     print('Native decoder: exact coverage, incomplete graph, dead-edge pruning, cache parity and malformed input PASS')

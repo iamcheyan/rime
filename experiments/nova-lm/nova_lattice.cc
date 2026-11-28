@@ -45,6 +45,29 @@ public:
     graph[start].push_back(std::move(edge));
     return true;
   }
+  // Diagnostic scoring entrypoint, completely separate from lattice search.
+  // Reference text may be supplied here, never to decode().
+  double score_text(const std::string &text) {
+    if (text.empty() || text.size() % 3 || text.size() > 195) return -INFINITY;
+    std::vector<int> tokens;
+    for (size_t at = 0; at < text.size(); at += 3) {
+      const auto it = vocab.find(text.substr(at, 3));
+      if (it == vocab.end()) return -INFINITY;
+      tokens.push_back(it->second);
+    }
+    lm.truncate(0);
+    int parent = lm.add(-1, cls);
+    std::vector<int> parents;
+    for (size_t i = 0; i < tokens.size(); ++i) {
+      if (parent < 0) return -INFINITY;
+      parents.push_back(parent);
+      if (i + 1 < tokens.size()) parent = lm.add(parent, tokens[i]);
+    }
+    lm.flush();
+    double sum = 0;
+    for (size_t i = 0; i < tokens.size(); ++i) sum += lm.logp(parents[i], tokens[i]);
+    return sum / tokens.size();
+  }
   std::vector<Hyp> decode(const std::vector<std::vector<Edge>> &graph, int beam) {
     const int length = graph.size() - 1;
     const bool memoize = std::getenv("NOVA_LATTICE_NO_MEMO") == nullptr;
@@ -137,6 +160,10 @@ int main(int argc, char **argv) {
   Decoder decoder;
   if (!decoder.load(argv[1])) return 3;
   std::string line, key;
+  if (std::getenv("NOVA_LATTICE_SCORE_TEXT")) {
+    while (std::getline(std::cin, line)) std::cout << line << '\t' << decoder.score_text(line) << std::endl;
+    return 0;
+  }
   std::vector<std::vector<Edge>> graph;
   while (std::getline(std::cin, line)) {
     std::istringstream fields(line);
@@ -156,6 +183,15 @@ int main(int argc, char **argv) {
       decoder.add(graph, start, end, text);
     } else if (kind == "end") {
       if (key.empty()) return 4;
+      if (std::getenv("NOVA_LATTICE_DUMP_ACCEPTED")) {
+        std::cout << "begin\t" << key << '\n';
+        for (size_t start = 0; start < graph.size(); ++start)
+          for (const auto &edge : graph[start])
+            std::cout << "edge\t" << start << '\t' << edge.end << '\t' << edge.text << '\n';
+        std::cout << "end\n";
+        key.clear();
+        continue;
+      }
       const auto t0 = std::chrono::steady_clock::now();
       auto candidates = decoder.decode(graph, beam);
       const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
