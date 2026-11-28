@@ -135,4 +135,17 @@ local odd = decoder.decode('abcdefghabc', odd_env, {all_codes = true, max_keys =
 local found = false
 for _, row in ipairs(odd) do if row.text == '你好吗呀你' then found = true end end
 assert(found)
-print('Incremental parity, explicit odd codes, prefix scoring and boundary scoring passed')
+local restricted = decoder.decode('abcdefghabc', environment(), {odd_short = true, max_keys = 112})
+local has_short = false
+for _, row in ipairs(restricted) do
+  if row.text == '你好吗呀你' then has_short = true end
+  local n = 0
+  for _ in row.shape:gmatch('3') do n = n + 1 end
+  assert(n == 1)
+end
+assert(has_short)
+local even_a = decoder.decode('abcdefgh', environment(), {max_keys = 112})
+local even_b = decoder.decode('abcdefgh', environment(), {odd_short = true, max_keys = 112})
+assert(#even_a == #even_b)
+for i, row in ipairs(even_a) do assert(row.text == even_b[i].text and row.cost == even_b[i].cost) end
+print('Incremental parity and restricted explicit-short-code tests passed')

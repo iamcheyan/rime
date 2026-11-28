@@ -51,8 +51,9 @@ function M.decode(code, env, policy)
   local bigram_weight = policy and policy.bigram_weight or 0
   local trigram_weight = policy and policy.trigram_weight or 0
   local word_weight = bigrams and (policy.word_weight or 0) or 0
-  local all_codes = policy and policy.all_codes
-  local steps = all_codes and {1, 2, 3, 4, 5, 6, 7, 8} or widths
+  local odd_short = policy and policy.odd_short and #code % 2 ~= 0
+  local all_codes = policy and policy.all_codes or odd_short
+  local steps = odd_short and {2, 3, 4, 6, 8} or (all_codes and {1, 2, 3, 4, 5, 6, 7, 8} or widths)
   local stride = all_codes and 1 or 2
   if not env.sentence_memory or #code < 8 or #code > max_keys or (not all_codes and #code % 2 ~= 0) then return {} end
   local paths = {[0] = {{text = '', cost = 0, parts = 0, shape = ''}}}
@@ -123,7 +124,7 @@ function M.decode(code, env, policy)
           local tail2 = bigrams and trigram_weight > 0 and prefix.text:sub(-6)
           for rank, entry in ipairs(entries) do
             local text = entry.text
-            if #prefix.text + #text <= max_bytes then
+            if #prefix.text + #text <= max_bytes and (not odd_short or width ~= 3 or not prefix.odd_used) then
               -- Relative-only weights make every code's first entry equally cheap,
               -- even when that entry is much rarer than a competing segmentation.
               local lexical_cost = absolute_weight and math.max(0, -8 - entry.weight) * absolute_weight
@@ -150,6 +151,7 @@ function M.decode(code, env, policy)
                   + math.log(rank) * 0.10 + math.abs(#text / 3 - width / 2) * 0.95
                   + (width == 2 and 0.48 or (width > 4 and 0.65 or 0)),
                 parts = prefix.parts + 1, shape = prefix.shape .. width,
+                odd_used = prefix.odd_used or width % 2 ~= 0,
                 word = word_weight > 0 and text or nil}
             end
           end

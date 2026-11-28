@@ -26,6 +26,7 @@ function M.init(env)
   end
   if env.search_policy then
     env.search_policy.all_codes = cfg:get_string('blind_probe/all_codes') == 'true'
+    env.search_policy.odd_short = cfg:get_string('blind_probe/odd_short') == 'true'
     env.search_policy.beam = math.max(1, math.min(96, cfg:get_int('blind_probe/beam') or 36))
     env.search_policy.options = math.max(1, math.min(24, cfg:get_int('blind_probe/options') or 6))
     env.search_policy.per_shape = math.max(1, math.min(24, cfg:get_int('blind_probe/per_shape') or 5))
@@ -174,7 +175,7 @@ function M.func(input, env)
     if first then
       first = false
       local batch = {c}
-      if #keys >= 8 and #keys <= (env.search_policy and env.search_policy.max_keys or 48) and (env.search_policy and env.search_policy.all_codes or #keys % 2 == 0) and keys:match('^[a-z]+$')
+      if #keys >= 8 and #keys <= (env.search_policy and env.search_policy.max_keys or 48) and (env.search_policy and (env.search_policy.all_codes or env.search_policy.odd_short) or #keys % 2 == 0) and keys:match('^[a-z]+$')
           and c.start == 0 and c._end == #keys and c.type ~= 'zdy'
           and c.type ~= 'user_phrase' and c.text:find('[\228-\233][\128-\191][\128-\191]') then
         seen[c.text] = true
