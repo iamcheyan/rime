@@ -338,6 +338,12 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 因此：词频调整和候选排序只能处理前六内的有限收益；要达到发布目标，必须先改变候选生成或 Rime 末键回退路径，补回当前候选列表之外的正确整句。这个上限计算不修改样本、不宣称新准确率。
 
+## 词频调优第一轮：神经路径回归
+
+将第一批表记权重调整复制到一个真正保留 Setsuna/Diphylleia 的隔离沙箱，并重新编译 `jaroomaji.table.bin` 后回放 v3。结果为总首选 202/260、前六 231/260、逐键 P95 13.21 ms；daily 171/200（P95 7.74 ms），long 31/60（P95 15.33 ms）。相比此前 Diphylleia 神经诊断的 long 35/60，这批全局词频覆盖改变造成回退，不能接入。
+
+这次还修正了前一轮误判：纯字典沙箱的 25/200、1/60 不能代表词频调优效果；本次确认使用了 Setsuna filter、Diphylleia manifest 和重新编译的用户词典。结论是不能把多个同音词粗暴设成 95,000/1,000；这种全局权重会破坏长句上下文。下一步撤回这批未验证词频，改为只对已确认的、上下文安全的短语做隔离实验。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
