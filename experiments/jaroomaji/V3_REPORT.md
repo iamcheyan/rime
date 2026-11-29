@@ -356,6 +356,10 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 这是候选列表上的离线排序上限，不是 Rime 集成结果，也不能证明共享前缀足以表达语义上下文。短句收益值得继续验证，但必须先在真实隔离 Rime 沙箱中实现同样的门控，并检查长文及快捷键/中文回归；不把全局词频改动接入生产。
 
+## 上下文门控完整回放的对齐修正
+
+修正前一轮统计的长文索引后，260 条输出可正确按 daily 200 + long 60 对齐：门控沙箱 daily 首选 **177/200**、前六 **192/200**；long 首选 **35/60**、前六 **44/60**。这确认门控短语只改善短句，长文没有首选收益。该回放没有逐键计时日志，因此不宣称 P95；前面通过的单元和既有回归仍是有效结果。后续长文优化必须改变候选生成或上下文语义判断，不能继续靠短语门控。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
