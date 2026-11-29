@@ -242,6 +242,7 @@ def collect_bundle(schemas, tracked):
             add(lua_path(name))
     if 'sbzz' in schemas:
         add('sbxlm.yaml')
+        add('sbfh.yaml')  # Transitive punctuation definitions imported by sbxlm.yaml.
         add('sbzz.fixed.txt')
 
     roots, schema_files = dictionary_roots(schemas, tracked)

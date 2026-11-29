@@ -44,7 +44,7 @@ class SelectiveInstallerTests(unittest.TestCase):
     def test_sbzz_bundle_contains_dictionary_and_lua_dependencies(self):
         bundle, runtime = installer.collect_bundle(['sbzz'], self.tracked)
         self.assertTrue(runtime)
-        required = ['sbzz.base.dict.yaml', 'sbzz.fixed.txt', 'sbxlm.yaml', 'lua/lib.lua', 'lua/sbxlm/core.lua',
+        required = ['sbzz.base.dict.yaml', 'sbzz.fixed.txt', 'sbxlm.yaml', 'sbfh.yaml', 'lua/lib.lua', 'lua/sbxlm/core.lua',
                     'lua/sbxlm/ascii_composer.lua', 'lua/sbxlm/popping.lua']
         for path in required:
             self.assertIn(Path(path), bundle)
