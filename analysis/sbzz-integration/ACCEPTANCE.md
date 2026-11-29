@@ -33,7 +33,7 @@
 
 ## 暂未采用的提速策略
 
-限时评分的完整对照表见 [BOUNDED-NOVA-EXPERIMENTS.md](BOUNDED-NOVA-EXPERIMENTS.md)。
+限时评分的完整对照表见 [BOUNDED-NOVA-EXPERIMENTS.md](BOUNDED-NOVA-EXPERIMENTS.md)；按输入长度延后 Nova 的实验见 [NOVA-ACTIVATION-THRESHOLDS.md](NOVA-ACTIVATION-THRESHOLDS.md)。
 
 仅在诊断集筛选：12 ms 限时评分把逐键 P95 降到约 11 ms，但命中由 14/36 降回 9/36；将送评上限减到 8 或每种切分只送 1 条，更新版的命中由 15/36 降为 13/36。原生模型前缀复用和 OpenMP 在两次交错回放中没有稳定提速。将组句搜索宽度从 36 减到 18 时，54 条即时提交不变，但 26 条前 30 列表改变，延迟改善也未稳定超过轮次波动，因此未采用。保留不改结果的 Lua 组句前缀复用，未把上面任何牺牲准确率的档位设为默认。该测试是文学片段的全段盲打，不代表日常短词输入，更不是 Mac Fcitx5 手感验收。
 
