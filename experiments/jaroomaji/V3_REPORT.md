@@ -396,6 +396,12 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 有效准确率基线仍为独立 v3 的 daily 171/200、long 35/60（此前 Rime 路径）；双模型离线前六并集覆盖 long 55/60，但首选排序和 Rime 末键候选交付仍未解决。当前目标未完成。
 
+## 共识排序的真实可达上限
+
+把两个模型前六并集按固定倒数名次共识排序，且假设它能完美替换 Rime 首选，得到 daily **172/200**、long **44/60**；候选覆盖分别为 198/200、55/60。相比 Rime 当前 171/200、35/60，长文最多恢复 9 段，但仍低于 90%，且这是理想离线上限，不包含 Rime 末键交付、模型推理和逐键延迟。
+
+因此共识排序值得作为诊断，但不能单独完成目标；还需要把 5 个模型级缺口补回，并在 Rime 内安全交付排序后的候选。当前不接入生产。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
