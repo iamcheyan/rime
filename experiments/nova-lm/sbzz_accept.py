@@ -89,8 +89,12 @@ def main():
     command(['cc', '-O2', '-Wall', '-Wextra', '-I', args.include.resolve(), ROOT / 'experiments/nova-lm/replay.c',
              '-l:librime.so.1', '-o', replay], 'compile-replay')
 
-    def run(schema, keys, label, *, nova=False, commit=True, proof=False):
-        data = ('@toggle\n' if nova else '') + ''.join(k + '\n' for k in keys)
+    def run(schema, keys, label, *, nova=False, commit=True, proof=False, switches=None):
+        if switches is None:
+            data = ('@toggle\n' if nova else '') + ''.join(k + '\n' for k in keys)
+        else:
+            require(not nova and len(switches) == len(keys), 'invalid switch sequence')
+            data = ''.join(f'@schema {s}\n{k}\n' for s, k in zip(switches, keys))
         extra = {'LD_PRELOAD': str(args.lua_plugin.resolve()), 'RIME_REPLAY_KEY_TIMES': '1'}
         if commit:
             extra['RIME_REPLAY_SPACE_COMMIT'] = '1'
@@ -104,6 +108,9 @@ def main():
         rows = [s.split('\t') for s in (work / f'{label}.out').read_text().splitlines()]
         if nova:
             require(rows and rows.pop(0) == ['@toggle', '1'], f'{label}: Nova switch did not activate')
+        if switches is not None:
+            require(rows[::2] == [['@schema', s] for s in switches], f'{label}: schema switch failed')
+            rows = rows[1::2]
         require([r[0] for r in rows] == keys, f'{label}: code alignment failed')
         lines = (work / f'{label}.err').read_text().splitlines()
         key_times = [float(x.split('\t')[1]) for x in lines if x.startswith('key-ms\t')]
@@ -126,6 +133,16 @@ def main():
         rows, _ = run(schema, [key], f'smoke-{schema}')
         require(rows[0][3] == expected, f'{schema}: expected {expected!r}, got {rows[0][3]!r}')
         print(f'PASS {schema}: {key} → {expected}', flush=True)
+    # Use one session, as the front end does when switching from the menu.
+    switch_steps = [
+        ('sbzr', 'womf', '我们'), ('sbzz', 'womf', '我们'),
+        ('easy_en', 'hello', 'hello'), ('jaroomaji', 'nihon', '日本'),
+        ('sbzr', 'womf', '我们'),
+    ]
+    switch_keys = [key for _, key, _ in switch_steps]
+    rows, _ = run('sbzr', switch_keys, 'switch-four-modes', switches=[s for s, _, _ in switch_steps])
+    require([r[3] for r in rows] == [t for _, _, t in switch_steps], 'same-session switch changed commit')
+    print('PASS same session: sbzr → sbzz → easy_en → jaroomaji → sbzr', flush=True)
     rows, _ = run('sbzz', ['xnli', 'jmze'], 'collision')
     require([r[3] for r in rows] == ['心里', '见着'], f'weight regression: {rows}')
     rank = user / 'lua/sbzr_nova_rank.lua'

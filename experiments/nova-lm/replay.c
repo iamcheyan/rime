@@ -58,9 +58,16 @@ int main(int argc, char **argv) {
       continue;
     }
     r->clear_composition(sid);
-    if (!strcmp(line, "@toggle")) {
+    if (!strncmp(line, "@schema ", 8)) {
+      char id[128];
+      if (!r->select_schema(sid, line + 8) || !r->get_current_schema(sid, id, sizeof id)
+          || strcmp(id, line + 8)) return 6;
+      printf("@schema\t%s\n", id);
+    } else if (!strcmp(line, "@toggle")) {
+      char id[128];
+      if (!r->get_current_schema(sid, id, sizeof id)) return 6;
       r->process_key(sid, 0xffc5, 5); // Ctrl+Shift+F8
-      const char *option = !strcmp(argv[3], "sbzz") ? "sbzz_nova_on" : "sbzr_nova_on";
+      const char *option = !strcmp(id, "sbzz") ? "sbzz_nova_on" : "sbzr_nova_on";
       printf("@toggle\t%d\n", r->get_option(sid, option));
     } else if (!strcmp(line, "@jp-key-toggle")) {
       r->process_key(sid, 'j', 5); // Ctrl+Shift+J
@@ -100,7 +107,8 @@ int main(int argc, char **argv) {
         }
         if (report_keys) fprintf(stderr, "key-ms\t%.6f\n", ms);
       }
-      if (refresh_ms && !strcmp(argv[3], "jaroomaji")) {
+      char id[128];
+      if (refresh_ms && r->get_current_schema(sid, id, sizeof id) && !strcmp(id, "jaroomaji")) {
         const char *raw = r->get_input(sid);
         if (raw && !strcmp(raw, line) && r->get_caret_pos(sid) == strlen(line)) {
           struct timespec delay = {refresh_ms / 1000, (refresh_ms % 1000) * 1000000};
