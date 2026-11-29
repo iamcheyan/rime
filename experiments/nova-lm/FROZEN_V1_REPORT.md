@@ -218,3 +218,9 @@ beam 144 的 260 条提交与基线逐项一致：放大组句预算没有找回
 尝试在隔离滤镜中把 `exact_k=6` 的完整 DP 结果接入候选管线，并将第一条生成候选临时置顶；逐词派生 60 段文章实际 Space 仍为 **2/60**。逐键 P95 8.735ms，每句最慢键 P95 12.114ms，超20ms键0/1988。
 
 这说明“生成候选后简单移动一条”仍没有改变 Rime 最终 Space 选择：原生候选与滤镜候选的排序/选择在更早的管线阶段决定，不能靠 Lua 输出顺序直接覆盖。原型没有进入源代码或日用配置。下一步若继续，必须在 Rime translator/segment 排序层做明确的候选类型与质量分数接入，而不是继续在滤镜里尝试置顶。
+
+## Rime 管线边界确认
+
+隔离 schema 目前只挂 `lua_filter@*sbzr_blind_candidates`；该滤镜能生成并 `yield` 全码候选，但 Rime 的实际 Space 仍选原生 translator 候选。尝试在滤镜中把生成候选插入 batch 第一位，逐词派生文章仍为 2/60；因此“Lua 输出顺序”不是 selector 的最终质量分。
+
+源码中的 `lua/sbzr_nova_rank.lua` 也只是在 filter 中重排/ShadowCandidate，不能改变 translator 初始质量。要让 Space 采用完整 DP 结果，需要在 translator 级别提供候选（或修改 librime 的 Segment/Composition 排序），不是继续叠加 Lua filter。当前实验保持不部署。
