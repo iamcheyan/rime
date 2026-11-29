@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-11-29T10:05:13.207931+00:00",
+  "test_phrase": "春天西瓜",
+  "test_code": "cptmxigw",
+  "stage": "phase7_verdict",
+  "result": "PASS",
+  "details": {
+    "sandbox_created": true,
+    "static_dictionary_files_checked": 20,
+    "static_target_hits": [],
+    "stage3_snapshot_stage": 2,
+    "initial_input_rc": 0,
+    "candidates_before_commit": [
+      "春天西瓜",
+      "cptmxigw",
+      "春天",
+      "村田",
+      "春头",
+      "春条"
+    ],
+    "commit_rc": 0,
+    "committed_text": "春天西瓜",
+    "synthetic_user_databases": [
+      "sbzr_learned_sentence.userdb"
+    ],
+    "synthetic_learned_store": "sbzr_learned_sentence.userdb",
+    "learning_deploy_exit": 0,
+    "learning_deploy_log": "/dev/shm/sbzr-learning-dc8nkieo/learning-redeploy.log",
+    "requery_rc": 0,
+    "candidates_after_commit": [
+      "春天西瓜",
+      "cptmxigw"
+    ],
+    "rank_before": 1,
+    "rank_after": 1,
+    "pass_reason": "phrase ranked #1 in top 6 after learning",
+    "replay_first_stdout": "cptmxigw\t3.808\t春天西瓜\tcptmxigw\t春天\t村田\t春头\t春条\t椿庭\t春蜓\t产品图片\t测评体系\t冲破天际\t参评条件\t产品拓展\t春桃\t春台\t寸头\t村头\t存托\t春堂\t村童\t纯铜\t寸土\t村屯\t寸铁\t纯铁\t产品特点\t产品推介\t产品推广\t词频调整\t词频统计\n",
+    "replay_commit_stdout": "cptmxigw\t1.859\t春天西瓜\tcptmxigw\t春天\t村田\t春头\t春条\t椿庭\t春蜓\t产品图片\t测评体系\t冲破天际\t参评条件\t产品拓展\t春桃\t春台\t寸头\t村头\t存托\t春堂\t村童\t纯铜\t寸土\t村屯\t寸铁\t纯铁\t产品特点\t产品推介\t产品推广\t词频调整\t词频统计\n@commit\t春天西瓜\n",
+    "replay_second_stdout": "cptmxigw\t0.713\t春天西瓜\tcptmxigw\n"
+  },
+  "sandbox": "/dev/shm/sbzr-learning-dc8nkieo/user",
+  "exit_code": 0
+}
