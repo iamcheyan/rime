@@ -402,6 +402,10 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 因此共识排序值得作为诊断，但不能单独完成目标；还需要把 5 个模型级缺口补回，并在 Rime 内安全交付排序后的候选。当前不接入生产。
 
+## 共识排序与 Rime 交付差异
+
+逐条比较离线共识首选与实际 Rime 长文候选，发现有 **9 段**的共识正确候选在离线模型中可得、但完全不在 Rime 当前候选列表。这些样本的 Rime 首选呈现明显的整句乱码/错误分段，例如 `冷蔵庫...`、`見積もり...`、`届いた商品...`。因此共识排序并非当前瓶颈的全部：即使离线能选对，Rime 仍可能在末键回退时丢掉候选。后续应优先改进候选交付或使用不阻塞的异步更新机制，再评估排序收益。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
