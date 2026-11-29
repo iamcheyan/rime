@@ -22,6 +22,9 @@ switches:
   - name: enable_en
     reset: 1
     states: [EN关, EN开]
+  - name: aeuio_select_mode
+    reset: 0
+    states: [常规编码, AEUIO选字一次]
 
 menu:
   page_size: 6
@@ -32,6 +35,7 @@ engine:
     - ascii_composer
     - recognizer
     - key_binder
+    - lua_processor@*sbzr_aeuio_selector
     - speller
     - punctuator
     - selector

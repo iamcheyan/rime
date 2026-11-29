@@ -14,6 +14,7 @@ patch:
 
   # 用简化键位覆盖全局和旧方案里的特殊逻辑
   "key_binder/bindings":
+    - { when: always, accept: "Control+Shift+F7", toggle: aeuio_select_mode }
     - { when: always, accept: "Control+Shift+F8", toggle: sbzr_nova_on }
     - { when: has_menu, accept: Tab, send: Down }
     - { when: has_menu, accept: "Shift+Tab", send: Up }
