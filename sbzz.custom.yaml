@@ -1,3 +1,5 @@
 # 声笔自整本地自定义补丁
 patch:
+  # SBZZ 默认 1 线程，避免模型拖慢输入法；完整句可在需要时提高。
+  "sbzr_nova/threads": 1
   # 预留自定义补丁，基础配置与 easy_en 已直接内置在 sbzz.schema.yaml 中

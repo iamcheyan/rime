@@ -35,7 +35,8 @@ local function load_scorer(env)
     end
   end
   if not lib or not model then return false end
-  local threads = env.chat_profile and 6 or 4
+  local configured_threads = tonumber(cfg:get_string('sbzr_nova/threads')) or 0
+  local threads = configured_threads > 0 and configured_threads or (env.chat_profile and 6 or 4)
   local key = lib .. '\0' .. model .. '\0' .. threads
   if shared[key] == nil then
     shared[key] = false
