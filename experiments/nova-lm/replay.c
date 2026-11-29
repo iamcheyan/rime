@@ -26,10 +26,29 @@ int main(int argc, char **argv) {
   char line[1024];
   while (fgets(line, sizeof line, stdin)) {
     line[strcspn(line, "\r\n")] = 0;
+    if (!strcmp(line, "@commit")) {
+      RIME_STRUCT(RimeCommit, commit);
+      r->process_key(sid, ' ', 0);
+      if (r->get_commit(sid, &commit)) {
+        printf("@commit\t%s\n", commit.text);
+        r->free_commit(&commit);
+      } else {
+        puts("@commit\t");
+      }
+      fflush(stdout);
+      continue;
+    }
     r->clear_composition(sid);
     if (!strcmp(line, "@toggle")) {
       r->process_key(sid, 0xffc5, 5); // Ctrl+Shift+F8
       printf("@toggle\t%d\n", r->get_option(sid, "sbzr_nova_on"));
+    } else if (!strcmp(line, "@jp-key-toggle")) {
+      r->process_key(sid, 'j', 5); // Ctrl+Shift+J
+      printf("@jp-key-toggle\t%d\n", r->get_option(sid, "jp_gpt2_on"));
+    } else if (!strcmp(line, "@jp-toggle")) {
+      int enabled = !r->get_option(sid, "jp_gpt2_on");
+      r->set_option(sid, "jp_gpt2_on", enabled);
+      printf("@jp-toggle\t%d\n", enabled);
     } else if (!strcmp(line, "@jp")) {
       char id[128];
       r->process_key(sid, '.', 4);
@@ -71,7 +90,10 @@ int main(int argc, char **argv) {
       }
       RimeCandidateListIterator it;
       if (r->candidate_list_begin(sid, &it)) {
-        for (int i=0; i<30 && r->candidate_list_next(&it); i++) printf("\t%s", it.candidate.text);
+        for (int i=0; i<30 && r->candidate_list_next(&it); i++) {
+          printf("\t%s", it.candidate.text);
+          if (getenv("RIME_REPLAY_COMMENTS")) printf("〔%s〕", it.candidate.comment ? it.candidate.comment : "");
+        }
         r->candidate_list_end(&it);
       }
       puts("");

@@ -1,5 +1,6 @@
 patch:
   "engine/filters":
+    - lua_filter@jp_gpt2_rank
     - lua_filter@jp_predictive_filter
     - uniquifier
   "key_binder/bindings/+":

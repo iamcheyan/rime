@@ -187,7 +187,11 @@ std::vector<double> Scorer::evaluate(const Batch &inputs) {
 }
 }
 
-extern "C" int luaopen_sbzr_nova_native(lua_State *L) {
+extern "C"
+#ifdef _WIN32
+__declspec(dllexport)
+#endif
+int luaopen_sbzr_nova_native(lua_State *L) {
   if (luaL_newmetatable(L, tag)) {
     lua_pushcfunction(L, gc);
     lua_setfield(L, -2, "__gc");

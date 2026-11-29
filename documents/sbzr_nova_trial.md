@@ -38,4 +38,16 @@
 - `rgnsdycivjzdkeyicjkksomy` → 如果你是第一次安装可以参考说明，关模型则首选「如果你说第一次安装可以参考说明」。
 - 与上一个版本相比：原有 12 条样本的首选正确数从 5 条降到 4 条（安装说明句回退）；另 8 条样本从 6 条增到 7 条。两批合计不变。本次样本最慢单键约 103 ms，不代表一般延迟；如感觉卡手，可先关 Nova。
 
-模型和本机编译库在 `~/.local/share/sbzr-nova/`，不入 Git。缺少它们的新机器仍可选该方案，但只有词库，没有模型效果；要重新编译 Lua ABI 匹配的组件，参考 experiments/nova-lm/README.md。
+## 换机安装模型
+
+先把本分支配置放到输入法的 Rime 用户目录，再运行 `./rebuild`（Windows 用 Git Bash）。macOS/Linux 会在原有重建流程前准备模型，失败时仍继续重建 Rime；如不想安装模型，可运行 `RIME_SKIP_NOVA=1 ./rebuild`。Windows 由安装脚本调用小狼毫重新部署。
+
+也可以单独运行模型安装脚本：
+
+- macOS（Fcitx5 或 Squirrel）：`python3 scripts/install-nova-model.py`。需要 Git、CMake 和 Xcode Command Line Tools。两个前端同时存在时可用 `--frontend squirrel` 或 `--frontend fcitx5` 指定。
+- Windows（小狼毫、Lua 5.4）：`py -3 scripts/install-nova-model.py`。需要 Git、CMake、Visual Studio C++ Build Tools；ARM64 原生版还需 ClangCL。脚本按小狼毫 `rime.dll` 的架构编译，而不是按 Windows 的系统架构猜测。
+- Linux（Fcitx5）：`python3 scripts/install-nova-model.py`。需要 Git、CMake、C/C++ 编译器、`rime_deployer` 和带 Lua 的 librime；IBus 用 `--frontend ibus`。自定义共享数据路径用 `--shared-data-dir`。
+
+三端共用同一份 Nova v1 `gpt2.gguf`（116 MB，校验 SHA‑256），只有原生评分库按平台编译。脚本把权重、评分库和本机加载配置写进 Rime 用户目录的 `sbzr-nova-local/`（不进 Git），不改现有 YAML 和用户词库。已有手工指定的 `sbzr_nova/library` / `sbzr_nova/model` 优先。可用 `--rime-dir` 指定非默认目录，用 `--no-reload` 只安装不重载。Linux 若已打开的会话还未重新加载，在 Rime 菜单点「重新部署」。
+
+换机后运行一次 `./rebuild` 或安装脚本。Git 本身不传输模型；如果已启用同步后调用 `./rebuild` 的 Git hook，拉取触发该 hook 时也会准备模型。没有模型或库加载失败时，方案仍可用，但不会重排。手工实验编译与独立回放见 [Nova 实验说明](../experiments/nova-lm/README.md)。

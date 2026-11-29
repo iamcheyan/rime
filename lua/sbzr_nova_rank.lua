@@ -19,14 +19,29 @@ function M.init(env)
   sentence.init(env)
   local cfg = env.engine.schema.config
   env.chat_profile = cfg:get_string('sbzr_nova/profile') == 'chat_trial'
-  local home = os.getenv('HOME') or ''
-  local lib = cfg:get_string('sbzr_nova/library') or (home .. '/.local/share/sbzr-nova/lib/sbzr_nova_native.so')
-  local model = cfg:get_string('sbzr_nova/model') or (home .. '/.local/share/sbzr-nova/gpt2.gguf')
+  local lib = cfg:get_string('sbzr_nova/library')
+  local model = cfg:get_string('sbzr_nova/model')
+  local lua_host
+  if not lib or not model then
+    local root = rime_api.get_user_data_dir() .. '/sbzr-nova-local/'
+    local runtime = io.open(root .. 'runtime.txt', 'r')
+    if runtime then
+      local module = runtime:read('*l')
+      lua_host = runtime:read('*l')
+      runtime:close()
+      if module and module:match('^sbzr_nova_native%-%x+%.%a+$') then
+        lib = lib or (root .. module)
+        model = model or (root .. 'gpt2.gguf')
+      end
+    end
+  end
   if not lib or not model then return end
   local threads = env.chat_profile and 6 or 4
   local key = lib .. '\0' .. model .. '\0' .. threads
   if shared[key] == nil then
     shared[key] = false
+    -- Fcitx may load its Rime addon locally; publish its Lua symbols before opening our module.
+    if lua_host and lua_host ~= '' and not package.loadlib(lua_host, '*') then return end
     local open = package.loadlib(lib, 'luaopen_sbzr_nova_native')
     if open then
       local ok, scorer = pcall(function() return open().load(model, threads) end)

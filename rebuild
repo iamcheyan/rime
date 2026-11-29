@@ -45,6 +45,26 @@ fi
 echo -e "${YELLOW}Config directory: $RIME_DIR${NC}"
 echo ""
 
+# Windows uses the native Weasel deployer via the Nova installer.
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+        nova_args=()
+        if [ "$#" -gt 0 ]; then
+            nova_args+=(--rime-dir "$(cygpath -w -a "$RIME_DIR")")
+        fi
+        # Keep Weasel's /deploy switch intact when Python launches the native deployer.
+        MSYS2_ARG_CONV_EXCL='*' exec py -3 "$(cygpath -w -a "$SCRIPT_DIR/scripts/install-nova-model.py")" "${nova_args[@]}"
+        ;;
+esac
+
+# Prepare the model before touching build/. Rebuild owns deployment on Unix.
+if [ "${RIME_SKIP_NOVA:-0}" != 1 ] && [ -f "$RIME_DIR/sbzr_nova.schema.yaml" ]; then
+    echo -e "${CYAN}Preparing Nova model...${NC}"
+    if ! python3 "$SCRIPT_DIR/scripts/install-nova-model.py" --rime-dir "$RIME_DIR" --no-reload; then
+        echo -e "${YELLOW}⚠ Nova setup failed; continuing with regular Rime deployment${NC}"
+    fi
+fi
+
 # 检查 build 目录是否存在
 BACKUP_DIR="/tmp/rime_build_backup_$$"
 EXTENDED_FILES_RESTORED=false
