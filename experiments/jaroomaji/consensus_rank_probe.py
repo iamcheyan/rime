@@ -14,7 +14,7 @@ def rank(a,b):
 def main():
  p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('a',type=Path);p.add_argument('b',type=Path);p.add_argument('--output',type=Path,required=True);args=p.parse_args();src=[json.loads(x) for x in args.source.read_text().splitlines()]; aa=json.loads(args.a.read_text());bb=json.loads(args.b.read_text());rows=[]; stats={}
  for ref,a,b in zip(src,aa,bb,strict=True):
-  order=rank(a['candidates'],b['candidates']); head=a['candidates'][0]; winner=order[0];gold=set(ref['answers']); s=stats.setdefault(ref['group'],Counter(cases=0));s.update(baseline=head in gold,ranked=winner in gold,changed=head!=winner,gained=winner in gold and head not in gold,lost=head in gold and winner not in gold)
+  order=rank(a['candidates'],b['candidates']); head=a['candidates'][0]; winner=order[0];gold=set(ref['answers']); s=stats.setdefault(ref['group'],Counter(cases=0));s['cases'] += 1;s.update(baseline=head in gold,ranked=winner in gold,changed=head!=winner,gained=winner in gold and head not in gold,lost=head in gold and winner not in gold)
   rows.append({'id':ref['id'],'head':head,'winner':winner,'gold':list(gold)})
  args.output.write_text(json.dumps({'summary':stats,'rows':rows},ensure_ascii=False,indent=2)+'\n');print(json.dumps(stats,ensure_ascii=False))
 if __name__=='__main__':main()
