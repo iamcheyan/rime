@@ -4,7 +4,14 @@ local loads, scores, memories = 0, 0, 0
 package.loaded.sbzr_nova_sentence = {
   init = function(env) memories = memories + 1; env.sentence_memory = true end,
   fini = function() end,
-  decode = function() return {} end,
+  decode = function(_, env, policy)
+    if env.engine.schema.schema_id == 'sbzz' then
+      assert(policy and policy.incremental, 'SBZZ must reuse unchanged decoder prefixes')
+    else
+      assert(policy == nil, 'SBZR decoder policy must stay unchanged')
+    end
+    return {}
+  end,
 }
 package.loadlib = function(path, symbol)
   assert(path == 'test.so' and symbol == 'luaopen_sbzr_nova_native')

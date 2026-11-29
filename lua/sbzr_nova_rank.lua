@@ -3,6 +3,7 @@ local M = {}
 local shared = {}
 local limit = 12
 local sentence = require('sbzr_nova_sentence')
+local sbzz_policy = {incremental = true}
 local function eligible(c, n)
   if c.start ~= 0 or c._end ~= n or c.type == 'zdy' then return false end
   local chars = 0
@@ -99,7 +100,7 @@ function M.func(input, env)
   local function flush()
     if long and #texts > 0 then
       local shapes = {}
-      for _, row in ipairs(sentence.decode(code, env)) do
+      for _, row in ipairs(sentence.decode(code, env, env.sbzz and sbzz_policy or nil)) do
         if #texts >= score_limit then break end
         if #row.text >= 12 and not seen[row.text] and (shapes[row.shape] or 0) < per_shape then
           shapes[row.shape] = (shapes[row.shape] or 0) + 1
