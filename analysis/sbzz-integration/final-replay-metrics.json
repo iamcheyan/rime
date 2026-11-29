@@ -1,0 +1,50 @@
+{
+  "off-0": {
+    "key_p95_ms": 0.685,
+    "slowest_p95_ms": 1.121,
+    "keys": 786,
+    "over20": 0,
+    "peak_rss_kib": 62100,
+    "space_p95_ms": 0.409,
+    "hits": {
+      "dev": 10,
+      "holdout": 2
+    }
+  },
+  "on-0": {
+    "key_p95_ms": 35.647,
+    "slowest_p95_ms": 76.575,
+    "keys": 786,
+    "over20": 185,
+    "peak_rss_kib": 202556,
+    "space_p95_ms": 1.442,
+    "hits": {
+      "dev": 15,
+      "holdout": 4
+    }
+  },
+  "on-1": {
+    "key_p95_ms": 37.207,
+    "slowest_p95_ms": 93.86,
+    "keys": 786,
+    "over20": 182,
+    "peak_rss_kib": 202648,
+    "space_p95_ms": 1.428,
+    "hits": {
+      "dev": 15,
+      "holdout": 4
+    }
+  },
+  "off-1": {
+    "key_p95_ms": 0.618,
+    "slowest_p95_ms": 0.865,
+    "keys": 786,
+    "over20": 0,
+    "peak_rss_kib": 61816,
+    "space_p95_ms": 0.364,
+    "hits": {
+      "dev": 10,
+      "holdout": 2
+    }
+  }
+}

@@ -15,8 +15,9 @@ columns:
   - code
   - weight
 import_tables:
-  - sbzz.base
+  # Rime retains the first duplicate (text, code); explicit overrides come first.
   - sbzr.chrome.extension/dicts/sbzr.shortcut
   - sbzr.chrome.extension/dicts/sbzr.userdb
   - sbzr.chrome.extension/dicts/sbzr.userdb.full
+  - sbzz.base
 ...

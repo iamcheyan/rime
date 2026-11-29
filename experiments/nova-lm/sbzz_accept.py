@@ -198,8 +198,23 @@ def main():
             print(f'PASS SBZR {mode}: {len(zr_keys)}/{len(zr_keys)} exact parity', flush=True)
     finally:
         rank.write_text(original)
+    # The installer deliberately leaves private tables out. Exercise the full
+    # checkout's import order with synthetic overrides, never real user data.
+    full_dict = (ROOT / 'sbzz.dict.yaml').read_text()
+    for layer, entry in [('shortcut', '心理\txnli\t25000'),
+                         ('userdb', '见责\tjmze\t16000'),
+                         ('userdb.full', '')]:
+        name = f'sbzr.chrome.extension/dicts/sbzr.{layer}'
+        require(f'  - {name}\n' in full_dict, f'missing sbzz import: {name}')
+        (user / f'{name}.dict.yaml').write_text(
+            f'---\nname: {name}\nversion: fixture\ncolumns: [text, code, weight]\n...\n{entry}\n')
+    (user / 'sbzz.dict.yaml').write_text(full_dict)
+    command(['rime_deployer', '--build', user, shared, build], 'build-overrides')
+    rows, _ = run('sbzz', ['xnli', 'jmze'], 'synthetic-overrides')
+    require([r[3] for r in rows] == ['心理', '见责'], 'SBZZ base swallowed a synthetic override')
+    print('PASS SBZZ shortcut and user table keep priority over base', flush=True)
     (work / 'summary.json').write_text(json.dumps(summaries, indent=2) + '\n')
-    print('PASS: four-mode integration, actual Nova scoring, repeatable articles and SBZR parity')
+    print('PASS: four-mode integration, actual Nova scoring, repeatable articles, SBZR parity and SBZZ overrides')
 
 
 if __name__ == '__main__':
