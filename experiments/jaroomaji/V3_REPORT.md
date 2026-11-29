@@ -406,6 +406,12 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 逐条比较离线共识首选与实际 Rime 长文候选，发现有 **9 段**的共识正确候选在离线模型中可得、但完全不在 Rime 当前候选列表。这些样本的 Rime 首选呈现明显的整句乱码/错误分段，例如 `冷蔵庫...`、`見積もり...`、`届いた商品...`。因此共识排序并非当前瓶颈的全部：即使离线能选对，Rime 仍可能在末键回退时丢掉候选。后续应优先改进候选交付或使用不阻塞的异步更新机制，再评估排序收益。
 
+## Rime Lua 可用刷新接口再次核对
+
+搜索现有 Lua 扩展和本机 librime API：Lua 可以监听 `context.update_notifier`，但它只是输入变化通知；Lua filter 的 `func` 只能在引擎主动重建 translation 时 yield 候选，不能从通知回调重新执行自身。公开 API 也没有 `refresh_nontrivial` 或“只重建当前候选列表”的调用；`set_input` 会改变输入并触发更新，之前的回放已证明它不会再次触发本实验 filter。
+
+因此当前缓存扩展只能在下一次合法渲染中安全取回迟到结果，不能自动把结果推入已经显示的候选面板。继续写定时器、伪造按键或反复 `set_input` 都会绕过 Rime 的状态边界，不接入日用。长文候选交付的下一步必须是客户端／librime 原生刷新支持，或把模型推理移到不会错过当前渲染预算的同步路径；不是 Lua 层继续猜接口。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
