@@ -32,17 +32,27 @@ for name in ('rime.lua', 'key_bindings.yaml', 'punctuation.yaml', 'symbols.yaml'
     shutil.copyfile(root / name, dst / name)
 for name in ('lua', 'opencc', 'sbzr.chrome.extension/dicts', 'sbzr.chrome.extension/dicts.jp', 'sbzr.chrome.extension/dicts.en'):
     shutil.copytree(root / name, dst / name)
+base_dict = dst / 'sbzr.dict.yaml'
+base_dict.write_text(base_dict.read_text().replace('  - sbzr_common34\n', '', 1).replace('  - sbzr_extra\n', '', 1))
 if a.dictionary:
     snippets = a.dictionary.read_text()
     m = re.search(r'^name: (sbzr[._a-zA-Z0-9]+)\s*$', snippets, re.M)
     if not m or m[1] == 'sbzr':
         p.error('expected a new dictionary name starting with sbzr')
     shutil.copyfile(a.dictionary, dst / (m[1] + '.dict.yaml'))
-    d = dst / 'sbzr.dict.yaml'
-    (dst / 'sbzr_nova.dict.yaml').write_text(d.read_text().replace('name: sbzr\n', 'name: sbzr_nova\n', 1).replace('import_tables:\n', f'import_tables:\n  - {m[1]}\n', 1))
-clone = (dst / 'sbzr.schema.yaml').read_text().replace('schema_id: sbzr\n', 'schema_id: sbzr_nova\n', 1).replace('name: "声笔自然"', 'name: "声笔自然·Nova 实验"', 1)
+    dictionary = (dst / 'sbzr.dict.yaml').read_text().replace('name: sbzr\n', 'name: sbzr_nova\n', 1)
+    entry = f'  - {m[1]}\n'
+    if entry not in dictionary:
+        dictionary = dictionary.replace('import_tables:\n', f'import_tables:\n{entry}', 1)
+    (dst / 'sbzr_nova.dict.yaml').write_text(dictionary)
+# The production scheme already includes the ranker; stage an independent baseline.
+schema = dst / 'sbzr.schema.yaml'
+baseline = re.sub(r'^  - name: sbzr_nova_on\n    reset: .*\n    states: .*\n', '', schema.read_text(), count=1, flags=re.M)
+baseline = baseline.replace('    - lua_filter@*sbzr_nova_rank\n', '', 1)
+schema.write_text(baseline)
+clone = baseline.replace('schema_id: sbzr\n', 'schema_id: sbzr_nova\n', 1).replace('name: "声笔自然"', 'name: "声笔自然·实验"', 1)
 if a.dictionary:
-    clone = clone.replace('  dictionary: sbzr\n', '  dictionary: sbzr_nova\n  prism: sbzr_nova\n', 1).replace('  user_dict: sbzr\n', '  user_dict: sbzr_nova\n', 1)
+    clone = clone.replace('  dictionary: sbzr\n', '  dictionary: sbzr_nova\n', 1).replace('  prism: sbzr\n', '  prism: sbzr_nova\n', 1).replace('  user_dict: sbzr\n', '  user_dict: sbzr_nova\n', 1)
 if a.library:
     clone = clone.replace('    - uniquifier\n', '    - uniquifier\n    - lua_filter@*sbzr_nova_rank\n', 1)
     model_name = a.model.stem
@@ -52,10 +62,13 @@ if a.library:
     if a.profile:
         clone += f'  profile: {a.profile}\n'
 (dst / 'sbzr_nova.schema.yaml').write_text(clone)
-custom = (dst / 'sbzr.custom.yaml').read_text()
-if a.library:
-    custom = custom.replace('"switches/@0"', '"switches/@1"', 1)
-    custom = custom.replace('  "key_binder/bindings":\n', '  "key_binder/bindings":\n    - { when: always, accept: "Control+Shift+F8", toggle: sbzr_nova_on }\n', 1)
+custom_path = dst / 'sbzr.custom.yaml'
+custom = custom_path.read_text()
+baseline_custom = custom.replace('"switches/@1"', '"switches/@0"', 1).replace(
+    '    - { when: always, accept: "Control+Shift+F8", toggle: sbzr_nova_on }\n', '', 1)
+custom_path.write_text(baseline_custom)
+if not a.library:
+    custom = baseline_custom
 (dst / 'sbzr_nova.custom.yaml').write_text(custom)
 default = dst / 'default.custom.yaml'
 default_text = default.read_text()

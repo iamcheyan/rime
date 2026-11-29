@@ -14,7 +14,7 @@
 
 ## 复跑
 
-按 [README](README.md) 构建回放器和当前桥接库。用同一份 `sbzr_nova_extra.dict.yaml` 作为 `--dictionary` 建隔离目录，指定 `--library` / `--model`；测试新档时额外指定 `--profile chat_trial`。编译 schema 后运行：
+按 [README](README.md) 构建回放器和当前桥接库。用同一份 `sbzr_extra.dict.yaml` 作为 `--dictionary` 建隔离目录，指定 `--library` / `--model`；测试新档时额外指定 `--profile chat_trial`。编译 schema 后运行：
 
 ```sh
 python3 chat_bench.py "$LAB/replay" "$LAB/combined" "$RIME_SHARED" "$LAB/chat-results"

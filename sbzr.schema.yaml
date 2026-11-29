@@ -1,12 +1,15 @@
 # 输入方案定义：核心配置文件
 schema:
   schema_id: sbzr
-  name: "声笔自然（原版）"
+  name: "声笔自然"
   version: "0.5.3"
   dependencies:
     - easy_en
 
 switches:
+  - name: sbzr_nova_on
+    reset: 1
+    states: [GPT-2 关, GPT-2 开]
   - name: ascii_mode
     reset: 0
     states: [中文, 西文]
@@ -51,6 +54,7 @@ engine:
     - simplifier
     - lua_filter@en_switch_filter
     - uniquifier
+    - lua_filter@*sbzr_nova_rank
 
 speller:
   alphabet: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -64,6 +68,7 @@ speller:
 
 translator:
   dictionary: sbzr
+  prism: sbzr
   enable_user_dict: true
   enable_sentence: true        # 开启码表整句
   enable_completion: false      # Disable expensive prefix completion; use exact candidates/userdb

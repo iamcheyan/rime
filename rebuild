@@ -58,7 +58,7 @@ case "$(uname -s)" in
 esac
 
 # Prepare the model before touching build/. Rebuild owns deployment on Unix.
-if [ "${RIME_SKIP_NOVA:-0}" != 1 ] && [ -f "$RIME_DIR/sbzr_nova.schema.yaml" ]; then
+if [ "${RIME_SKIP_NOVA:-0}" != 1 ] && [ -f "$RIME_DIR/sbzr.schema.yaml" ]; then
     echo -e "${CYAN}Preparing Nova model...${NC}"
     if ! python3 "$SCRIPT_DIR/scripts/install-nova-model.py" --rime-dir "$RIME_DIR" --no-reload; then
         echo -e "${YELLOW}⚠ Nova setup failed; continuing with regular Rime deployment${NC}"

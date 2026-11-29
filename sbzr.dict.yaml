@@ -1,11 +1,11 @@
 # Rime dictionary
 # encoding: utf-8
-# 
+#
 # rime配置的部署位置：
 # ~/.local/share/fcitx5/rime 或者 ~/.config/ibus/rime  (Linux)
 # ~/Library/Rime  (Mac OS)
 # %APPDATA%\Rime  (Windows)
-# 
+#
 #
 
 ---
@@ -26,6 +26,8 @@ columns:
 #     - length_in_range: [2, 32]
 #       formula: "AaAbAcAdBaBbBcBdCaCbCcCdDaDbDcDdEaEbEcEdFaFbFcFdGaGbGcGdHaHbHcHd"
 import_tables:
+  - sbzr_common34
+  - sbzr_extra
   - sbzr.chrome.extension/dicts/sbzr.shortcut
   - sbzr.chrome.extension/dicts/sbzr.userdb
   - sbzr.chrome.extension/dicts/sbzr.userdb.full

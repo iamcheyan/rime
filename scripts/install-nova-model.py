@@ -147,7 +147,7 @@ def install(args):
             raise ValueError(f'Install {tool} and add it to PATH')
     frontend, default_data, binary, deploy = frontend_paths(system, args)
     data = (args.rime_dir or default_data).expanduser().resolve()
-    if not all((data / p).is_file() for p in ('sbzr_nova.schema.yaml', 'lua/sbzr_nova_rank.lua')):
+    if not all((data / p).is_file() for p in ('sbzr.schema.yaml', 'lua/sbzr_nova_rank.lua')):
         raise ValueError(f'Install this Rime branch in the frontend user directory first: {data} (override: --rime-dir)')
     host = str(args.lua_host.expanduser().resolve()) if args.lua_host else ''
     source = Path(host) if host else binary

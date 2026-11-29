@@ -2,7 +2,7 @@
 # https://github.com/amzxyz/rime-wanxiang | https://creativecommons.org/licenses/by/4.0/
 # Frequency-filtered and recoded with the SBZR canonical-character rules.
 ---
-name: sbzr_nova_common34
+name: sbzr_common34
 version: "1"
 sort: by_weight
 use_preset_vocabulary: false
