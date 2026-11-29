@@ -1,18 +1,20 @@
 # Rime schema
 # encoding: utf-8
-
-__include: sbpy.schema.yaml:/
+#
+# 声笔自整 (sbzz) - 高性能纯净方案
+# 移除了对外部 sbpy 庞大拼音库的依赖，直接使用优化的 sbzz 专有基础词库与声笔编码
+# 预置单字三码，剔除全局正则派生以大幅压缩 Prism 索引体积与内存占用
 
 schema:
   schema_id: sbzz
-  name: 声笔自整
-  version: "11.0"
+  name: "声笔自整"
+  version: "1.0"
   icon: "sbxlm.ico"
   author:
     - 戴石麟 <https://sbxlm.github.io>
     - 蓝落萧 <https://tansongchen.com>
   dependencies:
-    - sbpy
+    - easy_en
 
 switches:
   - name: ascii_mode
@@ -24,25 +26,23 @@ switches:
   - name: zh_trad
     reset: 0
     states: [简体, 繁体]
-  # 希望在同文里用下三角来隐藏键盘的可去掉下面两行的注释
-  #- options: [_key_Hide]
-  #  states: ["▼"]
-  # 为了避免拥挤，不显示下面的状态
+  - name: enable_en
+    reset: 1
+    states: [EN关, EN开]
   - name: postpone
     reset: 1
   - options: [free, fixed, popping, mixed]
     reset: 2
   - name: is_hidden
-    reset: 1  # 1为隐藏：不提示第二页的固定字词
-  - name: auto_inline
-    reset: 1  # 首字母大写进入临时英文状态
-  - name: back_insert # 混合模式下的补码标识
-    reset: 0
-  - name: show_es
     reset: 1
-    
+  - name: auto_inline
+    reset: 1
+
+menu:
+  page_size: 6
+  alternative_select_keys: _23789
+
 engine:
-  __include: sbpy.schema.yaml:/engine
   processors:
     - lua_processor@*sbxlm.ascii_composer
     - ascii_composer
@@ -57,63 +57,93 @@ engine:
     - selector
     - navigator
     - express_editor
-
-sbzz_algebra:
-  # 1. 执行双拼方案
-  - xform/(?<=[zcs])h//
-  - derive/\b([jqxy])u(?=\d)/$1v/
-  - xform/\b(?=[aoe])/V/
-  - xform/iu(?=\d)/Q/
-  - xform/[iu]a(?=\d)/W/
-  - xform/uan(?=\d)|er(?=\d)/R/
-  - xform/[uv]e(?=\d)/T/
-  - xform/ing(?=\d)|uai(?=\d)/Y/
-  - xform/uo(?=\d)/O/
-  - xform/[uv]n(?=\d)/P/
-  - xform/i?ong(?=\d)/S/
-  - xform/[iu]ang(?=\d)/D/
-  - xform/en(?=\d)/F/
-  - xform/eng(?=\d)/G/
-  - xform/ang(?=\d)/H/
-  - xform/ian(?=\d)/M/
-  - xform/an(?=\d)/J/
-  - xform/iao(?=\d)/C/
-  - xform/ao(?=\d)/K/
-  - xform/ai(?=\d)/L/
-  - xform/ei(?=\d)/Z/
-  - xform/ie(?=\d)/X/
-  - xform/ui(?=\d)/V/
-  - xform/ou(?=\d)/B/
-  - xform/in(?=\d)/N/
-  - xlit/QWRTYUIOPSDFGHMJCKLZXVBN/qwrtyuiopsdfghmjcklzxvbn/
-  # 2. 补笔画
-  - xlit/12345/eiuoa/
-  - xform/\b([a-z]{6})[aeiou]+/$1/
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - lua_translator@zdy_priority_translator
+    - table_translator
+    - table_translator@easy_en
+    - history_translator
+    - echo_translator
+  filters:
+    - lua_filter@*sbxlm.fix
+    - lua_filter@*sbxlm.postpone
+    - simplifier
+    - lua_filter@en_switch_filter
+    - uniquifier
 
 speller:
-  __include: sbpy.schema.yaml:/speller
-  algebra:
-    __include: /sbzz_algebra
-    __append:
-      - derive/^([a-z]{2}).+$/$1/
-      - derive/^([a-z]{3}).+$/$1/
+  alphabet: "zyxwvutsrqponmlkjihgfedcba;/'"
+  initials: "abcdefghijklmnopqrstuvwxyz"
+  delimiter: " '"
+  auto_select: false
+  max_code_length: 0
   popping:
     __patch:
       - sbxlm.yaml:/basic_popping
       - sbxlm.yaml:/zzhz_popping
 
 translator:
-  __include: sbpy.schema.yaml:/translator
+  dictionary: sbzz
   prism: sbzz
-  fix_combination: true
+  enable_user_dict: true
+  enable_sentence: true
+  enable_completion: false
+  sentence_over_completion: true
+  enable_encoder: true
+  encode_commit_history: true
+  encode_whole_phrase: true
+  max_phrase_length: 32
+  user_dict: sbzz
+  db_class: tabledb
+  initial_quality: 1000
 
-reverse_lookup:
-  __include: sbpy.schema.yaml:/reverse_lookup
+easy_en:
+  dictionary: easy_en
+  user_dict: easy_en
+  db_class: tabledb
+  enable_user_dict: true
+  enable_sentence: false
+  enable_completion: true
+  enable_encoder: true
+  encode_commit_history: true
+  spelling_hints: 9
+  initial_quality: 900
   comment_format:
-    __include: /sbzz_algebra
+    - xform/^.+$//
+
+history_translator:
+  size: 1
+  initial_quality: 10000
 
 key_binder:
   bindings:
-    __patch: 
+    __patch:
       - sbxlm.yaml:/rime_key_bindings
       - sbxlm.yaml:/zzhz_bindings
+      - /extra_bindings
+
+extra_bindings:
+  __append:
+    - { accept: "Control+comma", select: sbzr, when: always }
+    - { accept: "Control+period", select: jaroomaji, when: always }
+    - { accept: "Shift+BackSpace", send: Escape, when: composing }
+    - { when: has_menu, accept: Tab, send: Down }
+    - { when: has_menu, accept: "Shift+Tab", send: Up }
+
+punctuator:
+  import_preset: default
+
+recognizer:
+  import_preset: default
+  patterns:
+    uppercase: ''
+
+simplifier:
+  opencc_config: s2t.json
+  option_name: zh_trad

@@ -1,7 +1,7 @@
 patch:
   schema_list:
-    - schema: sbzr
     - schema: sbzz
+    - schema: sbzr
     - schema: sbzr_mix
     - schema: jaroomaji
   menu/page_size: 6
@@ -14,7 +14,7 @@ patch:
     - Control+grave
     - Control+Shift+grave
     - F4
-  var/previously_selected_schema: sbzr
+  var/previously_selected_schema: sbzz
   ascii_composer:
     good_old_caps_lock: true
     switch_key:
