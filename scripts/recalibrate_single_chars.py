@@ -6,7 +6,7 @@ recalibrate_single_chars.py — 单字双拼词库重构与生僻怪字彻底清
 功能:
 1. 基于国家通用规范汉字真理字表 (resource/常用字双拼拼音.db)，按真实千万级字频 (3500万~1万)
    生成 3,653 个常用单字的 2 码双拼词典 (sbzr.len1.dict.yaml)，权重设为 10,000 ~ 50,000。
-2. 深度清洗 sbzr.rimeice.12字.dict.yaml，彻底剔除 CJK 扩展区生僻怪字 (如 𠮖, 晹, 廙, 彌, 悕, 㐆, 㐌, 㐹 等)。
+2. 深度清洗 sbzr.rimeice.1-2字.dict.yaml，彻底剔除 CJK 扩展区生僻怪字 (如 𠮖, 晹, 廙, 彌, 悕, 㐆, 㐌, 㐹 等)。
 3. 彻底解决输入「yi」出怪字、不出「一/以/已/意/易/医」的问题！
 """
 
@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DICTS_DIR = ROOT / "sbzr.chrome.extension" / "dicts"
 LEN1_DICT = DICTS_DIR / "sbzr.len1.dict.yaml"
-RIMEICE_12_DICT = DICTS_DIR / "sbzr.rimeice.12字.dict.yaml"
+RIMEICE_12_DICT = DICTS_DIR / "sbzr.rimeice.1-2字.dict.yaml"
 CHAR_DB = ROOT / "resource" / "常用字双拼拼音.db"
 
 
@@ -83,7 +83,7 @@ def rebuild_len1_dict() -> int:
 
 
 def purify_rimeice_12_dict(common_chars: set[str]) -> tuple[int, int, int]:
-    print("[2/2] 净化 sbzr.rimeice.12字.dict.yaml (剔除生僻怪字)...")
+    print("[2/2] 净化 sbzr.rimeice.1-2字.dict.yaml (剔除生僻怪字)...")
     lines = RIMEICE_12_DICT.read_text(encoding="utf-8").splitlines()
 
     header: list[str] = []

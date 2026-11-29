@@ -107,7 +107,7 @@ def main() -> int:
         "sbzr.common-frequency.dict.yaml",
         "chengyu.dict.yaml",
         "sbzr.extended.diming.dict.yaml",
-        "sbzr.rimeice.12字.dict.yaml",
+        "sbzr.rimeice.1-2字.dict.yaml",
     ]
 
     total_dropped = 0
