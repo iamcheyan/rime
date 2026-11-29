@@ -98,7 +98,7 @@ function M.func(input, env)
   local score_limit = long and (#code <= 16 and limit or late_limit) or limit
   local per_shape = env.chat_profile and #code <= 12 and 3 or 2
   local function flush()
-    if long and #texts > 0 then
+    if long and #texts > 0 and (not env.sbzz or #texts < score_limit) then
       local shapes = {}
       for _, row in ipairs(sentence.decode(code, env, env.sbzz and sbzz_policy or nil)) do
         if #texts >= score_limit then break end
