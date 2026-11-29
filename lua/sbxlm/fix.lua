@@ -76,8 +76,15 @@ function this.func(translation, env)
   ---@type { string: Candidate }
   local known_candidates = {}
   local i = 1
+  local stream_fixed = env.engine.schema.schema_id == 'sbzz'
   for candidate in translation:iter() do
     local text = candidate.text
+    if stream_fixed and i > #fixed_phrases then
+      -- All fixed entries have been emitted. Skip their duplicates, but do
+      -- not drain or retain the remaining translation just to page through it.
+      if not known_candidates[text] then rime.yield(candidate) end
+      goto next_candidate
+    end
     local is_fixed = false
     -- 对于一个新的候选，要么加入已知候选，要么加入未知候选
     for _, phrase in ipairs(fixed_phrases) do
@@ -124,7 +131,12 @@ function this.func(translation, env)
       end        
       rime.yield(cand)
       i = i + 1
+      if stream_fixed and i > #fixed_phrases then
+        for _, c in ipairs(unknown_candidates) do rime.yield(c) end
+        unknown_candidates = {}
+      end
     end
+    ::next_candidate::
   end
   -- 输出设为固顶但是没在候选中找到的候选
   -- 因为不知道全码是什么，所以只能做一个 SimpleCandidate
