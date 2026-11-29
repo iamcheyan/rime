@@ -224,3 +224,9 @@ beam 144 的 260 条提交与基线逐项一致：放大组句预算没有找回
 隔离 schema 目前只挂 `lua_filter@*sbzr_blind_candidates`；该滤镜能生成并 `yield` 全码候选，但 Rime 的实际 Space 仍选原生 translator 候选。尝试在滤镜中把生成候选插入 batch 第一位，逐词派生文章仍为 2/60；因此“Lua 输出顺序”不是 selector 的最终质量分。
 
 源码中的 `lua/sbzr_nova_rank.lua` 也只是在 filter 中重排/ShadowCandidate，不能改变 translator 初始质量。要让 Space 采用完整 DP 结果，需要在 translator 级别提供候选（或修改 librime 的 Segment/Composition 排序），不是继续叠加 Lua filter。当前实验保持不部署。
+
+## Translator 级最小原型
+
+先用 `lua_translator@*smoke_translator` 验证接口：关键是模块名必须带 `*`，直接 `lua_translator@smoke_translator` 会报 `func type error expect function`；带 `*` 的返回函数可以工作。随后接入 `exact_translator.lua`，在 translator 层运行 all_codes、beam256/options64 的 DP，给前六整句候选质量 950000-i。
+
+隔离实际 Space 回放逐词派生 60 段仍为 **2/60**，因为 Rime 的原生 table translator 候选与这个 translator 的质量/segment 仍有更早的选择关系；同时每键最慢 P95 43.116ms、最大54.980ms、超20ms键31/1988，远高于原无模型延迟。该原型只在沙箱运行，未进入源码/默认 schema。Translator 接口本身已确认可用；下一步应让它独占目标 segment 或显式关闭冲突的原生 translator，再测质量排序，不能同时让两个 translator 抢同一段。
