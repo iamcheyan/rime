@@ -390,6 +390,12 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 因此本轮没有把不可复现的服务输出当作候选生成结果，也没有接入新模型。当前可复现的有效结论仍是：Diphylleia/Cymbidium 并集长文前六 55/60，5 段模型级缺口。下一步若继续新模型方向，必须先建立与模型 tokenizer 匹配、可固定版本、能输出完整逐键计时的隔离服务。
 
+## 当前可复现状态
+
+本轮复核未产生新的模型结果：86 项单元测试通过；v3 质量门槛为 200 daily、60 long、260 个唯一读音、0 个质量错误；既有日语回归为 30/30、12/12、56/56、6/6。工作树仅保留用户原有的三个未跟踪盲测文件；本轮没有部署、没有推送，也没有把不可复现的 Edge/Zenz 服务结果纳入验收。
+
+有效准确率基线仍为独立 v3 的 daily 171/200、long 35/60（此前 Rime 路径）；双模型离线前六并集覆盖 long 55/60，但首选排序和 Rime 末键候选交付仍未解决。当前目标未完成。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
