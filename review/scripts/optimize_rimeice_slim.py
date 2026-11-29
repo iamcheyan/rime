@@ -2,7 +2,7 @@
 """rimeice 词库生僻词统计/瘦身工具（dict-optimize goal 第 2 步）。
 
 事实核对（2026-08-17，基于扫描结果）:
-  - sbzr.rimeice.12字.dict.yaml 实际内容是 1~2 字词（生僻单字 42,119 条 +
+  - sbzr.rimeice.1-2字.dict.yaml 实际内容是 1~2 字词（生僻单字 42,119 条 +
     生僻二字词 24,042 条），文件名中的 "12字" 应理解为 "1~2字"，
     并非 12 字长词 —— 文件内字长 ≥12 的词条数为 0。
   - 真正 ≥12 字的长词全部位于 sbzr.rimeice.5字+.dict.yaml（约 4.4 千条），
@@ -29,7 +29,7 @@ DICT_DIR = REPO / "sbzr.chrome.extension" / "dicts"
 REMOVED_DIR = REPO / "review" / "removed"
 STATS_PATH = REPO / "review" / "optimize_rimeice_stats.json"
 
-FILES = ["sbzr.rimeice.12字.dict.yaml", "sbzr.rimeice.5字+.dict.yaml"]
+FILES = ["sbzr.rimeice.1-2字.dict.yaml", "sbzr.rimeice.5字+.dict.yaml"]
 DEFERRED_FILE = "sbzr.rimeice.5字+.dict.yaml"  # 红线: 暂不动
 
 

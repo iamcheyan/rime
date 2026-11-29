@@ -89,7 +89,23 @@ int main(int argc, char **argv) {
         clock_gettime(CLOCK_MONOTONIC, &b);
         double ms = elapsed(a, b);
         if (ms > max_ms) max_ms = ms;
-        if (getenv("RIME_REPLAY_KEY_TIMES")) fprintf(stderr, "key-ms\t%.6f\n", ms);
+        if (report_composition) {
+          const char *raw = r->get_input(sid);
+          RIME_STRUCT(RimeCommit, commit);
+          int committed = r->get_commit(sid, &commit);
+          if (committed) r->free_commit(&commit);
+          fprintf(stderr, "composition\t%zu\t%zu\t%d\n", (size_t)(p - (const unsigned char *)line + 1),
+                  raw ? strlen(raw) : 0, committed);
+        }
+        if (report_keys) fprintf(stderr, "key-ms\t%.6f\n", ms);
+      }
+      if (refresh_ms && !strcmp(argv[3], "jaroomaji")) {
+        const char *raw = r->get_input(sid);
+        if (raw && !strcmp(raw, line) && r->get_caret_pos(sid) == strlen(line)) {
+          struct timespec delay = {refresh_ms / 1000, (refresh_ms % 1000) * 1000000};
+          while (nanosleep(&delay, &delay) && errno == EINTR) {}
+          if (!r->set_input(sid, line)) return 5;
+        }
       }
       printf("%s\t%.3f", line, max_ms);
       if (getenv("RIME_REPLAY_SPACE_COMMIT")) {
