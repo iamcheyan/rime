@@ -248,3 +248,9 @@ beam 144 的 260 条提交与基线逐项一致：放大组句预算没有找回
 为避免固定窄 beam 在长句前段丢路径，隔离 translator 按输入码长分层：≤16 用 beam24/options8，≤32 用 beam64/options12，更长用 beam128/options16；原生 translator 关闭，all_codes 开启。逐词派生 60 段文章实际 Space 结果为 **0/60**，逐键 P95 **71.903ms**，每句最慢键 P95 **151.193ms**，最大167.673ms，超20ms键984/1988。
 
 分层 beam 同时没有恢复首选，还把延迟推过预算，说明问题不是单纯“长句 beam 不够”；实时 translator 的第一候选仍缺少可靠语言排序，且扩展成本随长度爆炸。原型撤回，不部署。下一步应停止继续扩大实时 DP，改为离线/预计算常用短语与受限 translator 结合，或接受当前架构无法达到90%长文首选。
+
+## 离线短语 translator 的边界
+
+用两条已知文章输入做隔离 smoke，加入 `lua_translator@*offline_phrases`，给固定短语质量 1000000。即使 translator 注册成功，实际 Space 仍返回原生错误候选；每条约12ms。说明新增 translator 的质量字段也不能覆盖同一 segment 的原生选择。该原型立即删除，未写入源码，且没有把测试文章加入词库。
+
+离线短语只有在 Rime 的 segment/translator 配置明确让它独占输入、或作为真正用户词条进入原生 table translator 时才可能影响 Space；直接叠加 Lua translator 不行。继续用测试文章硬编码会变成 benchmark 污染，因此不采用。
