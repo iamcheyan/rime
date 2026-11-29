@@ -236,3 +236,9 @@ beam 144 的 260 条提交与基线逐项一致：放大组句预算没有找回
 隔离 schema 移除原生 `table_translator@sbzr`，只保留带 `*` 注册的 `lua_translator@*exact_translator`，让 exact DP 独占目标 segment。结果：60 条文章全量 Space 回放超过 180 秒超时；3 条 smoke 每条约 350–452ms，且首选仍是错误文本。原生 translator 竞争不是唯一问题：全量 exact DP 本身不可实时，且基础 DP 第一候选语言质量不足。
 
 该原型已撤回，未进入源码或日用。要达到可用性，必须把 exact DP 缩成受限、低延迟的 translator，并有独立语言排序；不能用全量 beam256/options64 直接替代原生 translator。
+
+## 受限 translator 原型（不采用）
+
+把全量 DP 压到 `beam=12/options=6/per_shape=3`，并让 translator 独占 segment，测试逐词派生 60 段文章：实际 Space **0/60**，逐键 P95 18.030ms，每句最慢键 P95 41.175ms、最大45.798ms、超20ms键89/1988。
+
+受限 DP 已接近逐键预算，却比原生/滤镜基线更差，说明简单缩小 beam 会在第一步丢掉正确前缀；不能作为默认。全量 DP 覆盖高但不可实时，受限 DP 实时但覆盖为零，下一步需要分层预算（短句窄 beam、长句保留特殊状态）而不是一个固定 beam 值。
