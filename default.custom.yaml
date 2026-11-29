@@ -1,6 +1,5 @@
 patch:
   schema_list:
-    - schema: sbzr
     - schema: sbzr_nova
     - schema: sbzr_mix
     - schema: jaroomaji
@@ -14,7 +13,7 @@ patch:
     - Control+grave
     - Control+Shift+grave
     - F4
-  var/previously_selected_schema: sbzr
+  var/previously_selected_schema: sbzr_nova
   ascii_composer:
     good_old_caps_lock: true
     switch_key:
@@ -44,7 +43,7 @@ patch:
       - {accept: "Shift+BackSpace", send: Escape, when: composing}
 
       # Directly switch between standalone Chinese and Japanese schemas.
-      - { when: always, accept: "Control+comma", select: sbzr }
+      - { when: always, accept: "Control+comma", select: sbzr_nova }
       - { when: always, accept: "Control+period", select: jaroomaji }
 
 
