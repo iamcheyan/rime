@@ -1,6 +1,7 @@
 patch:
   schema_list:
     - schema: sbzr
+    - schema: sbzz
     - schema: sbzr_mix
     - schema: jaroomaji
   menu/page_size: 6
