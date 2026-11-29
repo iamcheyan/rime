@@ -384,6 +384,12 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 这条路不能证明模型不可改善，只说明简单的词法片段拼接不足以补整句语义缺口；不接入、不改词典。下一步需要新的整句生成器或针对缺口的独立模型候选，而不是把语料片段硬拼到输入中。
 
+## 新候选生成来源探查
+
+检查了本机已有的 Edge-33M 服务端和 Zenz 资源。端口 8080 当前不是 `edge_probe.py` 所需的 llama HTTP API：`/tokenize` 返回 404；日志中的 Edge 服务历史请求可见，但当前进程身份与探针协议不匹配。Zenz32 直接由标准 llama-server 加载也失败，原因是自定义 tokenizer `gpt2-small-japanese-char` 不受该构建支持；此前记录的 azooKey fork 仍需专用容器链路。
+
+因此本轮没有把不可复现的服务输出当作候选生成结果，也没有接入新模型。当前可复现的有效结论仍是：Diphylleia/Cymbidium 并集长文前六 55/60，5 段模型级缺口。下一步若继续新模型方向，必须先建立与模型 tokenizer 匹配、可固定版本、能输出完整逐键计时的隔离服务。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
