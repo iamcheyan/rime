@@ -372,6 +372,12 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 该结果排除“只把 Setsuna 返回更多候选”作为完整方案；下一步若继续追求 90%，需要新的低延迟候选生成来源或训练/接入更适合整句语义的模型，并且必须单独测其端到端逐键成本。
 
+## 纯词典与神经候选并集上限
+
+对同一 v3 输入比较 Rime 逐键前30、Diphylleia 前六、Cymbidium 前六的候选并集。结果：daily 纯 Rime 覆盖 192/200，双模型覆盖 198/200，三路并集仍为 198/200；long 纯 Rime 43/60，双模型 55/60，三路并集仍为 55/60。
+
+这说明现有词典没有补回模型缺失的 5 段长文，也不能靠把字典候选简单追加来达到 90%；词典协调的主要价值是表记和后排排序，不是生成缺失整句。继续扩大词典或全局词频不会解决当前模型级缺口，下一步需寻找新的低延迟整句生成来源。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
