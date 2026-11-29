@@ -360,6 +360,12 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 修正前一轮统计的长文索引后，260 条输出可正确按 daily 200 + long 60 对齐：门控沙箱 daily 首选 **177/200**、前六 **192/200**；long 首选 **35/60**、前六 **44/60**。这确认门控短语只改善短句，长文没有首选收益。该回放没有逐键计时日志，因此不宣称 P95；前面通过的单元和既有回归仍是有效结果。后续长文优化必须改变候选生成或上下文语义判断，不能继续靠短语门控。
 
+## 长文候选缺口的独立确认
+
+新增 `long_gap_probe.py` 对齐 Diphylleia 与 Cymbidium 的 v3 离线前六列表，结果为 60 段长文中两模型并集覆盖 **55/60**，有 **5 段**正确答案连两个模型前六都没有。Rime 实际路径的前六覆盖只有 43/60，说明还另有逐键回退／候选交付损失；但即便理想化恢复两个模型前六，仍有 5 段无法靠排序解决。
+
+这进一步确认长文目标不能靠全局词频或短语门控达到：需要增加候选生成覆盖，或使用能真正处理整句语义的模型；所有后续改动仍必须分别报告“生成覆盖”和“首选排序”。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
