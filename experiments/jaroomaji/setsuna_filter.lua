@@ -10,6 +10,8 @@ end
 
 function M.init(env)
   env.route_trace = os.getenv('RIME_SETSUNA_ROUTE_TRACE') == '1'
+  local gate_ok, gate = pcall(require, 'context_phrase_gate')
+  env.phrase_gate = gate_ok and gate or nil
   local cfg = env.engine.schema.config
   local lib = cfg:get_string('setsuna/library')
   local manifest = cfg:get_string('setsuna/manifest')
@@ -80,6 +82,9 @@ function M.func(input, env)
     -- never submits another blocking request for a timed-out key.
     local ok, results = pcall(env.decoder.poll, env.decoder, reading, context)
     env.last_results = ok and results or nil
+  end
+  if env.phrase_gate and env.last_results then
+    env.last_results = env.phrase_gate.promote(env.last_results)
   end
   local count = env.last_results and #env.last_results or 0
   trace(env, keys, count > 0 and 'model' or 'fallback', count)
