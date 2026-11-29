@@ -1,0 +1,32 @@
+name: Notify svc-dashboard
+
+on:
+  push:
+    branches-ignore: [gh-pages, github-data]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Dispatch the pushed commit
+        env:
+          TOKEN: ${{ secrets.SVC_DISPATCH_TOKEN }}
+          EVENT: ${{ toJSON(github.event) }}
+        run: |
+          payload=$(printf '%s' "$EVENT" | jq -c --arg repo "$GITHUB_REPOSITORY" --arg branch "$GITHUB_REF_NAME" --arg sha "$GITHUB_SHA" --arg actor "$GITHUB_ACTOR" '{
+            repo: ($repo | split("/")[1]),
+            branch: $branch,
+            sha: $sha,
+            actor: $actor,
+            message: (.head_commit.message // .commits[0].message // ""),
+            ts: ((.head_commit.timestamp // .repository.pushed_at) | fromdateiso8601)
+          }')
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/${GITHUB_REPOSITORY_OWNER}/svc-dashboard/dispatches \
+            -d "$(jq -n --argjson p "$payload" '{event_type:"push-event",client_payload:$p}')"
