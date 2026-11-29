@@ -14,6 +14,18 @@ find_package(Threads REQUIRED)
 # Upstream's secondary tensor-data read needs ggml's UTF-8 path handling on Windows.
 file(READ "${NOVA_SOURCE}/nova-lm/tree_lm.h" tree_lm)
 string(REPLACE "fopen(path.c_str(), \"rb\")" "ggml_fopen(path.c_str(), \"rb\")" tree_lm "${tree_lm}")
+# With tied weights, the embedding tensor can also serve as the output
+# projection unless the latter needs a different (repacked) CPU layout.
+set(tied_copy [=[if (!strcmp(gguf_get_tensor_name(g, i), "token_embd.weight")) {  // tied output head]=])
+set(tied_repack [=[if (repack && ggml_is_quantized(dst[i].first->type) && !strcmp(gguf_get_tensor_name(g, i), "token_embd.weight")) {  // tied output head]=])
+set(output_lookup [=[out_ = W("output.weight");]=])
+string(FIND "${tree_lm}" "${tied_copy}" copy_at)
+string(FIND "${tree_lm}" "${output_lookup}" lookup_at)
+if(copy_at LESS 0 OR lookup_at LESS 0)
+  message(FATAL_ERROR "Nova tied-weight layout changed; review the pinned TreeLM header")
+endif()
+string(REPLACE "${tied_copy}" "${tied_repack}" tree_lm "${tree_lm}")
+string(REPLACE "${output_lookup}" "${output_lookup}\n    if (!out_ && !has_out) out_ = wte_;" tree_lm "${tree_lm}")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/tree_lm.h" "${tree_lm}")
 
 add_library(sbzr_nova_native MODULE lua_bridge.cc)
