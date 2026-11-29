@@ -103,7 +103,7 @@ function M.func(input, env)
         if p > 1 and scores[best] - scores[1] >= 0.35 then
           -- ShadowCandidate keeps the genuine candidate for Rime learning.
           local c = first[p]
-          yield(ShadowCandidate(c, c.type, c.text, '〔Nova〕'))
+          yield(ShadowCandidate(c, c.type, c.text, env.model_comment or c.comment))
         else
           p = 1
           yield(first[1])
