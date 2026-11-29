@@ -1,4 +1,4 @@
--- Opt-in filter for an isolated SBZR scheme. Missing model/module => unchanged candidates.
+-- Nova filter for SBZR and SBZZ. Missing model/module => unchanged candidates.
 local M = {}
 local shared = {}
 local limit = 12
@@ -15,22 +15,8 @@ local function eligible(c, n)
   return chars >= 4 and chars <= 32 and chars * 3 == #c.text
 end
 
-function M.init(env)
-  sentence.init(env)
+local function load_scorer(env)
   local cfg = env.engine.schema.config
-  local switches = cfg:get_list('switches')
-  if switches then
-    for i = 0, switches.size - 1 do
-      local path = 'switches/@' .. i
-      if cfg:get_string(path .. '/name') == 'sbzr_nova_on' then
-        local label = cfg:get_string(path .. '/states/@1')
-        local name = label and label:match('^(.+) 开$')
-        if name then env.model_comment = '〔' .. name .. '〕' end
-        break
-      end
-    end
-  end
-  env.chat_profile = cfg:get_string('sbzr_nova/profile') == 'chat_trial'
   local lib = cfg:get_string('sbzr_nova/library')
   local model = cfg:get_string('sbzr_nova/model')
   local lua_host
@@ -47,27 +33,61 @@ function M.init(env)
       end
     end
   end
-  if not lib or not model then return end
+  if not lib or not model then return false end
   local threads = env.chat_profile and 6 or 4
   local key = lib .. '\0' .. model .. '\0' .. threads
   if shared[key] == nil then
     shared[key] = false
     -- Fcitx may load its Rime addon locally; publish its Lua symbols before opening our module.
-    if lua_host and lua_host ~= '' and not package.loadlib(lua_host, '*') then return end
+    if lua_host and lua_host ~= '' and not package.loadlib(lua_host, '*') then return false end
     local open = package.loadlib(lib, 'luaopen_sbzr_nova_native')
     if open then
       local ok, scorer = pcall(function() return open().load(model, threads) end)
       if ok and scorer then shared[key] = scorer end
     end
   end
-  env.nova = shared[key]
+  return shared[key]
+end
+
+function M.init(env)
+  env.sbzz = env.engine.schema.schema_id == 'sbzz'
+  env.nova_option = env.sbzz and 'sbzz_nova_on' or 'sbzr_nova_on'
+  if not env.sbzz then sentence.init(env) end
+  local cfg = env.engine.schema.config
+  local switches = cfg:get_list('switches')
+  if switches then
+    for i = 0, switches.size - 1 do
+      local path = 'switches/@' .. i
+      if cfg:get_string(path .. '/name') == env.nova_option then
+        local label = cfg:get_string(path .. '/states/@1')
+        local name = label and label:match('^(.+) 开$')
+        if name then env.model_comment = '〔' .. name .. '〕' end
+        break
+      end
+    end
+  end
+  env.chat_profile = cfg:get_string('sbzr_nova/profile') == 'chat_trial'
+  if not env.sbzz then env.nova = load_scorer(env) end
+end
+
+local function protected(c)
+  return c.type == 'fixed' or c.type == 'sbzr_learned_sentence'
+end
+
+local function ensure_scorer(env)
+  if env.nova == nil then
+    env.nova = load_scorer(env)
+    if env.nova then sentence.init(env) end
+  end
+  return env.nova
 end
 
 M.fini = sentence.fini
 
 function M.func(input, env)
   local code = env.engine.context.input
-  if not env.nova or not env.engine.context:get_option('sbzr_nova_on') or #code < 4 or #code % 2 ~= 0 or not code:match('^[a-z]+$') then
+  if (not env.sbzz and not env.nova) or not env.engine.context:get_option(env.nova_option)
+      or #code < 4 or #code % 2 ~= 0 or not code:match('^[a-z]+$') then
     for c in input:iter() do yield(c) end
     return
   end
@@ -136,13 +156,15 @@ function M.func(input, env)
   for c in input:iter() do
     if passthrough then
       yield(c)
-    elseif (#first == 0 and not eligible(c, #code)) or #first == limit then
+    elseif (#first == 0 and (not eligible(c, #code)
+        or (env.sbzz and (protected(c) or not ensure_scorer(env))))) or #first == limit then
       flush()
       passthrough = true
       yield(c)
     else
       first[#first + 1] = c
-      if #texts < score_limit and eligible(c, #code) and not seen[c.text] then
+      if #texts < score_limit and eligible(c, #code) and not seen[c.text]
+          and (not env.sbzz or not protected(c)) then
         seen[c.text] = true
         positions[#positions + 1] = #first
         texts[#texts + 1] = c.text

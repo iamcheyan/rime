@@ -60,7 +60,8 @@ int main(int argc, char **argv) {
     r->clear_composition(sid);
     if (!strcmp(line, "@toggle")) {
       r->process_key(sid, 0xffc5, 5); // Ctrl+Shift+F8
-      printf("@toggle\t%d\n", r->get_option(sid, "sbzr_nova_on"));
+      const char *option = !strcmp(argv[3], "sbzz") ? "sbzz_nova_on" : "sbzr_nova_on";
+      printf("@toggle\t%d\n", r->get_option(sid, option));
     } else if (!strcmp(line, "@jp-key-toggle")) {
       r->process_key(sid, 'j', 5); // Ctrl+Shift+J
       printf("@jp-key-toggle\t%d\n", r->get_option(sid, "jp_gpt2_on"));

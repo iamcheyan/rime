@@ -37,6 +37,9 @@ switches:
     reset: 1
   - name: auto_inline
     reset: 1
+  - name: sbzz_nova_on
+    reset: 0
+    states: [Nova GPT-2 关, Nova GPT-2 开]
 
 menu:
   page_size: 6
@@ -76,6 +79,7 @@ engine:
     - simplifier
     - lua_filter@en_switch_filter
     - uniquifier
+    - lua_filter@*sbzr_nova_rank
 
 speller:
   alphabet: "zyxwvutsrqponmlkjihgfedcba;/'"
@@ -130,6 +134,7 @@ key_binder:
 
 extra_bindings:
   __append:
+    - { when: always, accept: "Control+Shift+F8", toggle: sbzz_nova_on }
     - { accept: "Control+comma", select: sbzr, when: always }
     - { accept: "Control+period", select: jaroomaji, when: always }
     - { accept: "Shift+BackSpace", send: Escape, when: composing }
