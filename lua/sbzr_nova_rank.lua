@@ -43,7 +43,7 @@ local function load_scorer(env)
     if lua_host and lua_host ~= '' and not package.loadlib(lua_host, '*') then return false end
     local open = package.loadlib(lib, 'luaopen_sbzr_nova_native')
     if open then
-      local ok, scorer = pcall(function() return open().load(model, threads) end)
+      local ok, scorer = pcall(function() return open().load(model, threads, env.sbzz) end)
       if ok and scorer then shared[key] = scorer end
     end
   end
