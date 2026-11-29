@@ -1,0 +1,34 @@
+{
+  "rime_base": "887e3d5bf85aa0320cd6b633cb1534ad59e99887",
+  "rime_ice": "927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6",
+  "rime_ice_base_sha256": "c1f07daa4680a437a04169211e4a80b19923fd61cff322753d3ee98a7e1bffc8",
+  "omitted_imports": [
+    "sbzr.chrome.extension/dicts/sbzr.userdb.dict.yaml",
+    "sbzr.chrome.extension/dicts/sbzr.userdb.full.dict.yaml"
+  ],
+  "sandbox_table_sha256": "54502517f7a0cb5959afcfb42f53f6a46c4284f5ddde1f30ebabb77b65860f6d",
+  "source_sha256": {
+    "sbzr_common34.dict.yaml": "35c8d97b179c6cc2fb15748e9afb567bf95b940c37e8ab9643a9e352e88fd18d",
+    "sbzr_extra.dict.yaml": "9b2583387719d04fc99e1f0a33c44860e8938c375e125c56524061d3847ff5ce",
+    "sbzr.chrome.extension/dicts/sbzr.shortcut.dict.yaml": "2c123275ca4f8d375cd032c9b7d4a3fcc95cee87308624523dc4e0fa4c8d305c",
+    "sbzr.chrome.extension/dicts/sbzr.full.dict.yaml": "cc29fc7e844caee8b6d38cb8a14e535168bc89e57544dc5833a76094aee4e99e",
+    "sbzr.chrome.extension/dicts/sbzr.common-frequency.dict.yaml": "f22ece7aa17d36b5f9ffef76ee04cbbae6b8150dc19d241c095d4527f87693b0",
+    "sbzr.chrome.extension/dicts/sbzr.core-twochar.dict.yaml": "d3aceedd45e2b42c3b86fa93848d5013276672451e3620502619e7814fed6b5e",
+    "sbzr.chrome.extension/dicts/sbzr.single.dict.yaml": "c8ad8405bb4629b0cbb0dd9572405f983c4a8afcd0a97171b8df442c8e1792d7",
+    "sbzr.chrome.extension/dicts/base.dict.yaml": "73a5727860af02f25a70a34da0c45271467f6c170139cab9766b95a3c4470485",
+    "sbzr.chrome.extension/dicts/sbzr.len1.dict.yaml": "0ace73395c361c269ad6ed5193adcd7e2b376896b9267d3ed28d22f154397655",
+    "sbzr.chrome.extension/dicts/sbzr.len1.full.dict.yaml": "82e747c2a6bc81c2286ce12b6ad627af68e3cf0c9aa7356faa0ef93d19c7c514",
+    "sbzr.chrome.extension/dicts/sbzr.extended.diming.dict.yaml": "6f2a541b7443a9612c98ac373783d3bab37fdea47d749c4fbaa8d6667c4f6614",
+    "sbzr.chrome.extension/dicts/sbzr.extended.japan.dict.yaml": "a2c948fb75d70cdfeaedd9f5155413e5748731a46b6f8b45105ff2ed4b78e658",
+    "sbzr.chrome.extension/dicts/sbzr.extended.duoyin.dict.yaml": "8624a031488d76277a5d2ef3aa4550f4d74f5f1191c517dc5176da0d29cb9602",
+    "sbzr.chrome.extension/dicts/sbzr.extended.lianxiang.dict.yaml": "c2fe45f8b0e75fff0c39855b065bc878f947eec2a4b6ff20c2af112e9519bdff",
+    "sbzr.chrome.extension/dicts/sbzr.extended.shici.dict.yaml": "7c08af673a5781303c79b5a0c9cf96ccaff57536a46ccb7b7b723a444dd0a795",
+    "sbzr.chrome.extension/dicts/sbzr.extended.wuzhong.dict.yaml": "44bb9da6ff1f988002f71270f56c60bdf29529ba9029b64fc110e7c489e03986",
+    "sbzr.chrome.extension/dicts/chengyu.dict.yaml": "1367c9609dd0d74971e539ef106de80f2087d42133b992d2d88a92e4fa2804ef",
+    "sbzr.chrome.extension/dicts/sbzr.rimeice.1-2字.dict.yaml": "51e3cef7dc4551f514e5a111cb27c006af4633822f2438b2cb7a48a42421f811"
+  },
+  "librime_debian_packages": [
+    "librime-plugin-lua:amd64\t1.13.1+dfsg1~git20241221-1",
+    "librime1t64:amd64\t1.13.1+dfsg1-1"
+  ]
+}
