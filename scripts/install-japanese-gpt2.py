@@ -1,158 +1,234 @@
 #!/usr/bin/env python3
-"""Build and install the Zenzai (zenz) Japanese neural language-model scorer for macOS Rime."""
+"""Build and install the offline Zenzai Japanese candidate reranker for Rime (macOS/Linux)."""
 import argparse
+import ctypes
+import ctypes.util
 import hashlib
 import os
 from pathlib import Path
 import platform
 import shutil
 import subprocess
-import sys
+import tempfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 ZENZ_MODELS = {
     'small': {
         'repo': 'Miwa-Keita/zenz-v3.2-small-gguf',
-        'file': 'ggml-model-Q5_K_M.gguf',
-        'desc': 'Zenz v3.2 Small (~70MB, Q5_K_M, higher accuracy)',
+        'rev': 'ef3e66e3665fe6a19598e6578e9b88a994b647fd',
+        'sha256': '29c223d4c23327b80fd13ebb5ab2555057a46317997d5da391584ffbef0db673',
+        'desc': 'Zenz v3.2 Small (~70 MB, Q5_K_M)',
     },
     'xsmall': {
         'repo': 'Miwa-Keita/zenz-v3.2-xsmall-gguf',
-        'file': 'ggml-model-Q5_K_M.gguf',
-        'desc': 'Zenz v3.2 XSmall (~20MB, Q5_K_M, ultra-fast)',
+        'rev': '42cab8392a3727d1cf80932cf2275b7d523fbb9f',
+        'sha256': '00c64b3d318045a708d0cad5434faccab10f5481a49e6362864551fd0995fa58',
+        'desc': 'Zenz v3.2 XSmall (~20 MB, Q5_K_M)',
     },
 }
-
+MODEL_FILE = 'ggml-model-Q5_K_M.gguf'
 LLAMA_REV = 'ec3dac26499ca2d5958d4560b4d76386d361b169'
-LUA_REV = '6e22fedb74cf0c9b6656e9fce8b7331db847c605'
+LUA = {
+    '5.2': '7ea44b56a883857dc7ba28bd99406491034e254c',
+    '5.3': '75ea9ccbea7c4886f30da147fb67b693b2624c26',
+    '5.4': '6e22fedb74cf0c9b6656e9fce8b7331db847c605',
+}
 
 
 def run(*args):
     subprocess.run([str(a) for a in args], check=True)
 
 
-def checkout(path, url, rev):
+def checkout(path, repo, rev):
     if not (path / '.git').exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         run('git', 'init', '-q', path)
     result = subprocess.run(['git', '-C', str(path), 'rev-parse', 'HEAD'], capture_output=True, text=True)
     if result.stdout.strip() != rev:
-        run('git', '-C', path, 'fetch', '-q', '--depth=1', url, rev)
+        run('git', '-C', path, 'fetch', '-q', '--depth=1', f'https://github.com/{repo}.git', rev)
         run('git', '-C', path, 'checkout', '-q', '--detach', rev)
     return path
 
 
 def sha256(path):
-    h = hashlib.sha256()
-    with path.open('rb') as f:
-        for block in iter(lambda: f.read(1024 * 1024), b''):
-            h.update(block)
-    return h.hexdigest()
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def patch_llama_vocab(llama_dir):
     vocab_file = llama_dir / 'src/llama-vocab.cpp'
     if not vocab_file.is_file():
         return
-    text = vocab_file.read_text(encoding='utf-8')
-    target = 'tokenizer_pre == "gpt2-small-japanese-char"'
-    if target in text:
+    source = vocab_file.read_text(encoding='utf-8')
+    marker = 'tokenizer_pre == "gpt2-small-japanese-char"'
+    if marker in source:
         return
-    # Add gpt2-small-japanese-char pre-tokenizer mapping
     needle = 'pre_type = LLAMA_VOCAB_PRE_TYPE_ZONOS3;\n                clean_spaces = false;\n            } else {'
-    replacement = 'pre_type = LLAMA_VOCAB_PRE_TYPE_ZONOS3;\n                clean_spaces = false;\n            } else if (tokenizer_pre == "gpt2-small-japanese-char") {\n                pre_type = LLAMA_VOCAB_PRE_TYPE_GPT2;\n            } else {'
-    if needle in text:
-        text = text.replace(needle, replacement)
-        vocab_file.write_text(text, encoding='utf-8')
-        print('Patched llama.cpp with gpt2-small-japanese-char support')
+    replacement = ('pre_type = LLAMA_VOCAB_PRE_TYPE_ZONOS3;\n                clean_spaces = false;\n'
+                   '            } else if (tokenizer_pre == "gpt2-small-japanese-char") {\n'
+                   '                pre_type = LLAMA_VOCAB_PRE_TYPE_GPT2;\n            } else {')
+    if needle not in source:
+        raise ValueError('The pinned llama.cpp checkout does not have the expected tokenizer patch point')
+    vocab_file.write_text(source.replace(needle, replacement, 1), encoding='utf-8')
+    print('Patched isolated llama.cpp cache for the Zenz tokenizer', flush=True)
 
 
-def download_file(url, dest_path):
-    dest_path.parent.mkdir(parents=True, exist_ok=True)
-    if dest_path.is_file() and dest_path.stat().st_size > 1024 * 1024:
+def download_file(url, dest, expected_sha):
+    if dest.is_file() and sha256(dest) == expected_sha:
         return
-    tmp_path = dest_path.with_suffix('.tmp')
-    print(f'Downloading {url} ...')
-    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-    with urllib.request.urlopen(req) as resp, tmp_path.open('wb') as out:
-        total = int(resp.headers.get('Content-Length', 0))
-        downloaded = 0
-        while True:
-            chunk = resp.read(1024 * 1024)
-            if not chunk:
-                break
-            out.write(chunk)
-            downloaded += len(chunk)
-            if total > 0:
-                percent = downloaded * 100 // total
-                print(f'\rProgress: {percent}% ({downloaded // (1024*1024)}MB / {total // (1024*1024)}MB)', end='', flush=True)
-    print()
-    tmp_path.replace(dest_path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent, prefix='.zenz-download-') as temp:
+        staged = Path(temp) / dest.name
+        print(f'Downloading and verifying {dest.name}…', flush=True)
+        request = urllib.request.Request(url, headers={'User-Agent': 'Rime-Zenz-Installer/1'})
+        with urllib.request.urlopen(request, timeout=60) as response, staged.open('wb') as output:
+            shutil.copyfileobj(response, output, 1024 * 1024)
+        if sha256(staged) != expected_sha:
+            raise ValueError('Downloaded Zenz model SHA-256 mismatch; existing model left untouched')
+        staged.replace(dest)
+
+
+def linux_lua():
+    rime = ctypes.util.find_library('rime')
+    if not rime:
+        raise ValueError('Cannot find librime; install the target frontend and its Lua plugin first')
+    ctypes.CDLL(rime, mode=ctypes.RTLD_GLOBAL)
+    mapped = (line.split(maxsplit=5)[-1] for line in Path('/proc/self/maps').read_text().splitlines())
+    libraries = [Path(path) for path in mapped if path.startswith('/') and Path(path).name.startswith('librime.so')]
+    plugins = sorted({path for lib in libraries for path in lib.parent.glob('rime-plugins/librime-lua.so*')})
+    for provider in [Path(rime), *plugins]:
+        try:
+            library = ctypes.CDLL(str(provider))
+            if hasattr(library, 'lua_newuserdatauv'):
+                version, number = '5.4', 504
+            elif hasattr(library, 'lua_rotate'):
+                version, number = '5.3', 503
+            elif hasattr(library, 'lua_rawlen'):
+                version, number = '5.2', 502
+            else:
+                continue
+            library.lua_version.argtypes = [ctypes.c_void_p]
+            library.lua_version.restype = ctypes.c_double
+            if int(library.lua_version(None)) == number:
+                return version, str(provider.resolve())
+        except (OSError, AttributeError):
+            continue
+    raise ValueError('Cannot detect the frontend librime Lua ABI or Lua host library')
+
+
+def resolve_runtime(args):
+    system = platform.system()
+    if system == 'Darwin':
+        if args.frontend not in (None, 'fcitx5'):
+            raise ValueError('The Zenz model installer currently supports Fcitx5 on macOS')
+        hosts = (args.lua_host, Path.home() / 'Library/fcitx5/lib/fcitx5/librime.so',
+                 Path('/Library/Input Methods/Fcitx5.app/Contents/lib/fcitx5/librime.so'))
+        host = next((Path(item).expanduser() for item in hosts if item and Path(item).expanduser().is_file()), None)
+        if host is None:
+            raise ValueError('Cannot find Fcitx5 librime; pass --lua-host to its runtime library')
+        version = args.lua_version or '5.4'
+        if version not in LUA:
+            raise ValueError(f'Unsupported Lua ABI: {version}')
+        return system, 'fcitx5', host.resolve(), version
+    if system == 'Linux':
+        frontend = args.frontend or 'fcitx5'
+        if frontend not in ('fcitx5', 'ibus'):
+            raise ValueError('Linux frontends supported for Zenz: fcitx5 and ibus')
+        detected, host = linux_lua()
+        version = args.lua_version or detected
+        if version != detected:
+            raise ValueError(f'--lua-version {version} does not match the frontend runtime Lua {detected}')
+        if args.lua_host:
+            host = str(args.lua_host.expanduser().resolve())
+            if not Path(host).is_file():
+                raise ValueError(f'Lua host does not exist: {host}')
+        return system, frontend, Path(host), version
+    raise ValueError('Zenz model installation currently supports macOS and Linux; use --skip-model to install Japanese dictionaries only')
+
+
+def install(args):
+    for tool in ('cmake', 'git'):
+        if not shutil.which(tool):
+            raise ValueError(f'Install {tool} and add it to PATH')
+    system, frontend, host, version = resolve_runtime(args)
+    if not (args.rime_dir / 'jaroomaji.schema.yaml').is_file():
+        raise ValueError(f'No jaroomaji schema in {args.rime_dir}; stage it before installing the model')
+
+    cache, source = args.cache_dir.expanduser().resolve(), args.cache_dir.expanduser().resolve() / 'src'
+    llama = checkout(source / 'llama.cpp', 'ggml-org/llama.cpp', LLAMA_REV)
+    lua = checkout(source / f'lua-{version}', 'lua/lua', LUA[version])
+    patch_llama_vocab(llama)
+
+    model = ZENZ_MODELS[args.model]
+    model_url = f"https://huggingface.co/{model['repo']}/resolve/{model['rev']}/{MODEL_FILE}"
+    gguf = cache / 'zenz' / f"zenz-v3.2-{args.model}-Q5_K_M.gguf"
+    download_file(model_url, gguf, model['sha256'])
+
+    build = cache / f'build-{system.lower()}-{platform.machine().lower()}-lua{version}'
+    cmake = ['cmake', '-S', ROOT / 'experiments/japanese-gpt2', '-B', build]
+    if shutil.which('ninja'):
+        cmake += ['-G', 'Ninja']
+    cmake += ['-DCMAKE_BUILD_TYPE=Release', f'-DLLAMA_SOURCE={llama}', f'-DLUA_HEADERS={lua}',
+              '-DCMAKE_POLICY_VERSION_MINIMUM=3.5', '-DGGML_METAL=OFF']
+    print(f'Building Zenz for {system}/{platform.machine()}, Lua {version} ({frontend})', flush=True)
+    run(*cmake)
+    run('cmake', '--build', build, '--target', 'sbzr_japanese_native', '--parallel', str(min(8, os.cpu_count() or 1)))
+
+    runtime = args.rime_dir / 'sbzr-japanese-local'
+    runtime.mkdir(parents=True, exist_ok=True)
+    module = build / 'sbzr_japanese_native.so'
+    suffix = '.dylib' if system == 'Darwin' else '.so'
+    module_name = f'sbzr_japanese_native-{sha256(module)[:16]}{suffix}'
+    if not (runtime / module_name).is_file():
+        with tempfile.TemporaryDirectory(dir=runtime, prefix='.zenz-module-') as temp:
+            staged = Path(temp) / module_name
+            shutil.copy2(module, staged)
+            staged.replace(runtime / module_name)
+    if not (runtime / 'model.gguf').is_file() or sha256(runtime / 'model.gguf') != model['sha256']:
+        with tempfile.TemporaryDirectory(dir=runtime, prefix='.zenz-model-') as temp:
+            staged = Path(temp) / 'model.gguf'
+            shutil.copy2(gguf, staged)
+            if sha256(staged) != model['sha256']:
+                raise ValueError('Staged Zenz model checksum mismatch')
+            staged.replace(runtime / 'model.gguf')
+    with tempfile.TemporaryDirectory(dir=runtime, prefix='.zenz-runtime-') as temp:
+        staged = Path(temp) / 'runtime.txt'
+        staged.write_text(f'{module_name}\n{host}\n', encoding='utf-8')
+        staged.replace(runtime / 'runtime.txt')
+    print(f'Installed {model["desc"]} into {runtime}', flush=True)
+    if args.no_reload:
+        return
+    if system == 'Darwin':
+        subprocess.run(['killall', 'Fcitx5'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        command = Path('/Library/Input Methods/Fcitx5.app/Contents/MacOS/Fcitx5')
+        if not command.is_file():
+            raise ValueError('Model installed; Fcitx5 executable not found. Redeploy Rime manually.')
+        subprocess.Popen([str(command)], cwd=Path.home(), stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        print('Restarted Fcitx5. Switch to jaroomaji and toggle Zenz on.')
+    else:
+        print(f'Model installed for {frontend}. Redeploy Rime from its input-method menu to activate it.')
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--rime-dir', type=Path, default=Path.home() / 'Library/Rime')
-    p.add_argument('--cache-dir', type=Path, default=Path.home() / '.local/share/japanese-gpt2')
-    p.add_argument('--model', choices=['small', 'xsmall'], default='small',
-                   help='Model variant: small (recommended, ~70MB) or xsmall (~20MB)')
-    p.add_argument('--no-reload', action='store_true')
-    args = p.parse_args()
-
-    if platform.system() != 'Darwin':
-        p.error('This installer currently supports macOS only.')
-    if not shutil.which('cmake') or not shutil.which('git'):
-        p.error('Install CMake and Git first.')
-
-    rime = args.rime_dir.expanduser().resolve()
-    if not (rime / 'jaroomaji.schema.yaml').is_file():
-        p.error(f'No jaroomaji schema in {rime}; deploy this repository there first.')
-
-    host = Path.home() / 'Library/fcitx5/lib/fcitx5/librime.so'
-    if not host.is_file():
-        p.error('Fcitx5 macOS librime was not found; this installer currently targets Fcitx5.')
-
-    cache = args.cache_dir.expanduser().resolve()
-    src = cache / 'src'
-    llama = checkout(src / 'llama.cpp', 'https://github.com/ggml-org/llama.cpp', LLAMA_REV)
-    lua = checkout(src / 'lua-5.4', 'https://github.com/lua/lua', LUA_REV)
-
-    patch_llama_vocab(llama)
-
-    m_info = ZENZ_MODELS[args.model]
-    model_url = f"https://huggingface.co/{m_info['repo']}/resolve/main/{m_info['file']}"
-    gguf_path = cache / 'zenz' / f"zenz-v3.2-{args.model}-Q5_K_M.gguf"
-    download_file(model_url, gguf_path)
-
-    build = cache / 'build'
-    run('cmake', '-S', ROOT / 'experiments/japanese-gpt2', '-B', build, '-G', 'Ninja',
-        '-DCMAKE_BUILD_TYPE=Release', f'-DLLAMA_SOURCE={llama}',
-        f'-DLUA_HEADERS={lua}', '-DCMAKE_POLICY_VERSION_MINIMUM=3.5', '-DGGML_METAL=OFF')
-    run('cmake', '--build', build, '--target', 'sbzr_japanese_native', '--parallel', min(8, os.cpu_count() or 1))
-
-    runtime = rime / 'sbzr-japanese-local'
-    runtime.mkdir(exist_ok=True)
-    module = build / 'sbzr_japanese_native.so'
-    module_name = f'sbzr_japanese_native-{sha256(module)[:16]}.dylib'
-    staged = runtime / (module_name + '.tmp')
-    shutil.copy2(module, staged)
-    staged.replace(runtime / module_name)
-
-    shutil.copy2(gguf_path, runtime / 'model.gguf.tmp')
-    (runtime / 'model.gguf.tmp').replace(runtime / 'model.gguf')
-
-    manifest = runtime / 'runtime.txt.tmp'
-    manifest.write_text(f'{module_name}\n{host}\n', encoding='utf-8')
-    manifest.replace(runtime / 'runtime.txt')
-    print(f'Installed {m_info["desc"]} into {runtime}')
-
-    if not args.no_reload:
-        subprocess.run(['killall', 'Fcitx5'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.Popen(['/Library/Input Methods/Fcitx5.app/Contents/MacOS/Fcitx5'],
-                         cwd=Path.home(), stdin=subprocess.DEVNULL,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-        print('Restarted Fcitx5. Switch to jaroomaji and toggle GPT‑2/Zenz on.')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rime-dir', type=Path, default=Path.home() / 'Library/Rime')
+    parser.add_argument('--cache-dir', type=Path, default=Path.home() / '.local/share/japanese-gpt2')
+    parser.add_argument('--model', choices=sorted(ZENZ_MODELS), default='small', help='Zenz v3.2 model variant (default: small)')
+    parser.add_argument('--frontend', choices=('fcitx5', 'ibus'))
+    parser.add_argument('--lua-version', choices=sorted(LUA))
+    parser.add_argument('--lua-host', type=Path, help='Path to the target frontend Lua host library')
+    parser.add_argument('--no-reload', action='store_true', help='Install without restarting or redeploying the frontend')
+    args = parser.parse_args()
+    args.rime_dir = args.rime_dir.expanduser().resolve()
+    try:
+        install(args)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f'Zenz install failed: {error}\n')
 
 
 if __name__ == '__main__':

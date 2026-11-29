@@ -146,7 +146,28 @@ git push origin main
 
 ---
 
-## 部署指南
+## 选择安装语言
+
+如果你已有其他 Rime 输入配置，可把本仓库克隆到普通目录后运行安装脚本；脚本不会把仓库的全局 `default.custom.yaml` 覆盖到用户目录，也不会替换已有方案文件。
+
+```bash
+./scripts/install.sh
+```
+
+交互菜单可选全部、仅中文、仅英文或仅日文。命令行也可直接指定：
+
+```bash
+./scripts/install.sh --language japanese
+./scripts/install.sh --language chinese --skip-model
+./scripts/install.sh --language english --dry-run
+```
+
+- 中文选项安装 `sbzr`；日语选项安装 `jaroomaji`；英文选项安装独立的 `easy_en`；全部选项另加三语混输 `sbzr_mix`。
+- 中文和日文模型默认安装；`--skip-model` 只装方案和词库。Windows 的 Weasel 目前没有可用的 Zenz 原生模型安装器；在 Windows 选择日语或全部时，脚本会在写入前说明，并要求显式使用 `--skip-model`。
+- 安装前先核对要写入的 Rime 用户目录。可用 `--frontend fcitx5|ibus|squirrel|weasel` 和 `--rime-dir PATH` 指定前端和目标；`--dry-run` 只列计划，不创建目录、不下载模型或更改文件。
+- `default.custom.yaml` 若已有内容，只向 `patch.schema_list` 追加选中的方案 ID。已有其他选项、热键与方案顺序不变；默认方案不会切换。已有同名但内容不同的方案/词库文件会让安装中止，不会覆盖。
+- 不复制仓库的用户库、快捷词、自定义词、学习数据或设备同步内容。日语会带上自身所需的静态词库，以及 Rime schema 声明的英文依赖；独立 `easy_en` 方案仍只在选择英文或全部时加入菜单。
+- Linux 默认调用 `rime_deployer --build`，不终止或重启 Fcitx5/IBus；Windows/macOS 若没有可用的自动部署命令，请从前端菜单重新部署。`--no-deploy` 可只复制文件。
 
 ### Linux (Fedora)
 
