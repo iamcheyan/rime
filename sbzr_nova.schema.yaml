@@ -1,7 +1,7 @@
 # 输入方案定义：核心配置文件
 schema:
   schema_id: sbzr_nova
-  name: "声笔自然·Nova 实验"
+  name: "声笔自然"
   version: "0.5.3"
   dependencies:
     - easy_en
