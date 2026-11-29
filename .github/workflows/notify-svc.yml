@@ -23,7 +23,7 @@ jobs:
             sha: $sha,
             actor: $actor,
             message: (.head_commit.message // .commits[0].message // ""),
-            ts: ((.head_commit.timestamp // .repository.pushed_at) | fromdateiso8601)
+            ts: (.head_commit.timestamp // .repository.pushed_at)
           }')
           curl -fsS -X POST \
             -H "Authorization: Bearer $TOKEN" \
