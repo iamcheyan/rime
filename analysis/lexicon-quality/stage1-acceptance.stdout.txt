@@ -1,0 +1,28 @@
+STATUS: PASS
+stage: 1
+sandbox: /tmp/sbzr-lexicon-baseline-dgzu3msu/user
+librime: 1.13.1
+rime-ice: 927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6
+core-rank: 544e612791e20d788c5152cdb68e103d8b328b65f1c51ab1ed2c68a641db6088 30823
+gap: 05b3abfbc1bd05eeb52af81ae73b5bf828af273828ebccce6e70faf9e746d11b
+snapshot: /tmp/sbzr-lexicon-accept-tsrz__cw/acceptance.json
+A1: PASS 16/16 Rime primary #1 or exempt_shortcut: []; failures=[]
+A2: PASS 16/16 extension primary #1; failures=[]
+A3: PASS 3/3 four-key variants #1 in both engines; failures=[]
+A4: PASS 200/200 top 3 in both engines, with eligible first choice; failures=[]
+A5: PASS 432/432 engine-specific baseline #1 retained; failures=[]
+A6: PASS 30/30 idioms Rime top 30; failures=[]
+A7: PENDING requires a separate stage-2 run
+A8: PENDING requires a separate stage-2 run
+A9: PASS 221/221 effective layer; placement=True; failures=[]
+A10: PASS deployer exit=0; sbzr.table.bin=19020420 bytes
+A11: PASS 10/10 Rime #1; SHA256 unchanged=True; rule=first ten distinct words in pinned file order; exact four lowercase keys, 24000–25000, no other shortcut surface on the same code; no filtering by measured rank; selected=['H01:天下无敌/txwd rime=1', 'H02:Neovim/nvim rime=1', 'H03:人工智能/rgzn rime=1', 'H04:周六日/zlri rime=1', 'H05:差分逻辑/cflj rime=1', 'H06:苦行僧/kxsg rime=1', 'H07:跑通/pkts rime=1', 'H08:源表/yrbc rime=1', 'H09:sshd/sshd rime=1', 'H10:sftp/sftp rime=1']; conflicts={'api': {'API': 2, 'api': 1}, 'aws': {'AWS': 2, 'aws': 1}, 'azure': {'Azure': 2, 'azure': 1}, 'chatgpt': {'ChatGPT': 2, 'chatgpt': 1}, 'claude': {'Claude': 2, 'claude': 1}, 'cli': {'CLI': 6, 'cli': 1}, 'cloudflare': {'Cloudflare': 2, 'cloudflare': 1}, 'css': {'CSS': 2, 'css': 1}, 'deepseek': {'DeepSeek': 2, 'deepseek': 1}, 'dns': {'DNS': 2, 'dns': 1}, 'docker': {'Docker': 2, 'docker': 1}, 'dockerfile': {'Dockerfile': 2, 'dockerfile': 1}, 'ec2': {'EC2': 'not_queried', 'ec2': 'not_queried'}, 'ecs': {'ECS': 2, 'ecs': 1}, 'eks': {'EKS': 2, 'eks': 1}, 'gcp': {'GCP': 2, 'gcp': 1}, 'gemini': {'Gemini': 2, 'gemini': 1}, 'git': {'Git': 2, 'git': 1}, 'github': {'GitHub': 2, 'github': 1}, 'gitlab': {'GitLab': 2, 'gitlab': 1}, 'go': {'Go': 8, 'go': 7}, 'graphql': {'GraphQL': 2, 'graphql': 1}, 'grpc': {'gRPC': 2, 'grpc': 1}, 'html': {'HTML': 2, 'html': 1}, 'http': {'HTTP': 2, 'http': 1}, 'https': {'HTTPS': 2, 'https': 1}, 'iam': {'IAM': 2, 'iam': 1}, 'javascript': {'JavaScript': 2, 'javascript': 1}, 'json': {'JSON': 2, 'json': 1}, 'jwt': {'JWT': 2, 'jwt': 1}, 'kubernetes': {'Kubernetes': 2, 'kubernetes': 1}, 'lambda': {'Lambda': 2, 'lambda': 1}, 'linux': {'Linux': 2, 'linux': 1}, 'llama': {'Llama': 2, 'llama': 1}, 'macos': {'macOS': 2, 'macos': 1}, 'mcp': {'MCP': 2, 'mcp': 1}, 'nixos': {'NixOS': 2, 'nixos': 1}, 'node': {'Node': 2, 'node': 1}, 'nodejs': {'Nodejs': 2, 'nodejs': 1}, 'oauth': {'OAuth': 2, 'oauth': 1}, 'openai': {'OpenAI': 2, 'openai': 1}, 'python': {'Python': 2, 'python': 1}, 'rag': {'RAG': 2, 'rag': 1}, 'rest': {'REST': 2, 'rest': 1}, 'rust': {'Rust': 2, 'rust': 1}, 's3': {'S3': 'not_queried', 's3': 'not_queried'}, 'sdk': {'SDK': 2, 'sdk': 1}, 'sql': {'SQL': 2, 'sql': 1}, 'ssh': {'SSH': 3, 'ssh': 1}, 'ssl': {'SSL': 2, 'ssl': 1}, 'tcp': {'TCP': 2, 'tcp': 1}, 'tls': {'TLS': 2, 'tls': 1}, 'toml': {'TOML': 2, 'toml': 1}, 'typescript': {'TypeScript': 2, 'typescript': 1}, 'udp': {'UDP': 2, 'udp': 1}, 'uuid': {'UUID': 2, 'uuid': 1}, 'vpc': {'VPC': 2, 'vpc': 1}, 'wasm': {'WASM': 2, 'wasm': 1}, 'windows': {'Windows': 2, 'windows': 1}, 'yaml': {'YAML': 2, 'yaml': 1}}; failures=[]
+A12: PASS 0 history paths after replay: []
+A13: PASS 0 forbidden changed paths: []
+B1: PASS 30823 rows; require 20000 < rows < 40000
+B2: PASS 30823 rows; invalid=[]
+B3: PENDING requires a separate stage-2 run
+B4: PENDING requires a separate stage-2 run
+B5: PENDING requires a separate stage-2 run
+B6: PASS 30823/30823 pinned public word/code pairs retained across 23669 core surfaces; misses=[]
+B7: PENDING requires a separate stage-2 run
