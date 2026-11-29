@@ -89,7 +89,8 @@ function this.func(translation, env)
       goto continue
     end
     -- 如果这个候选词已经在首选中出现过，那么后置
-    if (env.known_candidates[text] or inf) < length then
+    local known_length = env.known_candidates[text]
+    if known_length and known_length < length then
       table.insert(postponed_candidates, candidate)
       goto continue
     end

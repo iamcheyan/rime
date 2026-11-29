@@ -10,7 +10,8 @@
 | 特性 | 说明 |
 |------|------|
 | **声笔自然 (sbzr)** | 自然码双拼 + 顶功笔画，字词分离、自动上屏 |
-| **中日英混输 (sbzr_mix)** | 中文、日语罗马字 (jaroomaji)、英文 (easy_en) 无缝切换 |
+| **声笔自整 (sbzz)** | 独立中文方案，保留声笔自整的选字与顶屏设置 |
+| **独立英文与日语** | Easy English (`easy_en`) 与日语罗马字 (`jaroomaji`) |
 | **Nova Editor** | Chrome 扩展词库编辑器，虚拟渲染支持数十万行大文件 |
 | **动态调频** | Lua 脚本 `dynamic_freq.lua` 实现用户习惯权重动态调整 |
 | **多端同步** | Rime 原生同步 + 扩展反馈，形成词频闭环 |
@@ -33,7 +34,11 @@
 
 > 详细编码规则见 [`documents/sbzr_encoding_rules.md`](documents/sbzr_encoding_rules.md)
 
-### 混输模式 (sbzr_mix) — 实验方案
+### 声笔自整 (sbzz)
+
+从方案选单（`F4`）选择「声笔自整」；声笔自然仍是默认方案。两套中文方案各有自己的用户词库。参见 [声笔自整词库说明](documents/sbzz_dictionary_optimization.md)。
+
+### 混输模式 (sbzr_mix) — 实验方案，不在默认选单
 
 整合 `sbzr` + `jaroomaji` + `easy_en`，根据输入特征自动路由：
 - 纯小写英文 → easy_en
@@ -162,7 +167,7 @@ git push origin main
 ./scripts/install.sh --language english --dry-run
 ```
 
-- 中文选项安装 `sbzr`；日语选项安装 `jaroomaji`；英文选项安装独立的 `easy_en`；全部选项另加三语混输 `sbzr_mix`。
+- 中文选项安装 `sbzr` 和 `sbzz`；日语选项安装 `jaroomaji`；英文选项安装独立的 `easy_en`；全部选项提供这四个方案。已有手动配置的 `sbzr_mix` 不会被移除。
 - 中文和日文模型默认安装；`--skip-model` 只装方案和词库。Windows 的 Weasel 目前没有可用的 Zenz 原生模型安装器；在 Windows 选择日语或全部时，脚本会在写入前说明，并要求显式使用 `--skip-model`。
 - 安装前先核对要写入的 Rime 用户目录。可用 `--frontend fcitx5|ibus|squirrel|weasel` 和 `--rime-dir PATH` 指定前端和目标；`--dry-run` 只列计划，不创建目录、不下载模型或更改文件。
 - `default.custom.yaml` 若已有内容，只向 `patch.schema_list` 追加选中的方案 ID。已有其他选项、热键与方案顺序不变；默认方案不会切换。已有同名但内容不同的方案/词库文件会让安装中止，不会覆盖。

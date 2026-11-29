@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline safety tests for the selective installer (no Rime user directory used)."""
 import importlib.util
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -18,10 +19,10 @@ class SelectiveInstallerTests(unittest.TestCase):
 
     def test_profiles_only_expose_selected_schemas(self):
         expected = {
-            'chinese': {'sbzr.schema.yaml', 'easy_en.schema.yaml'},
+            'chinese': {'sbzr.schema.yaml', 'sbzz.schema.yaml', 'easy_en.schema.yaml'},
             'english': {'easy_en.schema.yaml'},
             'japanese': {'jaroomaji.schema.yaml', 'easy_en.schema.yaml'},
-            'all': {'sbzr.schema.yaml', 'easy_en.schema.yaml', 'jaroomaji.schema.yaml', 'sbzr_mix.schema.yaml'},
+            'all': {'sbzr.schema.yaml', 'sbzz.schema.yaml', 'easy_en.schema.yaml', 'jaroomaji.schema.yaml'},
         }
         for profile, schemas in expected.items():
             with self.subTest(profile=profile):
@@ -32,6 +33,22 @@ class SelectiveInstallerTests(unittest.TestCase):
                 self.assertNotIn('default.custom.yaml', {str(p) for p in bundle})
                 dictionaries = (str(p).lower() for p in bundle if str(p).endswith('.dict.yaml'))
                 self.assertFalse(any(any(name in path for name in ('userdb', 'shortcut', 'sync/', 'zdy.dict')) for path in dictionaries))
+
+    def test_default_menu_and_full_installer_agree(self):
+        default = installer.source_bytes('default.custom.yaml', self.tracked).decode()
+        ids = re.findall(r'^    - schema: (\w+)$', default, re.M)
+        self.assertEqual(ids, ['sbzr', 'sbzz', 'easy_en', 'jaroomaji'])
+        self.assertEqual(ids, installer.LANGUAGES['all'])
+        self.assertIn('var/previously_selected_schema: sbzr', default)
+
+    def test_sbzz_bundle_contains_dictionary_and_lua_dependencies(self):
+        bundle, runtime = installer.collect_bundle(['sbzz'], self.tracked)
+        self.assertTrue(runtime)
+        required = ['sbzz.base.dict.yaml', 'sbzz.fixed.txt', 'sbxlm.yaml', 'lua/lib.lua', 'lua/sbxlm/core.lua',
+                    'lua/sbxlm/ascii_composer.lua', 'lua/sbxlm/popping.lua']
+        for path in required:
+            self.assertIn(Path(path), bundle)
+        self.assertNotIn(b'select: sbzr', bundle[Path('sbzz.schema.yaml')])
 
     def test_unselected_schema_shortcuts_are_removed_from_staged_schema_only(self):
         bundle, _ = installer.collect_bundle(['jaroomaji'], self.tracked)

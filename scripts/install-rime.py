@@ -23,8 +23,8 @@ from urllib.error import URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = {
-    'all': ['sbzr', 'easy_en', 'jaroomaji', 'sbzr_mix'],
-    'chinese': ['sbzr'],
+    'all': ['sbzr', 'sbzz', 'easy_en', 'jaroomaji'],
+    'chinese': ['sbzr', 'sbzz'],
     'english': ['easy_en'],
     'japanese': ['jaroomaji'],
 }
@@ -51,6 +51,11 @@ MODEL_SHA = {
     'jaroomaji': '29c223d4c23327b80fd13ebb5ab2555057a46317997d5da391584ffbef0db673',
 }
 FILE_NAME = re.compile(r'^[^/\\\0]+$')
+LUA_MODULE = r'[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*'
+
+
+def lua_path(name):
+    return Path('lua', *name.split('.')).with_suffix('.lua')
 
 
 def run(*args, capture=False, check=True):
@@ -171,7 +176,7 @@ def lua_modules(schemas, tracked):
             variable, module = match.groups()
             bindings[variable] = (module, line)
     pending, registrations = [], {}
-    pattern = r'\blua_(?:translator|filter|processor)@\*?([A-Za-z0-9_]+)'
+    pattern = rf'\blua_(?:translator|filter|processor)@(\*?)({LUA_MODULE})'
     for schema in schemas:
         for candidate in (ROOT / f'{schema}.schema.yaml', ROOT / f'{schema}.custom.yaml'):
             if not candidate.is_file() or candidate.is_symlink():
@@ -184,8 +189,7 @@ def lua_modules(schemas, tracked):
                 continue
             text = candidate.read_text(encoding='utf-8')
             for match in re.finditer(pattern, text):
-                component = match.group(1)
-                is_starred = text[match.start():match.end()].split('@', 1)[1].startswith('*')
+                is_starred, component = match.groups()
                 if is_starred:
                     pending.append(component)
                 elif component not in bindings:
@@ -199,17 +203,16 @@ def lua_modules(schemas, tracked):
         name = pending.pop()
         if name in modules:
             continue
-        rel = Path('lua') / f'{name}.lua'
-        text = source_bytes(rel, tracked).decode('utf-8')
+        text = source_bytes(lua_path(name), tracked).decode('utf-8')
         modules.add(name)
-        pending.extend(re.findall(r'\brequire\([\'\"]([A-Za-z_][A-Za-z0-9_]*)[\'\"]\)', text))
+        pending.extend(re.findall(rf'''\brequire\s*(?:\(\s*)?["']({LUA_MODULE})["']''', text))
     lines = sorted(set(registrations.values()))
     return modules, ('\n'.join(lines) + ('\n' if lines else '')).encode('utf-8')
 
 
 def without_missing_schema_switches(data, selected_schemas):
     text = data.decode('utf-8')
-    known = set(LANGUAGES['all'])
+    known = set(LANGUAGES['all']) | {'sbzr_mix'}
     missing = known - set(selected_schemas)
     def keep(match):
         stanza = match.group(0)
@@ -231,12 +234,15 @@ def collect_bundle(schemas, tracked):
             raise ValueError(f'Conflicting staged files: {rel}')
         bundle[rel] = data
 
-    runtime_needed = bool(set(schemas) & {'sbzr', 'jaroomaji', 'sbzr_mix'})
+    runtime_needed = bool(set(schemas) & {'sbzr', 'sbzz', 'jaroomaji', 'sbzr_mix'})
     module_names, rime_lua = lua_modules(schemas, tracked) if runtime_needed else (set(), b'')
     if runtime_needed:
         add('rime.lua', rime_lua)
         for name in sorted(module_names):
-            add(Path('lua') / f'{name}.lua')
+            add(lua_path(name))
+    if 'sbzz' in schemas:
+        add('sbxlm.yaml')
+        add('sbzz.fixed.txt')
 
     roots, schema_files = dictionary_roots(schemas, tracked)
     for schema in sorted(schema_files):
@@ -499,7 +505,7 @@ def choose_language(value):
     if value: return aliases.get(value, value)
     if not sys.stdin.isatty():
         raise ValueError('Non-interactive use requires --language')
-    options = [('all','全部：中文 + English + 日本語 + 混输'), ('chinese','仅中文：声笔自然'),
+    options = [('all','全部：声笔自然 + 声笔自整 + English + 日本語'), ('chinese','仅中文：声笔自然 + 声笔自整'),
                ('english','仅英文：Easy English'), ('japanese','仅日语：日本語ローマ字')]
     print('选择安装内容：')
     for i, (_, label) in enumerate(options, 1): print(f'  {i}. {label}')
