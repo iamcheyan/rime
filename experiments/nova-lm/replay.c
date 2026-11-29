@@ -1,4 +1,5 @@
 #include <rime_api.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,6 +11,22 @@ static double elapsed(struct timespec a, struct timespec b) {
 
 int main(int argc, char **argv) {
   if (argc != 4) return 2;
+  const char *pace = getenv("RIME_REPLAY_INTERKEY_MS");
+  long interkey_ms = 0;
+  if (pace) {
+    char *end;
+    errno = 0;
+    interkey_ms = strtol(pace, &end, 10);
+    if (errno || end == pace || *end || interkey_ms < 0 || interkey_ms > 1000) return 2;
+  }
+  const char *refresh = getenv("RIME_REPLAY_REFRESH_MS");
+  long refresh_ms = 0;
+  if (refresh) {
+    char *end;
+    errno = 0;
+    refresh_ms = strtol(refresh, &end, 10);
+    if (errno || end == refresh || *end || refresh_ms < 1 || refresh_ms > 1000) return 2;
+  }
   RIME_STRUCT(RimeTraits, traits);
   const char *modules[] = {"default", "lua", NULL};
   const char *grammar_modules[] = {"default", "lua", "octagram", NULL};
@@ -23,6 +40,8 @@ int main(int argc, char **argv) {
   r->initialize(&traits);
   RimeSessionId sid = r->create_session();
   if (!sid || !r->select_schema(sid, argv[3])) return 3;
+  const int report_keys = getenv("RIME_REPLAY_KEY_TIMES") != NULL;
+  const int report_composition = getenv("RIME_REPLAY_COMPOSITION_TRACE") != NULL;
   char line[1024];
   while (fgets(line, sizeof line, stdin)) {
     line[strcspn(line, "\r\n")] = 0;
@@ -60,6 +79,10 @@ int main(int argc, char **argv) {
     } else {
       double max_ms = 0;
       for (const unsigned char *p = (unsigned char*)line; *p; ++p) {
+        if (interkey_ms && p != (unsigned char*)line) {
+          struct timespec delay = {interkey_ms / 1000, (interkey_ms % 1000) * 1000000};
+          while (nanosleep(&delay, &delay) && errno == EINTR) {}
+        }
         struct timespec a, b;
         clock_gettime(CLOCK_MONOTONIC, &a);
         r->process_key(sid, *p, 0);

@@ -1,0 +1,66 @@
+diff --git i/Sources/CliTool/Subcommands/EvaluateCommand.swift w/Sources/CliTool/Subcommands/EvaluateCommand.swift
+index 9e3a462..233696c 100644
+--- i/Sources/CliTool/Subcommands/EvaluateCommand.swift
++++ w/Sources/CliTool/Subcommands/EvaluateCommand.swift
+@@ -14,6 +14,8 @@ extension Subcommands {
+         var options: SharedConversionOptions
+         @Flag(name: [.customLong("stable")], help: "Report only stable properties; timestamps and values will not be reported.")
+         var stable: Bool = false
++        @Flag(name: [.customLong("incremental_probe")])
++        var incrementalProbe: Bool = false
+         @Flag(name: [.customLong("config_zenzai_ignore_left_context")], help: "ignore left_context")
+         var configZenzaiIgnoreLeftContext: Bool = false
+         @Flag(name: [.customLong("config_zenzai_ignore_right_context")], help: "ignore right_context")
+@@ -42,14 +44,26 @@ extension Subcommands {
+                 )
+                 // 変換
+                 var composingText = ComposingText()
+-                composingText.insertAtCursorPosition(item.query, inputStyle: .direct)
++                if !incrementalProbe {
++                    composingText.insertAtCursorPosition(item.query, inputStyle: .direct)
++                }
+                 let requestOptions = try self.options.makeEvaluateRequestOptions(
+                     leftSideContext: item.left_context,
+                     rightSideContext: item.right_context,
+                     ignoreLeftContext: self.configZenzaiIgnoreLeftContext,
+                     ignoreRightContext: self.configZenzaiIgnoreRightContext
+                 )
+-                let result = converter.requestCandidates(composingText, options: requestOptions)
++                var requestResult: ConversionResult?
++                if incrementalProbe {
++                    for char in item.query {
++                        composingText.insertAtCursorPosition(String(char), inputStyle: .direct)
++                        let keyStart = Date()
++                        requestResult = converter.requestCandidates(composingText, options: requestOptions)
++                        let keyMs = Date().timeIntervalSince(keyStart) * 1000
++                        FileHandle.standardError.write(Data("incremental-ms\t\(keyMs)\n".utf8))
++                    }
++                }
++                let result = requestResult ?? converter.requestCandidates(composingText, options: requestOptions)
+                 let mainResults = result.mainResults.filter {
+                     $0.data.reduce(into: "", {$0.append(contentsOf: $1.ruby)}) == item.query.toKatakana()
+                 }
+@@ -64,7 +78,9 @@ extension Subcommands {
+                         }
+                     )
+                 )
+-                executionTime += Date().timeIntervalSince(start)
++                let elapsed = Date().timeIntervalSince(start)
++                FileHandle.standardError.write(Data("case-ms\t\(elapsed * 1000)\n".utf8))
++                executionTime += elapsed
+                 // Explictly reset state
+                 converter.stopComposition()
+             }
+diff --git i/Sources/KanaKanjiConverterModule/ConversionAlgorithms/Zenzai/Zenz/ZenzContext.swift w/Sources/KanaKanjiConverterModule/ConversionAlgorithms/Zenzai/Zenz/ZenzContext.swift
+index 206cead..53223c0 100644
+--- i/Sources/KanaKanjiConverterModule/ConversionAlgorithms/Zenzai/Zenz/ZenzContext.swift
++++ w/Sources/KanaKanjiConverterModule/ConversionAlgorithms/Zenzai/Zenz/ZenzContext.swift
+@@ -384,6 +384,8 @@ final class ZenzContext {
+     /// OSへ応答性の余地を残しつつ、llama.cppの小規模モデルで過剰並列にならない
+     /// よう8スレッドを上限とする。
+     private static var inferenceThreadCount: Int {
++        if let value = ProcessInfo.processInfo.environment["JP_PROBE_THREADS"],
++           let threads = Int(value), (1...8).contains(threads) { return threads }
+         let activeProcessorCount = max(1, ProcessInfo.processInfo.activeProcessorCount)
+         #if canImport(Darwin)
+         let performanceCoreCount = self.sysctlInt32("hw.perflevel0.physicalcpu")
