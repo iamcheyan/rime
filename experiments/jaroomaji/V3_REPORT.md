@@ -426,6 +426,12 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 将语料统计与 v3 长文错例对齐：`歯医者／廃車` 对应 `long-a-006`，`寝室／根室` 对应 `long-b-008`，`箱／ハコ` 出现在 `long-a-018/019/022/026`。这些样本的错误既包含同音词，也包含整句分段乱码；仅凭语料全局频次不能安全决定整句首选。尤其 `箱` 的多个错误样本中，有些正确候选根本不在前六，词频无法修复。此轮不改权重，继续把同音判断限定为离线诊断。
 
+## azooKey 对 5 个模型缺口的定向补候选
+
+用现有 azooKey + Zenz3 small CPU 路径只跑固定的 5 个模型级缺口，不扩展到逐键 Rime。它为 `long-a-010`、`long-a-019`、`long-a-026` 等返回了更完整的整句候选；但结果包含表记／语义变体，需逐条与冻结答案比对，不能把候选出现当作首选命中。该路径是每条完整假名单独转换，仍需计时和端到端交付验证；在没有完成这两项前不接入生产。
+
+这确认 azooKey 有机会补足 Setsuna 的模型级缺口，但不是已经达标的方案；下一步测 5 条的候选精确命中和推理 P95，并与 Rime 15–18ms 预算比较。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
