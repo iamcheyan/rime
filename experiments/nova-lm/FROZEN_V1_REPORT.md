@@ -284,3 +284,9 @@ beam 144 的 260 条提交与基线逐项一致：放大组句预算没有找回
 ## 原生 translator 参数最后对照（不采用）
 
 隔离分别改动 `sentence_over_completion`、`initial_quality`、`max_homographs`：三档逐词派生文章实际 Space 都是 **2/60**。全键 P95 13.015–13.250ms，每句最慢键 P95 41.998–50.721ms，均无准确率收益；参数只是改变候选供给/延迟，不能补完整码边路径。schema 已恢复。
+
+## 当前安全基线最终回归
+
+本轮没有改源码或日用配置。20 个 Python 测试全部通过；Lua 增量、精确三码路由、回退行为全部通过。真实用户 4 条即时 Space 再回放仍 **4/4**，逐键 P95 10.191ms，每句最慢键 P95 14.127ms，超20ms键0/66。实验开关 `all_codes/odd_short/freeze_order/exact_k/offline_prefix` 均只从 schema 显式读取，默认关闭；Fcitx5 Rime 仍指向 chezmoi 日用目录。
+
+长文的探索结论保持不变：当前测试文章在正确编码口径下仍只有2/60首选；安全基线不宣称达到90%，也不把测试文章硬编码进词库。后续若要继续，必须是独立的 Rime translator/编码实现工程，而不是词频或Lua filter微调。
