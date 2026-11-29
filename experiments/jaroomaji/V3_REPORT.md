@@ -366,6 +366,12 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 这进一步确认长文目标不能靠全局词频或短语门控达到：需要增加候选生成覆盖，或使用能真正处理整句语义的模型；所有后续改动仍必须分别报告“生成覆盖”和“首选排序”。
 
+## 扩束后的模型级缺口
+
+进一步逐条比较了 Diphylleia beam 0–3 与 Cymbidium 前六。五段长文不在两个模型的候选并集：`long-a-010`、`long-a-013`、`long-a-019`、`long-a-026`、`long-b-025`。其中 beam 0–3 只能从模型内部生成更多后排变体，未找回这些答案；最高 beam 的长文引擎 P95 已约 104 ms。换言之，当前桥接回退之外还有真实模型覆盖缺口，继续加 beam 不能在 20 ms 预算内解决。
+
+该结果排除“只把 Setsuna 返回更多候选”作为完整方案；下一步若继续追求 90%，需要新的低延迟候选生成来源或训练/接入更适合整句语义的模型，并且必须单独测其端到端逐键成本。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
