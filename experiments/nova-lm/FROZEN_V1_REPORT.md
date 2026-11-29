@@ -230,3 +230,9 @@ beam 144 的 260 条提交与基线逐项一致：放大组句预算没有找回
 先用 `lua_translator@*smoke_translator` 验证接口：关键是模块名必须带 `*`，直接 `lua_translator@smoke_translator` 会报 `func type error expect function`；带 `*` 的返回函数可以工作。随后接入 `exact_translator.lua`，在 translator 层运行 all_codes、beam256/options64 的 DP，给前六整句候选质量 950000-i。
 
 隔离实际 Space 回放逐词派生 60 段仍为 **2/60**，因为 Rime 的原生 table translator 候选与这个 translator 的质量/segment 仍有更早的选择关系；同时每键最慢 P95 43.116ms、最大54.980ms、超20ms键31/1988，远高于原无模型延迟。该原型只在沙箱运行，未进入源码/默认 schema。Translator 接口本身已确认可用；下一步应让它独占目标 segment 或显式关闭冲突的原生 translator，再测质量排序，不能同时让两个 translator 抢同一段。
+
+## Translator 独占 segment 对照（不采用）
+
+隔离 schema 移除原生 `table_translator@sbzr`，只保留带 `*` 注册的 `lua_translator@*exact_translator`，让 exact DP 独占目标 segment。结果：60 条文章全量 Space 回放超过 180 秒超时；3 条 smoke 每条约 350–452ms，且首选仍是错误文本。原生 translator 竞争不是唯一问题：全量 exact DP 本身不可实时，且基础 DP 第一候选语言质量不足。
+
+该原型已撤回，未进入源码或日用。要达到可用性，必须把 exact DP 缩成受限、低延迟的 translator，并有独立语言排序；不能用全量 beam256/options64 直接替代原生 translator。
