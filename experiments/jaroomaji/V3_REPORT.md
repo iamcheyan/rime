@@ -416,6 +416,12 @@ v3 Rime 首测的可达上限如下：daily 首选 171/200、前六 192/200、�
 
 现有 `literary.tsv` 30 条文学长句在同步后的 Rime 基准上为 **16/30 首选**、前六也为 16/30。失败样本主要是未覆盖的长边界／助词组合和词义候选（例如「庭園の池のほとりに」「少しも笑ってはいないのだ」「大きな黒い星座の図」），不是简单词频问题。boundary holdout 的 13/13 不能外推到文学长句；后续应从这些失败中抽取可复用的名词＋助词＋短语边界，另取 holdout 验证，避免把整句文学句子直接写入词典。
 
+## 文学边界候选隔离回放
+
+将 8 条新抽取的可复用边界候选以 76,000 权重追加到隔离 user dictionary，重新编译后回放：文学集首选从原基线 **16/30** 变为 **17/30**，前六也为 17/30；boundary holdout 保持 **13/13**，无回退。
+
+收益只有 1 条，且文学集仍远低于 90%；这批边界候选没有证明能解决主要的整句语义错误。候选没有导入生产词典，后续需更大、独立的文学边界 holdout 才能判断是否值得保留。
+
 ## 本机复核材料
 
 `~/development/nova-ime/jp-bench/acceptance-v3-AYk9/` 包含 `source.jsonl`、`frozen/provenance.json`、`candidate-lock.json`、Rime 报告 `result-0.json` 以及 `offline-diphylleia.json`、`offline-cymbidium.json` 两份逐条输出。原始行和模型文件不加入 Git。冻结散列与上次门槛记录见 [RELEASE_GATE.md](RELEASE_GATE.md)。
