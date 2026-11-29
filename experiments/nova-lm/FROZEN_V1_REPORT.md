@@ -280,3 +280,7 @@ beam 144 的 260 条提交与基线逐项一致：放大组句预算没有找回
 检查 schema：整句长码由 `ascii_segmentor → matcher → abc_segmentor` 处理，speller 已 `max_code_length: 0` 且未设置 initials。隔离移除 `matcher`，让 ascii 输入尽量保持单段，再跑逐词派生 60 段：实际 Space 仍 **2/60**，逐键 P95 12.946ms，每句最慢键 P95 44.849ms、最大55.996ms、超20ms键29/1988。
 
 分段器不是当前瓶颈；移除 matcher 只增加延迟，没有改变提交。已恢复原 schema，不部署。
+
+## 原生 translator 参数最后对照（不采用）
+
+隔离分别改动 `sentence_over_completion`、`initial_quality`、`max_homographs`：三档逐词派生文章实际 Space 都是 **2/60**。全键 P95 13.015–13.250ms，每句最慢键 P95 41.998–50.721ms，均无准确率收益；参数只是改变候选供给/延迟，不能补完整码边路径。schema 已恢复。
