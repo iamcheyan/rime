@@ -1,0 +1,136 @@
+# Rime schema
+# encoding: utf-8
+
+__include: sbxlm.yaml:/prelude
+
+schema:
+  schema_id: sbzr
+  name: "声笔自然"
+  version: "11.0"
+  icon: "sbxlm.ico"
+  author:
+    - 戴石麟 <https://sbxlm.github.io>
+    - 蓝落萧 <https://tansongchen.com>
+  dependencies:
+    - sbyp
+    - bihua
+    - zhlf
+    - sbzr2
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [中文, 西文]
+  - name: ascii_punct
+    reset: 0
+    states: [。，, ．，]
+  - name: zh_trad
+    reset: 0
+    states: [简体, 繁体]
+  # 为了避免拥挤，不显示下面的状态
+  - name: pro_char
+    reset: 0
+  - name: auto_inline
+    reset: 1
+  - name: single_display
+    reset: 0
+  - name: show_es
+    reset: 1
+
+engine:
+  processors:
+    - lua_processor@*sbxlm.ascii_composer
+    - ascii_composer
+    - recognizer
+    - lua_processor@*sbxlm.key_binder
+    - key_binder
+    - lua_processor@*sbxlm.selector
+    - lua_processor@*sbxlm.popping
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - affix_segmentor@sbzdy
+    - affix_segmentor@bihua
+    - affix_segmentor@sbyp
+    - affix_segmentor@emoji
+    - affix_segmentor@zhlf
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - lua_translator@*sbxlm.auto_length
+    - table_translator@bihua
+    - script_translator@sbyp
+    - script_translator@emoji
+    - script_translator@zhlf
+    - lua_translator@*sbxlm.utils.datetime
+    - lua_translator@*sbxlm.utils.number
+    - lua_translator@*sbxlm.utils.calculator
+    - table_translator@sbzdy
+    - history_translator
+  filters:
+    - lua_filter@*sbxlm.hint
+    - reverse_lookup_filter@reverse_lookup
+    - simplifier
+    - uniquifier
+    - lua_filter@*sbxlm.select_key_to_comment
+    - lua_filter@*sbxlm.emoji_key
+
+speller:
+  alphabet: "bpmfdtnlgkhjqxzcsrywvaeiou;'BPMFDTNLGKHJQXZCSRYWV"
+  initials: "bpmfdtnlgkhjqxzcsrywv"
+  auto_clear: none
+  max_code_length: 6
+  algebra:
+    - derive/'//
+  popping:
+    __patch:
+      - sbxlm.yaml:/table_popping
+      - sbxlm.yaml:/basic_popping
+      - sbxlm.yaml:/zrxh_popping
+
+translator:
+  dictionary: sbzr
+  enable_user_dict: true
+  forced_selection: true
+  single_selection: true
+  enable_encoder: true
+  stop_change: false
+  delete_threshold: 2000
+  max_phrase_length: 5
+  disable_user_dict_for_patterns:
+    - "[bpmfdtnlgkhjqxzcsrywv][a-z]?[aeuio;']?"
+    - "[bpmfdtnlgkhjqxzcsrywv][a-z][bpmfdtnlgkhjqxzcsrywv]"
+
+extended:
+  dictionary: sbzr.extended
+  user_dictionary: "sbzr"
+  enable_user_dict: true
+
+punctuator:
+  import_preset: sbxlm
+
+recognizer:
+  import_preset: sbxlm
+
+key_binder:
+  import_preset: sbxlm
+
+reverse_lookup:
+  __include: sbxlm.yaml:/prelude/reverse_lookup
+  tags: [bihua, sbyp, zhlf]
+  dictionary: sbzr.extended
+
+menu:
+  page_size: 6
+  alternative_select_keys: "_23789"
+  alternative_select_labels: ["", "", "", "", "", ""]
+  alternative_select_patterns:
+    - "[bpmfdtnlgkhjqxzcsrywv][a-z]{3}[aeuio]*"
+  select_comment_pattern: "^[bpmfdtnlgkhjqxzcsrywv][a-z]{3}[aeuio]*$"

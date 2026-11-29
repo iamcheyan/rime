@@ -1,0 +1,199 @@
+{
+  "repository": "https://github.com/sbsrf/sbsrf",
+  "commit": "1fc45eb39f6064407325d2bcf22cd745791a4505",
+  "commit_url": "https://github.com/sbsrf/sbsrf/commit/1fc45eb39f6064407325d2bcf22cd745791a4505",
+  "copied_files": [
+    {
+      "path": "source/default.custom.yaml",
+      "bytes": 735,
+      "sha256": "251ef07170160fa97fb3ab678084765cd2a75fa021f74e76a681e9c4bdee740c",
+      "upstream_blob": "5d4c9a12910747f6aad93f1b87cf85154623e4a3"
+    },
+    {
+      "path": "source/lua/lib.lua",
+      "bytes": 24203,
+      "sha256": "e4e36b93431080a18e9e243f901e263cba6e424a919264ab35bb25b9f5d301e7",
+      "upstream_blob": "c22aad9cf1add6800c39b1a0c630d829d39f1b6b"
+    },
+    {
+      "path": "source/lua/sbxlm/ascii_composer.lua",
+      "bytes": 11229,
+      "sha256": "941336328db52905a09eede5c48521593f57b8354620c86cde1763f28457bc9a",
+      "upstream_blob": "f4f29c17ee5e6b341edb1cacb709fb2380b823ab"
+    },
+    {
+      "path": "source/lua/sbxlm/auto_length.lua",
+      "bytes": 41606,
+      "sha256": "6533506939164819ca55f147998d3a09d71cdc676ebb27cee7963f8913edaf10",
+      "upstream_blob": "8106ada55fd28267c154ebfac375d2d4679ff264"
+    },
+    {
+      "path": "source/lua/sbxlm/core.lua",
+      "bytes": 7330,
+      "sha256": "3b8422accd33a1988f31fd45fbb55458e8bb02eb14ed899c31709b8eb4d28d9c",
+      "upstream_blob": "b51a2df3df5bbbe5e0697c477597d9ba079bb25b"
+    },
+    {
+      "path": "source/lua/sbxlm/editor.lua",
+      "bytes": 7198,
+      "sha256": "7c05fcebb82a72ef4173506d8b8700b23c4a0e8f2ee7d412375495efe9b34237",
+      "upstream_blob": "5b177c03a39206ebb153a9f2bcbfd65c42524a2a"
+    },
+    {
+      "path": "source/lua/sbxlm/emoji_key.lua",
+      "bytes": 2924,
+      "sha256": "78625b2a6d884e51839f5f510337d6bea4e09b2a0b458d101b7f6367e974b123",
+      "upstream_blob": "37b970a082f7b1447eda8c7c888cb27aa5f788fc"
+    },
+    {
+      "path": "source/lua/sbxlm/fix.lua",
+      "bytes": 6204,
+      "sha256": "b5e8adcfe6d01a4b39e52b1413af69d51ef2eb6d5b85e97253bbdc88450a3b2e",
+      "upstream_blob": "0e08697b763c6fafbb131bb1c40e8218a77979b7"
+    },
+    {
+      "path": "source/lua/sbxlm/hint.lua",
+      "bytes": 23399,
+      "sha256": "291e0d3b57313f98a9a8af10a53815863d23455d85e971392658c4a7d66a68f8",
+      "upstream_blob": "742a69ff81d7a2fabf9727199da127b803a6ca3e"
+    },
+    {
+      "path": "source/lua/sbxlm/key_binder.lua",
+      "bytes": 9574,
+      "sha256": "decdf29c18d172acf2cd139d0e13be73b1a902a07296bae584904753b2e3467a",
+      "upstream_blob": "f0d7891b2e14c06b01c13add26064c60a463e669"
+    },
+    {
+      "path": "source/lua/sbxlm/lookup_filter.lua",
+      "bytes": 1940,
+      "sha256": "cf8d2d9a3c98a611bbe6f02f9018b4418535c57a9900b2a7fb9fcaaefb8fba9d",
+      "upstream_blob": "cd36a268b643211f37f20ec13788d2732a8c4965"
+    },
+    {
+      "path": "source/lua/sbxlm/popping.lua",
+      "bytes": 8037,
+      "sha256": "d4fdc8d18e3404f34a03de0ff3b02bface2e33f378911b883f29f7103b8bca22",
+      "upstream_blob": "8a7f2b064c2b5a0966d16f14e351a489d34d475f"
+    },
+    {
+      "path": "source/lua/sbxlm/postpone.lua",
+      "bytes": 4442,
+      "sha256": "c448922bbd3690515fd4c123ad191dc7f2b9809f26fd88c43a2a80e96b017dc9",
+      "upstream_blob": "2df619ec50838053324cde6a09b34f93cf78e169"
+    },
+    {
+      "path": "source/lua/sbxlm/radicals.lua",
+      "bytes": 2297,
+      "sha256": "9dc873da86f7dc280a5e1023f3e98b0f2548f5541b1677b20829ba77c025a434",
+      "upstream_blob": "6588d90338c846e44932eb5e06929e416733dce9"
+    },
+    {
+      "path": "source/lua/sbxlm/select_key_to_comment.lua",
+      "bytes": 3183,
+      "sha256": "fd5d2d1f72b72158a3857ae75273ec6c93f5dd8af2bc14955fe3552b61284fc2",
+      "upstream_blob": "3384b18b9db185c4244de6310d1a42eadd6123b1"
+    },
+    {
+      "path": "source/lua/sbxlm/selector.lua",
+      "bytes": 3799,
+      "sha256": "c1b4946b4ced2d4be13de88296ccf0605c7654eaaebc8b637e119078b1c435a1",
+      "upstream_blob": "178b8e0ae7aa72d65340c563088affc125c3112f"
+    },
+    {
+      "path": "source/lua/sbxlm/sp_editor.lua",
+      "bytes": 4477,
+      "sha256": "dd5808ca04f026c5eacf477673a9eae5a8c23e0e2bfdfc7eb2bb80768c7629e0",
+      "upstream_blob": "56491709f0d3146e3fea9782b84e13ce24e15759"
+    },
+    {
+      "path": "source/lua/sbxlm/stroke_filter.lua",
+      "bytes": 2456,
+      "sha256": "9d719a3fb22af7eaa85a88e24c863e8b27bcd5b00c52b8c8fcfbb0121c59aec5",
+      "upstream_blob": "808ee04356703187cdac8fd0778fa3fd1fbc5b1d"
+    },
+    {
+      "path": "source/lua/sbxlm/utils/calculator.lua",
+      "bytes": 8886,
+      "sha256": "42d52e78e8d7e4a5e455ea4f6c1bf9faec7bfdf834d0855563b6244856d1f347",
+      "upstream_blob": "c1b7bbcd9ad9d6d46171395fda30219ccd3072df"
+    },
+    {
+      "path": "source/lua/sbxlm/utils/datetime.lua",
+      "bytes": 14015,
+      "sha256": "1f62f13222c2af5d57350b113dafc588a38db38a9eb4d3ce4e3977b22837174e",
+      "upstream_blob": "e032f54109eb6c24b9134ef43d528d2697c094ea"
+    },
+    {
+      "path": "source/lua/sbxlm/utils/number.lua",
+      "bytes": 3178,
+      "sha256": "96bf9013810e74072e4b44a1c7080789ae4277be072a3e681d5803b68cd2aa0f",
+      "upstream_blob": "a9d465caccbf51d9977fa3fb3a8f2d6afb93e507"
+    },
+    {
+      "path": "source/sbhz.fixed.txt",
+      "bytes": 32584,
+      "sha256": "4135f60f56208fea44c0fcef38d88c6aacd9dbd1f93338083736c79cde8b2f22",
+      "upstream_blob": "7822a3d271b03f4cbdacf7224e843be7be3a6c07"
+    },
+    {
+      "path": "source/sbhz.schema.yaml",
+      "bytes": 2744,
+      "sha256": "094766fa01d0cc2d2a0859a6d33b0ac0f73a23d40584186b85c931920b3bd067",
+      "upstream_blob": "e32fc7673d94af592867379005dcfdcb8ec1007f"
+    },
+    {
+      "path": "source/sbpy.fixed.txt",
+      "bytes": 37569,
+      "sha256": "3370612cac50878a33992414323bdea61a1f953488e9f6650255ccaa7fc6c28a",
+      "upstream_blob": "6f003e6643bc2d0028578b1691b1ba0acec68675"
+    },
+    {
+      "path": "source/sbpy.schema.yaml",
+      "bytes": 8660,
+      "sha256": "c7284d0d2c9e9802dc7c4569350fb43022f20e07159a411849a1a97b892c9c37",
+      "upstream_blob": "b1ed5b0046126617625364bad6d9b07408989a0a"
+    },
+    {
+      "path": "source/sbxlm.yaml",
+      "bytes": 12142,
+      "sha256": "c5e40d02c48d87a4d5c28bc5f7783e82f8c99e98a0dbe69cd98e5ce0b979a7f7",
+      "upstream_blob": "87fd8f705f7d91b4445d5b988958193a8423cc2d"
+    },
+    {
+      "path": "source/sbzr.schema.yaml",
+      "bytes": 3194,
+      "sha256": "d14d1efb4db7a6216b9f35e1eea0ebafb7a71035b7a790ebe0c56bcda735deed",
+      "upstream_blob": "bc3119ba00dd259b26dfd778c49580bbe0658268"
+    },
+    {
+      "path": "source/sbzz.fixed.txt",
+      "bytes": 32575,
+      "sha256": "3d85ed718bd59b78a300a7df449e4a94bd203452b60c7a5ebe8cc0c3cb6b2458",
+      "upstream_blob": "fffab366fa987c4f95d49c49d20057da9571abb3"
+    },
+    {
+      "path": "source/sbzz.schema.yaml",
+      "bytes": 2747,
+      "sha256": "9fd92e06e0ba822a3836e139eb97d9ca9d9c89826d363eafd21e60cce73372d2",
+      "upstream_blob": "63d25461e51b080fee2358484fd03cd49072641f"
+    }
+  ],
+  "dictionary_dependencies_not_copied": [
+    {
+      "path": "sbxlm/sbpy.base.dict.yaml",
+      "bytes": 20148410
+    },
+    {
+      "path": "sbxlm/sbpy.ext.dict.yaml",
+      "bytes": 14603811
+    },
+    {
+      "path": "sbxlm/sbpy.tencent.dict.yaml",
+      "bytes": 17682836
+    },
+    {
+      "path": "sbxlm/sbpy.dict.yaml",
+      "bytes": 127251
+    }
+  ]
+}

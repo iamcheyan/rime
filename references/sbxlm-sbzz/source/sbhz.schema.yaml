@@ -1,0 +1,120 @@
+# Rime schema
+# encoding: utf-8
+
+__include: sbpy.schema.yaml:/
+
+schema:
+  schema_id: sbhz
+  name: 声笔鹤整
+  version: "11.0"
+  icon: "sbxlm.ico"
+  author:
+    - 戴石麟 <https://sbxlm.github.io>
+    - 蓝落萧 <https://tansongchen.com>
+  dependencies:
+    - sbpy
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [中文, 西文]
+  - name: ascii_punct
+    reset: 0
+    states: [。，, ．，]
+  - name: zh_trad
+    reset: 0
+    states: [简体, 繁体]
+  # 希望在同文里用下三角来隐藏键盘的可去掉下面两行的注释
+  #- options: [_key_Hide]
+  #  states: ["▼"]
+  # 为了避免拥挤，不显示下面的状态
+  - name: postpone
+    reset: 1
+  - options: [free, fixed, popping, mixed]
+    reset: 2
+  - name: is_hidden
+    reset: 1  # 1为隐藏：不提示第二页的固定字词
+  - name: auto_inline
+    reset: 1  # 首字母大写进入临时英文状态
+  - name: back_insert # 混合模式下的补码标识
+    reset: 0
+  - name: show_es
+    reset: 1
+
+engine:
+  __include: sbpy.schema.yaml:/engine
+  processors:
+    - lua_processor@*sbxlm.ascii_composer
+    - ascii_composer
+    - recognizer
+    - lua_processor@*sbxlm.key_binder
+    - key_binder
+    - lua_processor@*sbxlm.sp_editor
+    - lua_processor@*sbxlm.selector
+    - lua_processor@*sbxlm.popping
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+
+sbhz_algebra:
+  # 1. 执行双拼方案
+  - xform/(?<=[zcs])h//
+  - derive/\b([jqxy])u(?=\d)/$1v/
+  - xform/\b(?=[aoe])/V/
+  - xform/iu(?=\d)/Q/
+  - xform/ei(?=\d)/W/
+  - xform/uan(?=\d)|er(?=\d)/R/
+  - xform/[uv]e(?=\d)/T/
+  - xform/un(?=\d)/Y/
+  - xform/uo(?=\d)/O/
+  - xform/ie(?=\d)/P/
+  - xform/i?ong(?=\d)/S/
+  - xform/ing(?=\d)|uai(?=\d)/K/
+  - xform/ai(?=\d)/D/
+  - xform/en(?=\d)/F/
+  - xform/eng(?=\d)/G/
+  - xform/[iu]ang(?=\d)/L/
+  - xform/ang(?=\d)/H/
+  - xform/ian(?=\d)/M/
+  - xform/an(?=\d)/J/
+  - xform/ou(?=\d)/Z/
+  - xform/[iu]a(?=\d)/X/
+  - xform/iao(?=\d)/N/
+  - xform/ao(?=\d)/C/
+  - xform/ui(?=\d)/V/
+  - xform/in(?=\d)/B/
+  - xlit/QWRTYUIOPSDFGHJKLZXCVBNM/qwrtyuiopsdfghjklzxcvbnm/
+  # 2. 补笔画
+  - xlit/12345/eiuoa/
+  - xform/\b([a-z]{6})[aeiou]+/$1/
+
+speller:
+  __include: sbpy.schema.yaml:/speller
+  algebra:
+    __include: /sbhz_algebra
+    __append:
+      - derive/^([a-z]{2}).+$/$1/
+      - derive/^([a-z]{3}).+$/$1/
+
+  popping:
+    __patch:
+        - sbxlm.yaml:/basic_popping
+        - sbxlm.yaml:/zzhz_popping
+
+translator:
+  __include: sbpy.schema.yaml:/translator
+  prism: sbhz
+  fix_combination: true
+
+reverse_lookup:
+  __include: sbpy.schema.yaml:/reverse_lookup
+  comment_format:
+    __include: /sbhz_algebra
+
+key_binder:
+  bindings:
+    __patch: 
+      - sbxlm.yaml:/rime_key_bindings
+      - sbxlm.yaml:/zzhz_bindings
