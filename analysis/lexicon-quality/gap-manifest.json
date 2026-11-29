@@ -1,0 +1,35 @@
+{
+  "command": "python3 scripts/build_gap_highfreq.py --sources base.dict.yaml --ice-clone \"$ICE\" --encoder-audit \"$AUDIT/encoder-audit.json\" --stage1-snapshot \"$STAGE1\"",
+  "source": "base.dict.yaml",
+  "ice_commit": "927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6",
+  "ice_sha256": "c1f07daa4680a437a04169211e4a80b19923fd61cff322753d3ee98a7e1bffc8",
+  "input_sha256": {
+    "stage1_snapshot": "6bf30d1b15d41e16240e494389179e35fb28e4e709fcf5e2ca4b5bb13e0f200c",
+    "core_rank": "544e612791e20d788c5152cdb68e103d8b328b65f1c51ab1ed2c68a641db6088",
+    "missing_frozen": "b14e4c62b345c85127233d9dea14c05688e1b869b1a975bd8dcb80f878fa0dc7",
+    "base": "73a5727860af02f25a70a34da0c45271467f6c170139cab9766b95a3c4470485",
+    "encoder": "42be6d6aa12064ca1ebac39c16c95afad17e008ee686d9b2e621e9c42585173e",
+    "encoder_audit": "8cbe65fcc4eded0ea1d7d56f8e6c0f29b6b5830d27c1927252e0a300458df255"
+  },
+  "sha256": "05b3abfbc1bd05eeb52af81ae73b5bf828af273828ebccce6e70faf9e746d11b",
+  "rows": 3007,
+  "surfaces": 3003,
+  "threshold": 6720,
+  "eligible_before_cap": 3003,
+  "total_eligible_rows": 112939,
+  "skipped": {
+    "existing_surface": 353248,
+    "other_length_or_format": 77234,
+    "encode_failed": 2
+  },
+  "weight_range": [
+    6000,
+    7999
+  ],
+  "raw_weight_range": [
+    6720,
+    918340
+  ],
+  "formula": "6000 + round(1999 * (log1p(w)-log1p(lo))/(log1p(hi)-log1p(lo))); constant 6000 if hi == lo",
+  "frozen_encode_failed": []
+}
