@@ -18,6 +18,18 @@ end
 function M.init(env)
   sentence.init(env)
   local cfg = env.engine.schema.config
+  local switches = cfg:get_list('switches')
+  if switches then
+    for i = 0, switches.size - 1 do
+      local path = 'switches/@' .. i
+      if cfg:get_string(path .. '/name') == 'sbzr_nova_on' then
+        local label = cfg:get_string(path .. '/states/@1')
+        local name = label and label:match('^(.+) 开$')
+        if name then env.model_comment = '〔' .. name .. '〕' end
+        break
+      end
+    end
+  end
   env.chat_profile = cfg:get_string('sbzr_nova/profile') == 'chat_trial'
   local lib = cfg:get_string('sbzr_nova/library')
   local model = cfg:get_string('sbzr_nova/model')

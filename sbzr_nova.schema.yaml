@@ -9,7 +9,7 @@ schema:
 switches:
   - name: sbzr_nova_on
     reset: 1
-    states: [Nova关, Nova开]
+    states: [Nova GPT-2 v1 关, Nova GPT-2 v1 开]
   - name: ascii_mode
     reset: 0
     states: [中文, 西文]

@@ -45,7 +45,9 @@ if a.dictionary:
     clone = clone.replace('  dictionary: sbzr\n', '  dictionary: sbzr_nova\n  prism: sbzr_nova\n', 1).replace('  user_dict: sbzr\n', '  user_dict: sbzr_nova\n', 1)
 if a.library:
     clone = clone.replace('    - uniquifier\n', '    - uniquifier\n    - lua_filter@*sbzr_nova_rank\n', 1)
-    clone = clone.replace('switches:\n', 'switches:\n  - name: sbzr_nova_on\n    reset: 1\n    states: [Nova关, Nova开]\n', 1)
+    model_name = a.model.stem
+    states = json.dumps([f'{model_name} 关', f'{model_name} 开'], ensure_ascii=False)
+    clone = clone.replace('switches:\n', f'switches:\n  - name: sbzr_nova_on\n    reset: 1\n    states: {states}\n', 1)
     clone += f'\nsbzr_nova:\n  library: {json.dumps(str(a.library.resolve()), ensure_ascii=False)}\n  model: {json.dumps(str(a.model.resolve()), ensure_ascii=False)}\n'
     if a.profile:
         clone += f'  profile: {a.profile}\n'
