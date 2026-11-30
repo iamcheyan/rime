@@ -3,7 +3,14 @@ local M = {}
 local scorers = {}
 
 local function log_debug(...)
-  -- Disabled in production for high performance
+  local path = os.getenv('RIME_MODEL_DIAGNOSTIC_LOG')
+  if not path or path == '' then return end
+  local file = io.open(path, 'a')
+  if not file then return end
+  local parts = {}
+  for i = 1, select('#', ...) do parts[#parts + 1] = tostring(select(i, ...)) end
+  file:write(os.date('!%Y-%m-%dT%H:%M:%SZ'), '\t', table.concat(parts, '\t'), '\n')
+  file:close()
 end
 
 local ROMAJI_MAP = {
@@ -142,8 +149,8 @@ local function load_scorer()
           log_debug("load_scorer open:", tostring(open))
           if open then
             local ok, scorer = pcall(function() return open().load(root .. 'model.gguf', 4) end)
-            log_debug("load_scorer load ok:", tostring(ok), "scorer:", tostring(scorer))
-            if ok and scorer then scorers[key] = scorer end
+            log_debug(ok and scorer and 'model_load_ok' or 'model_load_failed', tostring(scorer))
+            if ok and scorer then scorers[key] = scorer; log_debug('scorer_ready') end
           end
         end
         return scorers[key] or nil
@@ -231,6 +238,7 @@ function M.func(input, env)
     env.scorer = load_scorer()
   end
   if not env.scorer then
+    log_debug('scorer_unavailable')
     for c in input:iter() do yield(c) end
     return
   end
@@ -291,11 +299,14 @@ function M.func(input, env)
 
   local ok, scores = pcall(env.scorer.score, env.scorer, M.current_history, reading, texts)
   if not ok or type(scores) ~= 'table' or #scores ~= #chosen.indexes then
-    log_debug("Score failed: ok=", tostring(ok), "err=", tostring(scores))
+    log_debug("score_failed", tostring(ok), tostring(scores))
     for _, c in ipairs(candidates) do yield(c) end
     return
   end
 
+  local score_values = {}
+  for i = 1, #scores do score_values[#score_values + 1] = tostring(scores[i]) end
+  log_debug('score_ok', 'candidates=' .. tostring(#texts), 'reading=' .. reading, table.concat(score_values, ','))
   local order = {}
   for i = 1, #chosen.indexes do order[i] = i end
   table.sort(order, function(a, b)

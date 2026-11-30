@@ -53,6 +53,7 @@ dist/
 *.so
 *.dylib
 *.exe
+!windows/artifacts/rime-model-smoke.exe
 *.out
 
 # ---- 日志 ----

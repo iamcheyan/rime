@@ -3,6 +3,12 @@ local M = {}
 local shared = {}
 local limit = 12
 local sentence = require('sbzr_nova_sentence')
+local function diag(env, message)
+  if not env.model_diagnostic then return end
+  local path = env.model_diagnostic
+  local file = io.open(path, 'a')
+  if file then file:write(os.date('!%Y-%m-%dT%H:%M:%SZ'), '\t', message, '\n'); file:close() end
+end
 local function eligible(c, n)
   if c.start ~= 0 or c._end ~= n or c.type == 'zdy' then return false end
   local chars = 0
@@ -31,6 +37,8 @@ function M.init(env)
     end
   end
   env.chat_profile = cfg:get_string('sbzr_nova/profile') == 'chat_trial'
+  env.model_diagnostic = os.getenv('RIME_MODEL_DIAGNOSTIC_LOG')
+  diag(env, 'filter_init')
   local lib = cfg:get_string('sbzr_nova/library')
   local model = cfg:get_string('sbzr_nova/model')
   local lua_host
@@ -47,20 +55,20 @@ function M.init(env)
       end
     end
   end
-  if not lib or not model then return end
+  if not lib or not model then diag(env, 'missing_runtime'); return end
   local threads = env.chat_profile and 6 or 4
   local key = lib .. '\0' .. model .. '\0' .. threads
   if shared[key] == nil then
     shared[key] = false
     -- Fcitx may load its Rime addon locally; publish its Lua symbols before opening our module.
-    if lua_host and lua_host ~= '' and not package.loadlib(lua_host, '*') then return end
-    local open = package.loadlib(lib, 'luaopen_sbzr_nova_native')
-    if open then
-      local ok, scorer = pcall(function() return open().load(model, threads) end)
-      if ok and scorer then shared[key] = scorer end
-    end
+    if lua_host and lua_host ~= '' and not package.loadlib(lua_host, '*') then diag(env, 'lua_host_load_failed\t' .. lua_host); return end
+    local open, open_error = package.loadlib(lib, 'luaopen_sbzr_nova_native')
+    if not open then diag(env, 'module_load_failed\t' .. tostring(open_error)); return end
+    local ok, scorer = pcall(function() return open().load(model, threads) end)
+    if ok and scorer then shared[key] = scorer; diag(env, 'model_load_ok\t' .. model) else diag(env, 'model_load_failed\t' .. tostring(scorer)) end
   end
   env.nova = shared[key]
+  diag(env, env.nova and 'scorer_ready' or 'scorer_unavailable')
 end
 
 M.fini = sentence.fini
@@ -92,7 +100,11 @@ function M.func(input, env)
     end
     if #texts > 1 then
       local ok, scores = pcall(env.nova.score, env.nova, texts)
+      if not ok then diag(env, 'score_failed\t' .. tostring(scores)) end
       if ok and type(scores) == 'table' then
+        local values = {}
+        for i = 1, #scores do values[#values + 1] = tostring(scores[i]) end
+        diag(env, 'score_ok\t' .. tostring(#texts) .. '\t' .. table.concat(values, ','))
         local best = 1
         for i = 2, #texts do
           if scores[i] and scores[best] and scores[i] > scores[best] then

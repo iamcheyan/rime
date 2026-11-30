@@ -31,6 +31,30 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 A machine policy may disallow this; do not change a managed policy.
 
+## Run a real model smoke test
+
+The diagnostic above checks files. To test the actual model path, run the bundled Rime smoke test. It loads the real Weasel `rime.dll`, initializes Rime with the real user/shared data directories, selects each schema, types a fixed Chinese or Japanese input, prints the first candidates, and commits with Space. With `RIME_MODEL_DIAGNOSTIC_LOG` set by the wrapper, the Lua filters also print `model_load_ok`, `scorer_ready`, `score_ok`, or the exact native-load/score error.
+
+```powershell
+.\windows\Test-RimeModels.ps1
+```
+
+For a retained log and explicit Weasel DLL:
+
+```powershell
+.\windows\Test-RimeModels.ps1 -WeaselDll 'C:\path\to\rime.dll' -KeepWorkDir
+```
+
+Interpretation:
+
+- `HOST_LOADED`, `SCHEMA_SELECTED`, candidates, and `SPACE_COMMIT` mean the embedded Rime smoke process ran successfully.
+- `model_load_ok` and `scorer_ready` mean the native module and GGUF were loaded by the Lua filter.
+- `score_ok` means the model was called for the fixed candidate batch.
+- `module_load_failed`, `model_load_failed`, `score_failed`, `scorer_unavailable`, or a non-zero exit code identify the failing stage. The full native error is printed after the tab.
+- A model being loaded does not guarantee that its score will change the first candidate; compare the printed off/on candidate lists and scores/log lines.
+
+The smoke test is a separate Rime process, not the already-running Weasel GUI process. It is intended to distinguish model/DLL/Rime failures from GUI deployment or schema-selection problems.
+
 ## Diagnose an installation that does not work
 
 Run the read-only diagnostic from the same repository directory. It does not download, copy, deploy, restart, or modify registry settings:
