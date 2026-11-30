@@ -512,6 +512,16 @@ if [ "$OS_TYPE" = "Darwin" ]; then
         
         # 既然找到了 Fcitx5，我们就标记部署成功（指指令下达或提示完成）
         DEPLOY_SUCCESS=true
+
+        DEPLOYER_BIN="$RIME_DIR/scripts/rime-deploy"
+        DEPLOYER_SRC="$RIME_DIR/scripts/rime-deploy.c"
+        if [ ! -x "$DEPLOYER_BIN" ] && [ -f "$DEPLOYER_SRC" ]; then
+            clang -O2 -o "$DEPLOYER_BIN" "$DEPLOYER_SRC" 2>/dev/null
+        fi
+        if [ -x "$DEPLOYER_BIN" ] && [ -f "$HOME/Library/fcitx5/lib/fcitx5/librime.so" ]; then
+            echo -e "${CYAN}Running rime-deploy to build schemas...${NC}"
+            "$DEPLOYER_BIN" "$HOME/Library/fcitx5/lib/fcitx5/librime.so" "$RIME_DIR" "$HOME/Library/fcitx5/share/rime-data"
+        fi
         
         echo -e "${YELLOW}Note: Fcitx5-macOS does not currently provide a CLI redeploy command${NC}"
         echo -e "${CYAN}Recommended steps:${NC}"

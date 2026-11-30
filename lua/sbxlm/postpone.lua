@@ -3,6 +3,7 @@
 -- 本过滤器记录码长较短时已出现在首选的字词，当码长较长时将这些字词后置，以便提高编码的利用效率
 
 local rime = require "lib"
+local inf = math.huge
 local this = {}
 
 ---@class PostponeEnv: Env

@@ -14,9 +14,9 @@ user.yaml
 #       不通过 git 分发；如确需备份请用 rime_dict_manager -s 导出
 *.userdb/
 dynamic_freq.local.txt
-# 顶层方案 userdb 导出（sbzr/sbzr_mix/jaroomaji/easy_en/pinyin 等）
+# 顶层方案 userdb 导出（sbzr/sbzr_pinyin/jaroomaji/easy_en/pinyin 等）
 /sbzr.txt
-/sbzr_mix.txt
+/sbzr_pinyin.txt
 /sbzr_nova.txt
 /jaroomaji.txt
 /easy_en.txt
@@ -29,6 +29,7 @@ dynamic_freq.userdb/
 /build/
 /sbzr-nova-local/
 /sbzr-japanese-local/
+scripts/rime-deploy
 
 # ---- jaroomaji 日语大词库（外部下载生成，不随仓库分发）----
 jaroomaji.user.dict.yaml

@@ -4,6 +4,7 @@
 local rime           = require "lib"
 local yield          = rime.yield
 local core           = require "sbxlm.core"
+local inf            = math.huge
 
 local this           = {}
 local kEncodedPrefix = "\x7fenc\x1f"
