@@ -1,0 +1,15 @@
+# Rime dictionary
+# 普通全拼词典入口：编译时导入同目录扩展表，供 sbzr_pinyin 方案查询。
+# 词条由 scripts/generate_sbzr_pinyin_dict.py 生成；不要手工编辑扩展表。
+---
+name: sbzr_pinyin
+version: "1.0"
+sort: by_weight
+use_preset_vocabulary: false
+columns:
+  - text
+  - code
+  - weight
+import_tables:
+  - sbzr.chrome.extension/dicts/sbzr_pinyin
+...
