@@ -45,7 +45,7 @@ def public_lexicon():
     directory = ROOT / 'sbzr.chrome.extension/dicts'
     for rel in re.findall(r'^  - (.+)$', block, re.M):
         table = rel.rsplit('/', 1)[-1]
-        if table.endswith(('.shortcut', '.userdb', '.userdb.full')):
+        if table.endswith(('.userdb', '.userdb.full')):
             continue
         path = directory / f'{table}.dict.yaml'
         if not path.is_file():
@@ -72,8 +72,28 @@ def public_lexicon():
 def generate(ice_dir: Path, output: Path):
     weights, abbreviations = public_lexicon()
     pronunciations: dict[tuple[str, str], int] = {}
+
+    char_entries = []
+    for filename in ('8105.dict.yaml', 'base.dict.yaml', 'ext.dict.yaml'):
+        p = ice_dir / filename
+        if not p.is_file():
+            continue
+        for cols in body(p):
+            if len(cols) >= 2 and len(cols[0]) == 1 and PINYIN.fullmatch(cols[1]):
+                try:
+                    w = int(cols[2]) if len(cols) > 2 else 0
+                except ValueError:
+                    w = 0
+                char_entries.append((cols[0], cols[1], w))
+    char_entries.sort(key=lambda x: x[2])
+    char_map = {c: py for c, py, _ in char_entries}
+
+    matched_words = set()
     for filename in TABLES:
-        for cols in body(ice_dir / filename):
+        p = ice_dir / filename
+        if not p.is_file():
+            continue
+        for cols in body(p):
             if len(cols) < 2:
                 continue
             text, pinyin = cols[:2]
@@ -83,6 +103,14 @@ def generate(ice_dir: Path, output: Path):
                 continue
             key = (text, pinyin)
             pronunciations[key] = weights[text]
+            matched_words.add(text)
+
+    # Synthesize full pinyin for any SBZR words not matched as an exact phrase in Rime Ice
+    for text, weight in weights.items():
+        if text not in matched_words:
+            if all(c in char_map for c in text):
+                py = ' '.join(char_map[c] for c in text)
+                pronunciations[(text, py)] = weight
 
     rows: dict[tuple[str, str], int] = dict(pronunciations)
     for key, weight in abbreviations.items():
@@ -122,14 +150,19 @@ def generate(ice_dir: Path, output: Path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--ice-clone', type=Path, required=True, help=f'Rime Ice checkout at {PIN}')
+    parser.add_argument('--ice-clone', type=Path, default=None, help=f'Rime Ice checkout at {PIN}')
+    parser.add_argument('--ice-dir', type=Path, default=ROOT / 'resource/rime_ice_dicts', help='Directory containing Rime Ice dict files')
     parser.add_argument('--out', type=Path, default=OUT)
     args = parser.parse_args()
-    import subprocess
-    commit = subprocess.check_output(['git', '-C', str(args.ice_clone), 'rev-parse', 'HEAD'], text=True).strip()
-    if commit != PIN:
-        raise ValueError(f'Rime Ice checkout must be pinned at {PIN}; got {commit}')
-    result = generate(args.ice_clone / 'cn_dicts', args.out)
+    if args.ice_clone:
+        import subprocess
+        commit = subprocess.check_output(['git', '-C', str(args.ice_clone), 'rev-parse', 'HEAD'], text=True).strip()
+        if commit != PIN:
+            raise ValueError(f'Rime Ice checkout must be pinned at {PIN}; got {commit}')
+        ice_dir = args.ice_clone / 'cn_dicts'
+    else:
+        ice_dir = args.ice_dir
+    result = generate(ice_dir, args.out)
     print(f'Pinyin rows={result[0]}; shared abbreviations={result[1]}; unique rows={result[2]}; public words={result[3]}')
 
 
