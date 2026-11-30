@@ -10,6 +10,7 @@
 | 特性 | 说明 |
 |------|------|
 | **声笔自然 (sbzr)** | 自然码双拼 + 顶功笔画，字词分离、自动上屏 |
+| **声笔自然·全拼** | 使用声笔自然词条的普通全拼方案，可与双拼快速切换 |
 | **中日英混输 (sbzr_mix)** | 中文、日语罗马字 (jaroomaji)、英文 (easy_en) 无缝切换 |
 | **Nova Editor** | Chrome 扩展词库编辑器，虚拟渲染支持数十万行大文件 |
 | **动态调频** | Lua 脚本 `dynamic_freq.lua` 实现用户习惯权重动态调整 |
@@ -32,6 +33,10 @@
 **多字词**：`字1声 + 字2声 + 字3声 + 末字声`（如：中华人民共和国 `zhgg`）
 
 > 详细编码规则见 [`documents/sbzr_encoding_rules.md`](documents/sbzr_encoding_rules.md)
+
+### 全拼与双拼切换
+
+在方案菜单中选择「声笔自然·全拼」或「声笔自然·双拼」，也可按 `Ctrl+Shift+P` 在两者之间切换。两套方案共享词条来源与权重；全拼视图也接受四字及以上词语的声笔共同缩写。F4 菜单中的日语、英文和混输方案保持独立。
 
 ### 混输模式 (sbzr_mix) — 实验方案
 
@@ -162,7 +167,7 @@ git push origin main
 ./scripts/install.sh --language english --dry-run
 ```
 
-- 中文选项安装 `sbzr`；日语选项安装 `jaroomaji`；英文选项安装独立的 `easy_en`；全部选项另加三语混输 `sbzr_mix`。
+- 中文选项安装 `sbzr` 双拼与 `sbzr_pinyin` 全拼；日语选项安装 `jaroomaji`；英文选项安装独立的 `easy_en`；全部选项另加三语混输 `sbzr_mix`。
 - 中文和日文模型默认安装；`--skip-model` 只装方案和词库。Windows 的 Weasel 目前没有可用的 Zenz 原生模型安装器；在 Windows 选择日语或全部时，脚本会在写入前说明，并要求显式使用 `--skip-model`。
 - 安装前先核对要写入的 Rime 用户目录。可用 `--frontend fcitx5|ibus|squirrel|weasel` 和 `--rime-dir PATH` 指定前端和目标；`--dry-run` 只列计划，不创建目录、不下载模型或更改文件。
 - `default.custom.yaml` 若已有内容，只向 `patch.schema_list` 追加选中的方案 ID。已有其他选项、热键与方案顺序不变；默认方案不会切换。已有同名但内容不同的方案/词库文件会让安装中止，不会覆盖。

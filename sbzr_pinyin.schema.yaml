@@ -1,0 +1,113 @@
+# 声笔自然词库的普通全拼输入视图
+schema:
+  schema_id: sbzr_pinyin
+  name: 声笔自然·全拼
+  version: "1.0"
+  dependencies:
+    - easy_en
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [中文, 西文]
+  - name: ascii_punct
+    reset: 0
+    states: [。，, ．，]
+  - name: zh_trad
+    reset: 0
+    states: [简体, 繁体]
+  - name: enable_en
+    reset: 1
+    states: [EN关, EN开]
+
+menu:
+  page_size: 6
+  select_keys: " 12345"
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - script_translator
+    - table_translator@easy_en
+    - history_translator
+    - echo_translator
+  filters:
+    - simplifier
+    - lua_filter@en_switch_filter
+    - uniquifier
+
+speller:
+  alphabet: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
+  delimiter: " '"
+  auto_select: false
+  max_code_length: 0
+  use_space: false
+
+translator:
+  dictionary: sbzr_pinyin
+  enable_user_dict: true
+  enable_sentence: false
+  enable_completion: false
+  user_dict: sbzr_pinyin
+  db_class: tabledb
+  initial_quality: 1000
+  enable_preedit: false
+
+easy_en:
+  dictionary: easy_en
+  user_dict: easy_en
+  db_class: tabledb
+  enable_user_dict: true
+  enable_sentence: false
+  enable_completion: true
+  enable_encoder: true
+  encode_commit_history: true
+  spelling_hints: 9
+  initial_quality: 900
+  comment_format:
+    - xform/^.+$//
+
+history_translator:
+  size: 1
+  initial_quality: 10000
+
+key_binder:
+  import_preset: default
+  bindings:
+    - { when: has_menu, accept: Tab, send: Down }
+    - { when: has_menu, accept: "Shift+Tab", send: Up }
+    - { when: has_menu, accept: Up, send: Page_Up }
+    - { when: has_menu, accept: Down, send: Page_Down }
+    - { when: has_menu, accept: comma, send: Page_Up }
+    - { when: has_menu, accept: period, send: Page_Down }
+    - { accept: "Control+Shift+p", select: sbzr, when: always }
+    - { accept: "Control+comma", select: sbzr, when: always }
+    - { accept: "Control+period", select: jaroomaji, when: always }
+    - { accept: "Shift+BackSpace", send: Escape, when: composing }
+
+punctuator:
+  import_preset: default
+
+recognizer:
+  import_preset: default
+  patterns:
+    uppercase: ''
+
+simplifier:
+  opencc_config: s2t.json
+  option_name: zh_trad

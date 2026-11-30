@@ -34,7 +34,7 @@ function this.func(translation, env)
   local len = 3
   if id == "sbpy" then
     len = 1
-  elseif id == "sbzz" or id == "sbhz" then
+  elseif id == "sbhz" then
     len = 2
   end
   ---@type Candidate

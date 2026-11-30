@@ -25,6 +25,7 @@ patch:
     - { when: has_menu, accept: bracketleft, send: Page_Up }
     - { when: has_menu, accept: bracketright, send: Page_Down }
     - { accept: "Control+comma", select: sbzr, when: always }
+    - { accept: "Control+Shift+p", select: sbzr_pinyin, when: always }
     - { accept: "Control+period", select: jaroomaji, when: always }
     - { accept: "Shift+BackSpace", send: Escape, when: composing }
 

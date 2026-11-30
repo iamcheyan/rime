@@ -28,8 +28,6 @@ function this.init(env)
 	if id == 'sbmx' then dict_name = 'sbxm' end
 	-- 声笔简拼和声笔拼音用声笔简码的简码
 	if (id == 'sbjp' or id == 'sbpy') then dict_name = 'sbjm' end
-	-- 声笔自整用声笔自然的简码
-	if id == 'sbzz' then dict_name = 'sbzr' end
 	-- 声笔鹤整用声笔小鹤的简码
 	if id == 'sbhz' then dict_name = 'sbxh' end
 	env.reverse = rime.ReverseLookup(dict_name)
