@@ -37,3 +37,7 @@ bash smoke.sh "$LAB/smoke" "$LAB/replay" "$RIME_SHARED" "$LAB/sbzr_nova_native.s
 - 模型不会补回排序前不存在的整句；实验版还没有跨上屏上下文、完整解码或异步推理。词表用现有主音派生规则，不能保证所有多音字在词中的实际读音；导入前应继续做同码和普通语句回放。
 
 Nova `tree_lm.h` 与模型由 Nova 项目提供（GPL-3.0）；权重和源码依赖不入仓。转换的词表注明万象来源（CC BY 4.0）。
+
+## 全拼回归测试
+
+`lua5.1 experiments/nova-lm/test_pinyin_router.lua` 在仓库根目录运行，不需要 Rime 或模型文件。它验证：奇数长度的全拼码会进入重排、全拼路径不调用双拼组句器、双拼仍拒绝奇数码。

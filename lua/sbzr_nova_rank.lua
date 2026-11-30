@@ -62,6 +62,9 @@ function M.init(env)
     end
   end
   env.chat_profile = cfg:get_string('sbzr_nova/profile') == 'chat_trial'
+  -- Full pinyin has variable-length codes, so the double-pinyin syllable
+  -- assumptions (even length, 2/4/6/8 chunking) must not apply there.
+  env.pinyin = cfg:get_bool('sbzr_nova/pinyin') or false
   env.history_option = 'sbzr_nova_on'
   env.commit_conn = env.engine.context.commit_notifier:connect(function(context)
     if not context:get_option(env.history_option) then
@@ -124,15 +127,26 @@ function M.func(input, env)
     M.current_history = ''
     contextual = false
   end
-  if not env.nova or not env.engine.context:get_option('sbzr_nova_on') or #code < 4 or #code % 2 ~= 0 or not code:match('^[a-z]+$') then
+  if not env.nova or not env.engine.context:get_option('sbzr_nova_on') or #code < 4 or not code:match('^[a-z]+$') then
+    for c in input:iter() do yield(c) end
+    return
+  end
+  if not env.pinyin and #code % 2 ~= 0 then
     for c in input:iter() do yield(c) end
     return
   end
   local first, positions, texts, seen = {}, {}, {}, {}
-  local long = #code >= 8 and #code % 2 == 0
+  -- The bounded decoder slices double-pinyin codes by syllable width, so it is
+  -- only used for the double-pinyin schema. Full pinyin relies on the
+  -- translator's own segmentation and only reranks the returned candidates.
+  local long = not env.pinyin and #code >= 8 and #code % 2 == 0
   local late_limit = env.chat_profile and 6 or 4
   local score_limit = long and (#code <= 16 and limit or late_limit) or limit
+  if env.pinyin then score_limit = math.min(score_limit, 4) end
   if contextual then score_limit = math.min(score_limit, 4) end
+  -- Full pinyin already requires whole-input coverage, so short results such as
+  -- 你好 (2 characters) are legitimate candidates and must not be filtered out.
+  local min_chars = env.pinyin and 1 or (contextual and 1 or 4)
   local per_shape = env.chat_profile and #code <= 12 and 3 or 2
   local function flush()
     if long and #texts > 0 then
@@ -149,9 +163,13 @@ function M.func(input, env)
       end
     end
     if #texts > 1 then
-      local scorer = contextual and env.nova.score_context or env.nova.score
+      -- Full pinyin always scores against the (possibly empty) prefix so short
+      -- whole-input words use the contextual path instead of the legacy
+      -- four-character one.
+      local use_context = contextual or env.pinyin
+      local scorer = use_context and env.nova.score_context or env.nova.score
       local ok, scores
-      if contextual then
+      if use_context then
         ok, scores = pcall(scorer, env.nova, texts, M.current_history)
       else
         ok, scores = pcall(scorer, env.nova, texts)
@@ -200,13 +218,13 @@ function M.func(input, env)
   for c in input:iter() do
     if passthrough then
       yield(c)
-    elseif (#first == 0 and not eligible(c, #code, contextual and 1 or 4)) or #first == limit then
+    elseif (#first == 0 and not eligible(c, #code, min_chars)) or #first == limit then
       flush()
       passthrough = true
       yield(c)
     else
       first[#first + 1] = c
-      if #texts < score_limit and eligible(c, #code, contextual and 1 or 4) and not seen[c.text] then
+      if #texts < score_limit and eligible(c, #code, min_chars) and not seen[c.text] then
         seen[c.text] = true
         positions[#positions + 1] = #first
         texts[#texts + 1] = c.text
