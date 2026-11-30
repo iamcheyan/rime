@@ -119,17 +119,19 @@ end
 
 function M.func(input, env)
   local code = env.engine.context.input
+  local pinyin = env.engine.schema.schema_id == 'sbzr_pinyin'
   local contextual = M.current_history ~= ''
   if os.time() - M.last_active_time > 4 then
     M.current_history = ''
     contextual = false
   end
-  if not env.nova or not env.engine.context:get_option('sbzr_nova_on') or #code < 4 or #code % 2 ~= 0 or not code:match('^[a-z]+$') then
+  local min_code = pinyin and 5 or 4
+  if not env.nova or not env.engine.context:get_option('sbzr_nova_on') or #code < min_code or (not pinyin and #code % 2 ~= 0) or not code:match('^[a-z]+$') then
     for c in input:iter() do yield(c) end
     return
   end
   local first, positions, texts, seen = {}, {}, {}, {}
-  local long = #code >= 8 and #code % 2 == 0
+  local long = not pinyin and #code >= 8 and #code % 2 == 0
   local late_limit = env.chat_profile and 6 or 4
   local score_limit = long and (#code <= 16 and limit or late_limit) or limit
   if contextual then score_limit = math.min(score_limit, 4) end
@@ -200,7 +202,7 @@ function M.func(input, env)
   for c in input:iter() do
     if passthrough then
       yield(c)
-    elseif (#first == 0 and not eligible(c, #code, contextual and 1 or 4)) or #first == limit then
+    elseif (not pinyin and #first == 0 and not eligible(c, #code, contextual and 1 or 4)) or #first == limit then
       flush()
       passthrough = true
       yield(c)

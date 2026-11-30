@@ -7,6 +7,9 @@ schema:
     - easy_en
 
 switches:
+  - name: sbzr_nova_on
+    reset: 1
+    states: [Nova 关, Nova 开]
   - name: ascii_mode
     reset: 0
     states: [中文, 西文]
@@ -50,6 +53,7 @@ engine:
     - simplifier
     - lua_filter@en_switch_filter
     - uniquifier
+    - lua_filter@*sbzr_nova_rank
 
 speller:
   alphabet: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -95,6 +99,7 @@ key_binder:
     - { when: has_menu, accept: Down, send: Page_Down }
     - { when: has_menu, accept: comma, send: Page_Up }
     - { when: has_menu, accept: period, send: Page_Down }
+    - { when: always, accept: "Control+Shift+F8", toggle: sbzr_nova_on }
     - { accept: "Control+Shift+p", select: sbzr, when: always }
     - { accept: "Control+comma", select: sbzr, when: always }
     - { accept: "Control+period", select: jaroomaji, when: always }
