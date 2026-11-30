@@ -14,9 +14,9 @@ user.yaml
 #       不通过 git 分发；如确需备份请用 rime_dict_manager -s 导出
 *.userdb/
 dynamic_freq.local.txt
-# 顶层方案 userdb 导出（sbzr/sbzr_mix/jaroomaji/easy_en/pinyin 等）
+# 顶层方案 userdb 导出（sbzr/sbzr_pinyin/jaroomaji/easy_en/pinyin 等）
 /sbzr.txt
-/sbzr_mix.txt
+/sbzr_pinyin.txt
 /sbzr_nova.txt
 /jaroomaji.txt
 /easy_en.txt
