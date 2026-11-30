@@ -18,10 +18,10 @@ class SelectiveInstallerTests(unittest.TestCase):
 
     def test_profiles_only_expose_selected_schemas(self):
         expected = {
-            'chinese': {'sbzr.schema.yaml', 'easy_en.schema.yaml'},
+            'chinese': {'sbzr.schema.yaml', 'sbzr_pinyin.schema.yaml', 'easy_en.schema.yaml'},
             'english': {'easy_en.schema.yaml'},
             'japanese': {'jaroomaji.schema.yaml', 'easy_en.schema.yaml'},
-            'all': {'sbzr.schema.yaml', 'easy_en.schema.yaml', 'jaroomaji.schema.yaml', 'sbzr_mix.schema.yaml'},
+            'all': {'sbzr.schema.yaml', 'sbzr_pinyin.schema.yaml', 'easy_en.schema.yaml', 'jaroomaji.schema.yaml', 'sbzr_mix.schema.yaml'},
         }
         for profile, schemas in expected.items():
             with self.subTest(profile=profile):

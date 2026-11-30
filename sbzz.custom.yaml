@@ -1,3 +1,0 @@
-# 声笔自整本地自定义补丁
-patch:
-  # 预留自定义补丁，基础配置与 easy_en 已直接内置在 sbzz.schema.yaml 中

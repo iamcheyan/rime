@@ -1,7 +1,7 @@
 # 输入方案定义：核心配置文件
 schema:
   schema_id: sbzr
-  name: "声笔自然"
+  name: "声笔自然·双拼"
   version: "0.5.3"
   dependencies:
     - easy_en
@@ -111,6 +111,7 @@ key_binder:
     - { when: has_menu, accept: comma, send: Page_Up }
     - { when: has_menu, accept: period, send: Page_Down }
     - { accept: "Control+comma", select: sbzr, when: always }
+    - { accept: "Control+Shift+p", select: sbzr_pinyin, when: always }
     - { accept: "Control+period", select: jaroomaji, when: always }
     - { accept: "Shift+BackSpace", send: Escape, when: composing }
 

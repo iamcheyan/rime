@@ -23,8 +23,8 @@ from urllib.error import URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = {
-    'all': ['sbzr', 'easy_en', 'jaroomaji', 'sbzr_mix'],
-    'chinese': ['sbzr'],
+    'all': ['sbzr', 'sbzr_pinyin', 'easy_en', 'jaroomaji', 'sbzr_mix'],
+    'chinese': ['sbzr', 'sbzr_pinyin'],
     'english': ['easy_en'],
     'japanese': ['jaroomaji'],
 }
@@ -231,7 +231,7 @@ def collect_bundle(schemas, tracked):
             raise ValueError(f'Conflicting staged files: {rel}')
         bundle[rel] = data
 
-    runtime_needed = bool(set(schemas) & {'sbzr', 'jaroomaji', 'sbzr_mix'})
+    runtime_needed = bool(set(schemas) & {'sbzr', 'sbzr_pinyin', 'jaroomaji', 'sbzr_mix'})
     module_names, rime_lua = lua_modules(schemas, tracked) if runtime_needed else (set(), b'')
     if runtime_needed:
         add('rime.lua', rime_lua)

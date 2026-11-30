@@ -1,18 +1,8 @@
-# Rime schema
-# encoding: utf-8
-#
-# 声笔自整 (sbzz) - 高性能纯净方案
-# 移除了对外部 sbpy 庞大拼音库的依赖，直接使用优化的 sbzz 专有基础词库与声笔编码
-# 预置单字三码，剔除全局正则派生以大幅压缩 Prism 索引体积与内存占用
-
+# 声笔自然词库的普通全拼输入视图
 schema:
-  schema_id: sbzz
-  name: "声笔自整"
+  schema_id: sbzr_pinyin
+  name: 声笔自然·全拼
   version: "1.0"
-  icon: "sbxlm.ico"
-  author:
-    - 戴石麟 <https://sbxlm.github.io>
-    - 蓝落萧 <https://tansongchen.com>
   dependencies:
     - easy_en
 
@@ -29,29 +19,16 @@ switches:
   - name: enable_en
     reset: 1
     states: [EN关, EN开]
-  - name: postpone
-    reset: 1
-  - options: [free, fixed, popping, mixed]
-    reset: 2
-  - name: is_hidden
-    reset: 1
-  - name: auto_inline
-    reset: 1
 
 menu:
   page_size: 6
-  alternative_select_keys: _23789
+  select_keys: " 12345"
 
 engine:
   processors:
-    - lua_processor@*sbxlm.ascii_composer
     - ascii_composer
     - recognizer
-    - lua_processor@*sbxlm.key_binder
     - key_binder
-    - lua_processor@*sbxlm.sp_editor
-    - lua_processor@*sbxlm.selector
-    - lua_processor@*sbxlm.popping
     - speller
     - punctuator
     - selector
@@ -65,43 +42,31 @@ engine:
     - fallback_segmentor
   translators:
     - punct_translator
-    - lua_translator@zdy_priority_translator
-    - table_translator
+    - script_translator
     - table_translator@easy_en
     - history_translator
     - echo_translator
   filters:
-    - lua_filter@*sbxlm.fix
-    - lua_filter@*sbxlm.postpone
     - simplifier
     - lua_filter@en_switch_filter
     - uniquifier
 
 speller:
-  alphabet: "zyxwvutsrqponmlkjihgfedcba;/'"
-  initials: "abcdefghijklmnopqrstuvwxyz"
+  alphabet: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
   delimiter: " '"
   auto_select: false
   max_code_length: 0
-  popping:
-    __patch:
-      - sbxlm.yaml:/basic_popping
-      - sbxlm.yaml:/zzhz_popping
+  use_space: false
 
 translator:
-  dictionary: sbzz
-  prism: sbzz
+  dictionary: sbzr_pinyin
   enable_user_dict: true
-  enable_sentence: true
+  enable_sentence: false
   enable_completion: false
-  sentence_over_completion: true
-  enable_encoder: true
-  encode_commit_history: true
-  encode_whole_phrase: true
-  max_phrase_length: 32
-  user_dict: sbzz
+  user_dict: sbzr_pinyin
   db_class: tabledb
   initial_quality: 1000
+  enable_preedit: false
 
 easy_en:
   dictionary: easy_en
@@ -122,19 +87,18 @@ history_translator:
   initial_quality: 10000
 
 key_binder:
+  import_preset: default
   bindings:
-    __patch:
-      - sbxlm.yaml:/rime_key_bindings
-      - sbxlm.yaml:/zzhz_bindings
-      - /extra_bindings
-
-extra_bindings:
-  __append:
+    - { when: has_menu, accept: Tab, send: Down }
+    - { when: has_menu, accept: "Shift+Tab", send: Up }
+    - { when: has_menu, accept: Up, send: Page_Up }
+    - { when: has_menu, accept: Down, send: Page_Down }
+    - { when: has_menu, accept: comma, send: Page_Up }
+    - { when: has_menu, accept: period, send: Page_Down }
+    - { accept: "Control+Shift+p", select: sbzr, when: always }
     - { accept: "Control+comma", select: sbzr, when: always }
     - { accept: "Control+period", select: jaroomaji, when: always }
     - { accept: "Shift+BackSpace", send: Escape, when: composing }
-    - { when: has_menu, accept: Tab, send: Down }
-    - { when: has_menu, accept: "Shift+Tab", send: Up }
 
 punctuator:
   import_preset: default
