@@ -1,5 +1,6 @@
 patch:
   schema_list:
+    - schema: sbzz
     - schema: sbzr
     - schema: sbzr_pinyin
     - schema: jaroomaji
@@ -14,7 +15,7 @@ patch:
     - Control+grave
     - Control+Shift+grave
     - F4
-  var/previously_selected_schema: sbzr
+  var/previously_selected_schema: sbzz
   ascii_composer:
     good_old_caps_lock: true
     switch_key:
