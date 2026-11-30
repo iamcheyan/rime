@@ -48,13 +48,12 @@ engine:
     - table_translator
     - lua_translator@learned_ascii_translator
     - lua_translator@shift_ascii_translator
+    - table_translator@easy_en_mix
     - script_translator@jp_mix
     - lua_translator@lower_ascii_translator
-    - table_translator@easy_en_mix
     - history_translator
   filters:
     - simplifier
-    - lua_filter@length_priority_filter
     - lua_filter@dynamic_freq_filter
     - lua_filter@en_switch_filter
     - uniquifier
@@ -72,7 +71,7 @@ translator:
   dictionary: sbzr
   enable_user_dict: true
   enable_sentence: true
-  enable_completion: true
+  enable_completion: false
   sentence_over_completion: true
   enable_encoder: true
   encode_whole_phrase: true
@@ -89,11 +88,11 @@ easy_en_mix:
   db_class: tabledb
   enable_user_dict: true
   enable_sentence: false
-  enable_completion: true
+  enable_completion: false
   enable_encoder: true
   encode_commit_history: true
   spelling_hints: 9
-  initial_quality: 900
+  initial_quality: 800
   comment_format:
     - xform/^.+$//
 
@@ -107,7 +106,7 @@ jp_mix:
   enable_user_dict: true
   enable_encoder: true
   encode_commit_history: true
-  enable_completion: true
+  enable_completion: false
   preedit_format:
     __include: jaroomaji.schema.yaml:/translator/preedit_format
 
