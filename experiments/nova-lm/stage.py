@@ -2,6 +2,7 @@
 """Prepare a fresh Rime sandbox without copying the user's mutable databases."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -30,8 +31,12 @@ for glob in ('*.schema.yaml', '*.custom.yaml', '*.dict.yaml'):
         shutil.copyfile(src, dst / src.name)
 for name in ('rime.lua', 'key_bindings.yaml', 'punctuation.yaml', 'symbols.yaml', 'pinyin.yaml'):
     shutil.copyfile(root / name, dst / name)
-for name in ('lua', 'opencc', 'sbzr.chrome.extension/dicts', 'sbzr.chrome.extension/dicts.jp', 'sbzr.chrome.extension/dicts.en'):
+for name in ('lua', 'opencc'):
     shutil.copytree(root / name, dst / name)
+for name in ('sbzr.chrome.extension/dicts', 'sbzr.chrome.extension/dicts.jp', 'sbzr.chrome.extension/dicts.en'):
+    # Public dictionaries are immutable in this sandbox; hardlinks avoid
+    # duplicating the multi-gigabyte tables on the test volume.
+    shutil.copytree(root / name, dst / name, copy_function=os.link)
 base_dict = dst / 'sbzr.dict.yaml'
 base_dict.write_text(base_dict.read_text().replace('  - sbzr_common34\n', '', 1).replace('  - sbzr_extra\n', '', 1))
 if a.dictionary:

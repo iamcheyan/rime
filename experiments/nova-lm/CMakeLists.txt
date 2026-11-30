@@ -61,4 +61,9 @@ EXPORTS
     COMMAND_ERROR_IS_FATAL ANY)
   target_link_libraries(sbzr_nova_native PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/rime-lua.lib")
 endif()
+add_executable(nova_context_probe context_probe.cc)
+target_compile_features(nova_context_probe PRIVATE cxx_std_17)
+target_include_directories(nova_context_probe PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${GGML_SOURCE}/include")
+target_link_libraries(nova_context_probe PRIVATE ggml Threads::Threads)
+
 install(TARGETS sbzr_nova_native LIBRARY DESTINATION lib RUNTIME DESTINATION lib)

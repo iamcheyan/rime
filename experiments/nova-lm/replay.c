@@ -28,8 +28,8 @@ int main(int argc, char **argv) {
     if (errno || end == refresh || *end || refresh_ms < 1 || refresh_ms > 1000) return 2;
   }
   RIME_STRUCT(RimeTraits, traits);
-  const char *modules[] = {"default", "lua", NULL};
-  const char *grammar_modules[] = {"default", "lua", "octagram", NULL};
+  const char *modules[] = {"default", "plugins", "lua", NULL};
+  const char *grammar_modules[] = {"default", "plugins", "lua", "octagram", NULL};
   traits.modules = getenv("RIME_REPLAY_OCTAGRAM") ? grammar_modules : modules;
   traits.user_data_dir = argv[1];
   traits.shared_data_dir = argv[2];
