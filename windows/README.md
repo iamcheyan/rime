@@ -31,6 +31,31 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 A machine policy may disallow this; do not change a managed policy.
 
+## Diagnose an installation that does not work
+
+Run the read-only diagnostic from the same repository directory. It does not download, copy, deploy, restart, or modify registry settings:
+
+```powershell
+.\windows\Diagnose-RimeModels.ps1
+.\windows\Diagnose-RimeModels.ps1 -Json > rime-model-diagnostic.json
+```
+
+The report checks the Rime user directory, x64 architecture, Lua 5.4 exports from Weasel `rime.dll`, model SHA-256 values, `runtime.txt`, native DLL entry points, bundled runtime DLLs, and readable Rime logs. A non-zero exit code means at least one required check failed. If registry discovery cannot find `rime.dll`, pass it explicitly:
+
+```powershell
+.\windows\Diagnose-RimeModels.ps1 -WeaselDll 'C:\path\to\rime.dll'
+```
+
+Interpret the first failure rather than reinstalling blindly:
+
+- **Rime user directory / runtime manifest**: the model was installed into a different directory, or the manifest is missing/changed.
+- **model SHA-256**: the download is incomplete or was replaced; run the matching installer again.
+- **x64 / Lua 5.4 exports**: the installed Weasel build is not compatible with these x64 Lua 5.4 modules.
+- **native DLL entry / runtime DLL**: the packaged module is missing or corrupted.
+- **all file checks pass but typing is unchanged**: deploy from the Weasel tray menu, confirm the matching schema and hotkey, then compare the same candidate with the model off and on. The diagnostic cannot prove inference from a switch state alone, and the current package still lacks Windows real-machine acceptance.
+
+The diagnostic is intentionally read-only. Save the `-Json` output when reporting a problem, but redact user names and local paths if sharing it publicly.
+
 ## Install Chinese Nova
 
 Run the dry run and package self-test first, then install Nova v1:
