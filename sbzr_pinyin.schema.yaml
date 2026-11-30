@@ -1,7 +1,7 @@
 # 声笔自然词库的普通全拼输入视图
 schema:
   schema_id: sbzr_pinyin
-  name: 声笔自然·全拼
+  name: 全拼
   version: "1.0"
   dependencies:
     - easy_en
