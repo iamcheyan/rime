@@ -3,7 +3,7 @@ local M = {}
 local shared = {}
 local limit = 12
 local sentence = require('sbzr_nova_sentence')
-local function eligible(c, n)
+local function eligible(c, n, min_chars)
   if c.start ~= 0 or c._end ~= n or c.type == 'zdy' then return false end
   local chars = 0
   for ch in c.text:gmatch('[\228-\233][\128-\191][\128-\191]') do
@@ -12,7 +12,38 @@ local function eligible(c, n)
     if cp < 0x4e00 or cp > 0x9fff then return false end
     chars = chars + 1
   end
-  return chars >= 4 and chars <= 32 and chars * 3 == #c.text
+  return chars >= (min_chars or 4) and chars <= 32 and chars * 3 == #c.text
+end
+
+M.current_history = ''
+M.last_active_time = os.time()
+
+local function trim_history(text)
+  if #text > 36 then text = text:sub(#text - 35) end
+  while #text > 0 and text:byte(1) >= 0x80 and text:byte(1) <= 0xbf do
+    text = text:sub(2)
+  end
+  return text
+end
+
+local function remember_commit(text)
+  local boundary = 0
+  for _, mark in ipairs({'。', '！', '？', '!', '?', '\n', '\r', '、', ',', '，', '；', ';', '：', ':', ' '}) do
+    local from = 1
+    while true do
+      local first, last = text:find(mark, from, true)
+      if not first then break end
+      if last > boundary then boundary = last end
+      from = last + 1
+    end
+  end
+  if boundary > 0 then
+    M.current_history = text:sub(boundary + 1)
+  else
+    M.current_history = M.current_history .. text
+  end
+  M.current_history = trim_history(M.current_history)
+  M.last_active_time = os.time()
 end
 
 function M.init(env)
@@ -31,6 +62,22 @@ function M.init(env)
     end
   end
   env.chat_profile = cfg:get_string('sbzr_nova/profile') == 'chat_trial'
+  env.history_option = 'sbzr_nova_on'
+  env.commit_conn = env.engine.context.commit_notifier:connect(function(context)
+    if not context:get_option(env.history_option) then
+      M.current_history = ''
+      return
+    end
+    local text = context:get_commit_text()
+    if text and text ~= '' then
+      local now = os.time()
+      if now - M.last_active_time > 4 then M.current_history = '' end
+      remember_commit(text)
+    end
+  end)
+  env.option_conn = env.engine.context.option_update_notifier:connect(function(context, name)
+    if name == env.history_option and not context:get_option(name) then M.current_history = '' end
+  end)
   local lib = cfg:get_string('sbzr_nova/library')
   local model = cfg:get_string('sbzr_nova/model')
   local lua_host
@@ -56,17 +103,27 @@ function M.init(env)
     if lua_host and lua_host ~= '' and not package.loadlib(lua_host, '*') then return end
     local open = package.loadlib(lib, 'luaopen_sbzr_nova_native')
     if open then
-      local ok, scorer = pcall(function() return open().load(model, threads) end)
+      local ok, scorer = pcall(function() return open().load(model, threads, true) end)
       if ok and scorer then shared[key] = scorer end
     end
   end
   env.nova = shared[key]
 end
 
-M.fini = sentence.fini
+function M.fini(env)
+  if env.commit_conn then env.commit_conn:disconnect() end
+  if env.option_conn then env.option_conn:disconnect() end
+  M.current_history = ''
+  sentence.fini(env)
+end
 
 function M.func(input, env)
   local code = env.engine.context.input
+  local contextual = M.current_history ~= ''
+  if os.time() - M.last_active_time > 4 then
+    M.current_history = ''
+    contextual = false
+  end
   if not env.nova or not env.engine.context:get_option('sbzr_nova_on') or #code < 4 or #code % 2 ~= 0 or not code:match('^[a-z]+$') then
     for c in input:iter() do yield(c) end
     return
@@ -75,6 +132,7 @@ function M.func(input, env)
   local long = #code >= 8 and #code % 2 == 0
   local late_limit = env.chat_profile and 6 or 4
   local score_limit = long and (#code <= 16 and limit or late_limit) or limit
+  if contextual then score_limit = math.min(score_limit, 4) end
   local per_shape = env.chat_profile and #code <= 12 and 3 or 2
   local function flush()
     if long and #texts > 0 then
@@ -91,7 +149,13 @@ function M.func(input, env)
       end
     end
     if #texts > 1 then
-      local ok, scores = pcall(env.nova.score, env.nova, texts)
+      local scorer = contextual and env.nova.score_context or env.nova.score
+      local ok, scores
+      if contextual then
+        ok, scores = pcall(scorer, env.nova, texts, M.current_history)
+      else
+        ok, scores = pcall(scorer, env.nova, texts)
+      end
       if ok and type(scores) == 'table' then
         local best = 1
         for i = 2, #texts do
@@ -136,13 +200,13 @@ function M.func(input, env)
   for c in input:iter() do
     if passthrough then
       yield(c)
-    elseif (#first == 0 and not eligible(c, #code)) or #first == limit then
+    elseif (#first == 0 and not eligible(c, #code, contextual and 1 or 4)) or #first == limit then
       flush()
       passthrough = true
       yield(c)
     else
       first[#first + 1] = c
-      if #texts < score_limit and eligible(c, #code) and not seen[c.text] then
+      if #texts < score_limit and eligible(c, #code, contextual and 1 or 4) and not seen[c.text] then
         seen[c.text] = true
         positions[#positions + 1] = #first
         texts[#texts + 1] = c.text

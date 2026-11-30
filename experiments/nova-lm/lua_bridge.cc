@@ -24,6 +24,7 @@ struct Scorer {
   std::future<std::vector<double>> pending;
   std::thread worker;
   Batch pending_inputs;
+  size_t pending_prefix = 0;
   std::map<Batch, std::vector<double>> cache;
   size_t calls = 0, hits = 0, busy_skips = 0, timeouts = 0, launched = 0;
   void remember(const Batch &inputs, const std::vector<double> &scores) {
@@ -32,7 +33,7 @@ struct Scorer {
     cache[inputs] = scores;
   }
   ~Scorer() { if (worker.joinable()) worker.join(); }
-  std::vector<double> evaluate(const Batch &inputs);
+  std::vector<double> evaluate(const Batch &inputs, size_t prefix_length);
   bool load(const char *path, int threads) {
     if (!lm.load(path, threads, 512)) return false;
     int i = 0;
@@ -65,13 +66,32 @@ int load(lua_State *L) {
   lua_pushnil(L);
   return 1;
 }
-int score_impl(lua_State *L, bool bounded) {
+int score_impl(lua_State *L, bool bounded, bool contextual = false) {
   auto h = static_cast<Holder>(luaL_checkudata(L, 1, tag));
-  luaL_checktype(L, 2, LUA_TTABLE);
-  const auto count = lua_rawlen(L, 2);
-  const auto wait_ms = bounded ? luaL_checkinteger(L, 3) : 0;
-  if (bounded && (wait_ms < 1 || wait_ms > 16)) return 0;
+  const int table_arg = 2;
+  luaL_checktype(L, table_arg, LUA_TTABLE);
+  const auto count = lua_rawlen(L, table_arg);
+  const auto wait_ms = bounded ? luaL_checkinteger(L, contextual ? 4 : 3) : 0;
   if (!*h || count < 2 || count > 12) return 0;
+  std::vector<int> prefix;
+  if (contextual) {
+    size_t n = 0;
+    const char *context = luaL_checklstring(L, 3, &n);
+    if (n > 96) return 0;
+    for (size_t at = 0; at < n;) {
+      const unsigned char lead = static_cast<unsigned char>(context[at]);
+      const size_t width = lead < 0x80 ? 1 : (lead & 0xe0) == 0xc0 ? 2 :
+                           (lead & 0xf0) == 0xe0 ? 3 : (lead & 0xf8) == 0xf0 ? 4 : 0;
+      if (!width || at + width > n) return 0;
+      for (size_t i = 1; i < width; ++i)
+        if ((static_cast<unsigned char>(context[at + i]) & 0xc0) != 0x80) return 0;
+      auto it = (*h)->ids.find(std::string(context + at, width));
+      if (it == (*h)->ids.end()) return 0;
+      prefix.push_back(it->second);
+      at += width;
+    }
+  }
+  if (bounded && (wait_ms < 1 || wait_ms > 16)) return 0;
   auto &s = **h;
   try {
     ++s.calls;
@@ -84,15 +104,18 @@ int score_impl(lua_State *L, bool bounded) {
     Scorer::Batch inputs;
     size_t required_nodes = 1;
     for (size_t i = 1; i <= count; ++i) {
-      lua_rawgeti(L, 2, i);
+      lua_rawgeti(L, table_arg, i);
       size_t n = 0;
       const char *text = lua_tolstring(L, -1, &n);
-      if (!text || n < 12 || n > 195 || n % 3) return 0;
+      if (!text || n == 0 || n > 195 || n % 3) return 0;
+      // Contextual scoring permits short candidates, but the complete prompt
+      // must contain at least four characters, as required by the Nova head.
+      if (prefix.size() + n / 3 < 4) return 0;
       // The model tree has 512 cells. Reject the whole batch before touching
       // it if even the conservative no-sharing bound exceeds capacity.
-      required_nodes += n / 3 - 1;
+      required_nodes += prefix.size() + n / 3 - 1;
       if (required_nodes > 512) return 0;
-      auto &ids = inputs.emplace_back();
+      auto &ids = inputs.emplace_back(prefix);
       for (size_t at = 0; at < n; at += 3) {
         auto it = s.ids.find(std::string(text + at, 3));
         if (it == s.ids.end()) return 0; // no unknown-token promotion
@@ -112,7 +135,9 @@ int score_impl(lua_State *L, bool bounded) {
       ++s.launched;
       s.pending_inputs = inputs;
       const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(wait_ms);
-      std::packaged_task<std::vector<double>()> task([&s, batch = std::move(inputs)] { return s.evaluate(batch); });
+      s.pending_prefix = contextual ? prefix.size() : 0;
+      const auto prefix_length = s.pending_prefix;
+      std::packaged_task<std::vector<double>()> task([&s, batch = std::move(inputs), prefix_length] { return s.evaluate(batch, prefix_length); });
       s.pending = task.get_future();
       s.worker = std::thread(std::move(task));
       if (s.pending.wait_until(deadline) != std::future_status::ready) { ++s.timeouts; return 0; }
@@ -124,7 +149,7 @@ int score_impl(lua_State *L, bool bounded) {
       if (late) { ++s.timeouts; return 0; }
     } else {
       ++s.launched;
-      scores = s.evaluate(inputs);
+      scores = s.evaluate(inputs, contextual ? prefix.size() : 0);
       s.remember(inputs, scores);
     }
     if (scores.size() != count) return 0;
@@ -149,8 +174,9 @@ int stats(lua_State *L) {
 
 int score(lua_State *L) { return score_impl(L, false); }
 int score_bounded(lua_State *L) { return score_impl(L, true); }
+int score_context(lua_State *L) { return score_impl(L, false, true); }
 
-std::vector<double> Scorer::evaluate(const Batch &inputs) {
+std::vector<double> Scorer::evaluate(const Batch &inputs, size_t prefix_length) {
     size_t reserve = 0;
     for (const auto &ids : inputs) reserve += ids.size() - 1;
     if (!reuse_prefix || lm.size() + reserve + 1 > 512) {
@@ -179,9 +205,9 @@ std::vector<double> Scorer::evaluate(const Batch &inputs) {
     std::vector<double> scores;
     for (size_t i = 0; i < inputs.size(); ++i) {
       double sum = 0;
-      for (size_t j = 0; j < inputs[i].size(); ++j) sum += lm.logp(parents[i][j], inputs[i][j]);
+      for (size_t j = prefix_length; j < inputs[i].size(); ++j) sum += lm.logp(parents[i][j], inputs[i][j]);
       if (!std::isfinite(sum)) return {};
-      scores.push_back(sum / inputs[i].size());
+      scores.push_back(sum / (inputs[i].size() - prefix_length));
     }
     return scores;
 }
@@ -201,6 +227,8 @@ int luaopen_sbzr_nova_native(lua_State *L) {
     lua_setfield(L, -2, "score");
     lua_pushcfunction(L, score_bounded);
     lua_setfield(L, -2, "score_bounded");
+    lua_pushcfunction(L, score_context);
+    lua_setfield(L, -2, "score_context");
     lua_pushcfunction(L, stats);
     lua_setfield(L, -2, "stats");
   }
