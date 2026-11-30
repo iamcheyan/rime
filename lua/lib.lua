@@ -7,6 +7,7 @@
 ---- *librime-lua* 類型定義: [src/types.cc](https://github.com/hchunhui/librime-lua/blob/master/src/types.cc)
 ---- *librime* 類型定義: [src/rime](https://github.com/rime/librime/tree/master/src/rime)
 local rime = {}
+inf = math.huge
 
 -- 暫時不清楚的類型定義爲 `unknown`,
 -- 不清楚的方法定義爲 `function`,
