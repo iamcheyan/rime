@@ -13,6 +13,24 @@ local function log_debug(...)
   file:close()
 end
 
+local function path_join(dir, name)
+  if dir:sub(-1) == '/' or dir:sub(-1) == '\\' then return dir .. name end
+  return dir .. '/' .. name
+end
+
+local function preload_runtime(dir)
+  -- Windows does not search the directory of a DLL loaded by package.loadlib.
+  -- Pin the adjacent LLVM-MinGW runtimes before opening the Zenz module.
+  for _, name in ipairs({'libc++.dll', 'libunwind.dll'}) do
+    local path = path_join(dir, name)
+    local probe = io.open(path, 'rb')
+    if probe then
+      probe:close()
+      pcall(package.loadlib, path, '*')
+    end
+  end
+end
+
 local ROMAJI_MAP = {
   kya="キャ", kyu="キュ", kye="キェ", kyo="キョ",
   sha="シャ", shu="シュ", she="シェ", sho="ショ", sya="シャ", syu="シュ", sye="シェ", syo="ショ",
@@ -142,6 +160,7 @@ local function load_scorer()
         local key = root .. module .. '\0' .. root .. 'model.gguf'
         if scorers[key] == nil then
           scorers[key] = false
+          preload_runtime(root)
           if host and host ~= '' then
             pcall(package.loadlib, host, '*')
           end

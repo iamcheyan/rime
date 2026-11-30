@@ -9,6 +9,26 @@ local function diag(env, message)
   local file = io.open(path, 'a')
   if file then file:write(os.date('!%Y-%m-%dT%H:%M:%SZ'), '\t', message, '\n'); file:close() end
 end
+local function path_join(dir, name)
+  if dir:sub(-1) == '/' or dir:sub(-1) == '\\' then return dir .. name end
+  return dir .. '/' .. name
+end
+
+local function preload_runtime(dir, report)
+  -- Windows does not search the directory of a DLL loaded by package.loadlib.
+  -- Pin the adjacent LLVM-MinGW runtimes before opening our native module.
+  for _, name in ipairs({'libc++.dll', 'libunwind.dll'}) do
+    local path = path_join(dir, name)
+    local probe = io.open(path, 'rb')
+    if probe then
+      probe:close()
+      local ok, result = pcall(package.loadlib, path, '*')
+      if not ok or not result then report('runtime_load_failed\t' .. path .. '\t' .. tostring(result))
+      else report('runtime_load_ok\t' .. path) end
+    end
+  end
+end
+
 local function eligible(c, n)
   if c.start ~= 0 or c._end ~= n or c.type == 'zdy' then return false end
   local chars = 0
@@ -56,6 +76,8 @@ function M.init(env)
     end
   end
   if not lib or not model then diag(env, 'missing_runtime'); return end
+  local module_dir = lib:match('^(.*)[/\\][^/\\]+$')
+  if module_dir then preload_runtime(module_dir, function(message) diag(env, message) end) end
   local threads = env.chat_profile and 6 or 4
   local key = lib .. '\0' .. model .. '\0' .. threads
   if shared[key] == nil then

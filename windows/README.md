@@ -9,7 +9,7 @@ This branch provides two independent PowerShell installers: [Install-NovaModel.p
 - A normal, non-elevated Windows user session, PowerShell 5.1 or later, and internet access to the model hosts.
 - About 182 MiB for both GGUF models, plus about 9 MiB for native modules and their LLVM runtime DLLs. No compiler, API key, or discrete GPU is needed.
 
-The current package is x64 only. It imports Lua functions from the host `rime.dll` and ships `libc++.dll` and `libunwind.dll` beside each module. **The exact Weasel/Lua ABI and candidate ranking have not yet been accepted on a Windows machine.** A passing preflight or a successful file copy is not proof that Weasel loaded the model.
+The current package is x64 only. It imports Lua functions from the host `rime.dll` and ships `libc++.dll` and `libunwind.dll` beside each module. The Lua filters now preload those adjacent runtime DLLs before calling `package.loadlib` for the native model module; this is required because Windows does not reliably search the directory of a DLL loaded by Lua. **The exact Weasel/Lua ABI and candidate ranking have not yet been accepted on a Windows machine.** A passing preflight or a successful file copy is not proof that Weasel loaded the model.
 
 The scripts support the standard `%APPDATA%\Rime` user directory (or the same path declared by HKCU `RimeUserDir`). They refuse elevated sessions, unexpected existing files, missing Lua exports, and other `RimeUserDir` locations. They write model caches under `%LOCALAPPDATA%\Triweave\RimeModels` and runtime files below `%APPDATA%\Rime`. They never write HKLM or Program Files, run an elevated installer, deploy Rime, or restart Weasel.
 
