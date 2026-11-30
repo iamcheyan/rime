@@ -3,7 +3,7 @@
 
 schema:
   schema_id: easy_en
-  name: Easy English
+  name: 英文
   version: "0.10.1"
   author:
     - Patrick <ipatrickmac@gmail.com>

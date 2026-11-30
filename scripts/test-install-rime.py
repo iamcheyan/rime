@@ -21,7 +21,7 @@ class SelectiveInstallerTests(unittest.TestCase):
             'chinese': {'sbzr.schema.yaml', 'sbzr_pinyin.schema.yaml', 'easy_en.schema.yaml'},
             'english': {'easy_en.schema.yaml'},
             'japanese': {'jaroomaji.schema.yaml', 'easy_en.schema.yaml'},
-            'all': {'sbzr.schema.yaml', 'sbzr_pinyin.schema.yaml', 'easy_en.schema.yaml', 'jaroomaji.schema.yaml'},
+            'all': {'sbzr.schema.yaml', 'sbzr_pinyin.schema.yaml', 'sbzr_mix.schema.yaml', 'easy_en.schema.yaml', 'jaroomaji.schema.yaml'},
         }
         for profile, schemas in expected.items():
             with self.subTest(profile=profile):

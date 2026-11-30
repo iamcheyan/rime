@@ -23,7 +23,7 @@ from urllib.error import URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = {
-    'all': ['sbzr', 'sbzr_pinyin', 'easy_en', 'jaroomaji', 'sbzr_mix'],
+    'all': ['sbzr', 'sbzr_pinyin', 'sbzr_mix', 'easy_en', 'jaroomaji'],
     'chinese': ['sbzr', 'sbzr_pinyin'],
     'english': ['easy_en'],
     'japanese': ['jaroomaji'],
@@ -499,8 +499,8 @@ def choose_language(value):
     if value: return aliases.get(value, value)
     if not sys.stdin.isatty():
         raise ValueError('Non-interactive use requires --language')
-    options = [('all','全部：中文 + English + 日本語 + 混输'), ('chinese','仅中文：声笔自然'),
-               ('english','仅英文：Easy English'), ('japanese','仅日语：日本語ローマ字')]
+    options = [('all','全部：双拼 + 全拼 + 日语 + 英文'), ('chinese','仅中文：双拼 + 全拼'),
+               ('english','仅英文'), ('japanese','仅日语')]
     print('选择安装内容：')
     for i, (_, label) in enumerate(options, 1): print(f'  {i}. {label}')
     answer = input('请输入 1–4 [1]: ').strip() or '1'
