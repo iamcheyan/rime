@@ -1,28 +1,65 @@
-# Windows user-level models for Weasel
+# Windows user-level model installers for Weasel
 
-This package installs prebuilt x64 modules for Nova and Japanese Zenzai plus the two pinned GGUF model files. It does not build on Windows and does not install or replace Weasel.
+This branch provides two independent PowerShell installers: [Install-NovaModel.ps1](Install-NovaModel.ps1) for Chinese Nova v1 and [Install-ZenzModel.ps1](Install-ZenzModel.ps1) for Japanese Zenzai v3.2. They use prebuilt x64 DLLs and do not compile native code on Windows.
 
-## Install and deploy
+## Requirements and limits
 
-From this directory, run in a normal (non-elevated) PowerShell session:
+- An existing **x64 Weasel installation**. Installing/registering Weasel itself may require an administrator; these scripts do not install or modify Weasel.
+- A Weasel `rime.dll` that exports the Lua 5.4 API functions used by these modules. The scripts read the installed Weasel registry path, or accept `-WeaselDll <path>`. They parse the PE export table, check the architecture and required Lua function exports, and check the bundled module entry point. These preflight checks are necessary, but do not prove full runtime ABI compatibility.
+- A normal, non-elevated Windows user session, PowerShell 5.1 or later, and internet access to the model hosts.
+- About 182 MiB for both GGUF models, plus about 9 MiB for native modules and their LLVM runtime DLLs. No compiler, API key, or discrete GPU is needed.
+
+The current package is x64 only. It imports Lua functions from the host `rime.dll` and ships `libc++.dll` and `libunwind.dll` beside each module. **The exact Weasel/Lua ABI and candidate ranking have not yet been accepted on a Windows machine.** A passing preflight or a successful file copy is not proof that Weasel loaded the model.
+
+The scripts support the standard `%APPDATA%\Rime` user directory (or the same path declared by HKCU `RimeUserDir`). They refuse elevated sessions, unexpected existing files, missing Lua exports, and other `RimeUserDir` locations. They write model caches under `%LOCALAPPDATA%\Triweave\RimeModels` and runtime files below `%APPDATA%\Rime`. They never write HKLM or Program Files, run an elevated installer, deploy Rime, or restart Weasel.
+
+## Install schemas and dictionaries
+
+Clone this branch, then open PowerShell in the repository directory. Python 3 and Git are needed for the schema installer:
 
 ```powershell
-.\Install-RimeModels.ps1 -DryRun
-.\Install-RimeModels.ps1 -SelfTest
-.\Install-RimeModels.ps1
+git clone --branch feature/windows-user-models https://github.com/iamcheyan/rime.git
+cd rime
+py -3 scripts/install-rime.py --frontend weasel --language all --skip-model --no-deploy
 ```
 
-The installer checks `HKCU\Software\Rime\Weasel\RimeUserDir`. If set, it must resolve to `%APPDATA%\Rime`; a different location is rejected rather than written. Modules, model files and their runtime manifests are installed only beneath `%APPDATA%\Rime\sbzr-nova-local` and `%APPDATA%\Rime\sbzr-japanese-local`. Verified download cache files are kept under `%LOCALAPPDATA%\Triweave\RimeModels`. Existing shortcut dictionaries and user data are not enumerated, replaced, or deleted. Existing model/module files with unexpected contents cause a refusal.
+This installs the schemas and dictionaries but skips model downloads. In the Weasel tray menu, choose **Deploy**. Choose `jaroomaji` for Japanese input. If PowerShell blocks a locally cloned script, a process-scoped policy can be used for this PowerShell window only:
 
-No deployment or restart is triggered. After installation, use **Deploy** from the Rime tray menu, or run the already-installed user-level `WeaselDeployer.exe /deploy` yourself. This package never invokes an admin Weasel installer, accesses HKLM, or writes to Program Files. `-SelfTest` exercises package copying in an automatically removed temporary directory and preserves a sentinel shortcut dictionary; it does not deploy.
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
 
-## Fixed models and runtime
+A machine policy may disallow this; do not change a managed policy.
 
-- Nova v1: `gpt2.gguf`, GitHub release URL, SHA-256 `b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3`.
-- Zenz v3.2 Small Q5_K_M: Hugging Face revision `ef3e66e3665fe6a19598e6578e9b88a994b647fd`, SHA-256 `29c223d4c23327b80fd13ebb5ab2555057a46317997d5da391584ffbef0db673`.
-- The PE modules import Lua functions from the host-provided `rime.dll`, and their PE import tables request `lua_newuserdatauv` (Lua 5.4 API). Weasel/Lua versions vary; compatibility with the target Weasel build is **not verified** and must be tested on the actual Windows machine. This package does not alter or replace system `rime.dll`.
-- Both modules import `libc++.dll` and `libunwind.dll`; matching x64 LLVM-MinGW runtime DLLs are shipped alongside each module. See `artifacts/LLVM-MINGW-LICENSE.TXT`.
+## Install Chinese Nova
 
-## Build evidence and acceptance boundary
+Run the dry run and package self-test first, then install Nova v1:
 
-The included DLLs are the existing x64 outputs from `/dev/shm/rime-windows-models-cache/build-{japanese,nova}-x64`. PE inspection confirms `rime.dll`, `KERNEL32.dll`, `ADVAPI32.dll`, `msvcrt.dll`, `libc++.dll`, and `libunwind.dll` dependencies; the Lua imports are delegated to `rime.dll`. We have no Windows host here: installer execution under PowerShell, Weasel deployment, actual imports and model behavior remain unaccepted until tested on Windows.
+```powershell
+.\windows\Install-NovaModel.ps1 -DryRun
+.\windows\Install-NovaModel.ps1 -SelfTest
+.\windows\Install-NovaModel.ps1
+```
+
+The installer downloads `gpt2.gguf`, verifies its pinned SHA-256, and places the model and hashed native module under `%APPDATA%\Rime\sbzr-nova-local`.
+
+## Install Japanese Zenzai
+
+Run the same checks for Zenzai v3.2 Small:
+
+```powershell
+.\windows\Install-ZenzModel.ps1 -DryRun
+.\windows\Install-ZenzModel.ps1 -SelfTest
+.\windows\Install-ZenzModel.ps1
+```
+
+The installer downloads the pinned `model.gguf`, verifies SHA-256, and installs it and the hashed native module under `%APPDATA%\Rime\sbzr-japanese-local`.
+
+After installing either or both models, choose **Deploy** from the Weasel tray menu. The scripts deliberately leave deployment to the user. In `sbzr`, use **Ctrl+Shift+F8** to toggle Nova. In `jaroomaji`, use **Ctrl+Shift+J** to toggle Zenz. Compare candidates with each model off and on; a visible switch state alone does not establish successful native loading or reranking.
+
+## Fixed model versions
+
+- Nova v1 `gpt2.gguf`: SHA-256 `b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3`.
+- Zenz v3.2 Small Q5_K_M `model.gguf`: revision `ef3e66e3665fe6a19598e6578e9b88a994b647fd`, SHA-256 `29c223d4c23327b80fd13ebb5ab2555057a46317997d5da391584ffbef0db673`.
+
+The DLLs and LLVM-MinGW runtime DLLs are versioned in `windows/artifacts/`. For reproducible source builds see `scripts/install-nova-model.py`, `scripts/install-japanese-gpt2.py`, and their pinned CMake configurations.
