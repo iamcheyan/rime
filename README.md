@@ -48,12 +48,14 @@
 
 ```
 .
-├── sbzr.schema.yaml              # 声笔自然主方案
+├── sbzr.schema.yaml              # 声笔自然·双拼
+├── sbzr_pinyin.schema.yaml       # 声笔自然·全拼
 ├── jaroomaji.schema.yaml         # 日语罗马字方案
 ├── easy_en.schema.yaml           # 英文输入方案
 ├── sbzr.custom.yaml              # 声笔自然本地补丁
 ├── default.custom.yaml           # 全局方案列表与快捷键
-├── sbzr.dict.yaml                # 主词典入口（import_tables 聚合）
+├── sbzr.dict.yaml                # 双拼主词典入口（import_tables 聚合）
+├── sbzr_pinyin.dict.yaml         # 全拼词典入口（导入 generated 表）
 ├── rime.lua                      # Lua 入口（注册各过滤器与翻译器，依赖 librime-lua）
 │
 ├── lua/
