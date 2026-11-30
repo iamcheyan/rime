@@ -29,6 +29,7 @@ dynamic_freq.userdb/
 /build/
 /sbzr-nova-local/
 /sbzr-japanese-local/
+scripts/rime-deploy
 
 # ---- jaroomaji 日语大词库（外部下载生成，不随仓库分发）----
 jaroomaji.user.dict.yaml
