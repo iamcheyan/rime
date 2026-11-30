@@ -7,6 +7,9 @@ schema:
     - easy_en
 
 switches:
+  - name: sbzr_nova_on
+    reset: 1
+    states: [GPT-2 关, GPT-2 开]
   - name: ascii_mode
     reset: 0
     states: [中文, 西文]
@@ -50,6 +53,7 @@ engine:
     - simplifier
     - lua_filter@en_switch_filter
     - uniquifier
+    - lua_filter@*sbzr_nova_rank
 
 speller:
   alphabet: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -95,6 +99,7 @@ key_binder:
     - { when: has_menu, accept: Down, send: Page_Down }
     - { when: has_menu, accept: comma, send: Page_Up }
     - { when: has_menu, accept: period, send: Page_Down }
+    - { when: always, accept: "Control+Shift+F8", toggle: sbzr_nova_on }
     - { accept: "Control+Shift+p", select: sbzr, when: always }
     - { accept: "Control+comma", select: sbzr, when: always }
     - { accept: "Control+period", select: jaroomaji, when: always }
@@ -111,3 +116,7 @@ recognizer:
 simplifier:
   opencc_config: s2t.json
   option_name: zh_trad
+
+# Nova 本地模型：全拼编码变长，只复用上下文重排，不启用双拼组句器。
+sbzr_nova:
+  pinyin: true

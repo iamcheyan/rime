@@ -108,9 +108,12 @@ int score_impl(lua_State *L, bool bounded, bool contextual = false) {
       size_t n = 0;
       const char *text = lua_tolstring(L, -1, &n);
       if (!text || n == 0 || n > 195 || n % 3) return 0;
-      // Contextual scoring permits short candidates, but the complete prompt
-      // must contain at least four characters, as required by the Nova head.
-      if (prefix.size() + n / 3 < 4) return 0;
+      // Contextual scoring accepts any non-empty prompt so that full-pinyin
+      // words such as 你好 (two characters) can be scored. The legacy
+      // non-contextual path keeps the four-character floor used by double
+      // pinyin, where the Lua gate already filters shorter candidates.
+      const size_t total_chars = prefix.size() + n / 3;
+      if (contextual ? total_chars < 1 : total_chars < 4) return 0;
       // The model tree has 512 cells. Reject the whole batch before touching
       // it if even the conservative no-sharing bound exceeds capacity.
       required_nodes += prefix.size() + n / 3 - 1;
