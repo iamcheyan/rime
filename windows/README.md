@@ -39,6 +39,28 @@ The diagnostic above checks files. To test the actual model path, run the bundle
 .\windows\Test-RimeModels.ps1
 ```
 
+For guided interactive testing, use:
+
+```powershell
+.\windows\Test-RimeModels.ps1 -Interactive -KeepWorkDir
+```
+
+The program then shows a `rime-test>` prompt. Useful commands:
+
+```text
+:help
+:demo zh
+:demo ja
+:schema zh
+:on
+:off
+:status
+:log
+:quit
+```
+
+For Japanese, the guided flow is: `:schema ja`, `:on`, type `kawanikakaru`, type `:space`, then type `hashi`. This creates the committed context that Zenzai needs. For Chinese, use `:demo zh`; it tries several long, dictionary-backed codes until `score_ok` appears. You can also type any code yourself. The prompt prints candidates, Space commits, and new model log lines immediately.
+
 For a retained log and explicit Weasel DLL:
 
 ```powershell

@@ -3,7 +3,8 @@ param(
     [string]$WeaselDll,
     [string]$RimeUserDir,
     [string]$SharedDataDir,
-    [switch]$KeepWorkDir
+    [switch]$KeepWorkDir,
+    [switch]$Interactive
 )
 $ErrorActionPreference = 'Stop'
 $scriptRoot = Split-Path -Parent $PSCommandPath
@@ -43,6 +44,14 @@ function Run-Model([string]$Name,[string]$Schema,[string]$Input,[string]$Option)
 }
 try {
     Write-Output 'Rime model smoke test (real rime.dll + real model DLL + real GGUF)'
+    if($Interactive) {
+        Write-Output 'Starting interactive mode. Type :help for commands; type :demo zh or :demo ja for guided samples.'
+        & $smoke $WeaselDll $RimeUserDir $SharedDataDir interactive
+        $exit=$LASTEXITCODE
+        if($exit -ne 0){throw "Interactive smoke process failed with exit code $exit."}
+        if(Test-Path $log){Write-Output "`n=== model loader log ===";Get-Content -LiteralPath $log}
+        return
+    }
     Write-Output "Weasel DLL: $WeaselDll"
     Write-Output "Rime user: $RimeUserDir"
     Write-Output "Shared data: $SharedDataDir"
