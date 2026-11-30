@@ -23,7 +23,7 @@ from urllib.error import URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = {
-    'all': ['sbzr', 'sbzr_pinyin', 'easy_en', 'jaroomaji', 'sbzr_mix'],
+    'all': ['sbzr', 'sbzr_pinyin', 'sbzr_mix', 'easy_en', 'jaroomaji'],
     'chinese': ['sbzr', 'sbzr_pinyin'],
     'english': ['easy_en'],
     'japanese': ['jaroomaji'],
