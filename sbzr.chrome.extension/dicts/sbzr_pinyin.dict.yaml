@@ -236773,7 +236773,6 @@ columns:
 全部顶	quan bu ding	2000
 全部都用	quan bu dou yong	2000
 全部堵	quan bu du	2000
-全部堆	quan bu dui	2000
 全部封	quan bu feng	2000
 全部隔离	quan bu ge li	2000
 全部关门	quan bu guan men	2000
@@ -294351,7 +294350,7 @@ columns:
 蜗牛线	wo niu xian	2000
 我怕什么	wo pa shen me	2000
 我拍不到	wo pai bu dao	2000
-我拍一	wo pai yi	2000
+我拍一	wo pai yi	1000
 我祈祷	wo qi dao	2000
 我祈求	wo qi qiu	2000
 我七天	wo qi tian	2000
@@ -329163,7 +329162,6 @@ columns:
 一个碗	yi ge wan	2000
 一个弯儿	yi ge wan er	2000
 一个位	yi ge wei	2000
-一个维	yi ge wei	2000
 依格唯尔	yi ge wei er	2000
 一个位面	yi ge wei mian	2000
 一个吻	yi ge wen	2000
