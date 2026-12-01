@@ -151,3 +151,5 @@
 所发表	500	“所发表”在公开政策文本中作名词性定语时续接“的科研论文”；当前词条止于“所发表”，是未完成的“所”字结构，保留连打并降低孤立排序（https://fgw.sh.gov.cn/ys-zscq-1.3.1-h5/20241223/0cb6ff4ee19c44c084fafc47a0ceef51.html）
 红苔薄	500	该串截在中医舌象描述中间；政府医保文件的完整用例为“舌红苔薄黄”，中医药大学附属医院文章也见“舌红苔薄黄”，保留输入并降低孤立片段排序（https://ylbzj.cq.gov.cn/zwgk_535/zfxxgkml/zcwj_291934/qtwj222/202312/W020231229603383153470.pdf；https://tjzhongyiyao.tjutcm.edu.cn/html/tjzyy/2022/1/20220103.htm）
 多吃含	500	该串是建议性动宾结构后接“含”字的未完片段；中国疾控中心完整用例为“多吃含钾的食物”，保留连打并降低孤立排序（https://www.chinacdc.cn/jkkp/yyjk/swyy/202408/t20240825_295590.html）
+天之娇	500	高校语言规范手册把“天之娇子”列为“天之骄子”的错字；保留误输入查询兼容，但降低错误前缀的普通排序（https://yywz.stiei.edu.cn/_upload/article/files/67/7b/7b4e141f4d06b25a8119d9a327f5/dfedacd2-5064-4438-91b8-f696f7b8a72f.pdf）
+开淫趴	100	辞书将“淫趴”释为性爱派对，属于粗俗性俚语；沿用粗俗词统一规则，保留查询兼容并将普通候选权重降至100（https://en.wiktionary.org/wiki/淫趴；https://www.chineseboost.com/cidian/%E6%B7%AB%E8%B6%B4/）

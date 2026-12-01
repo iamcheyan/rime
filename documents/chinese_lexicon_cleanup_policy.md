@@ -103,6 +103,8 @@
 - “所发表”在上海市发展改革委转载的科研论文开放获取政策中续接“的科研论文”，是未完成的“所”字结构；保留输入并降低孤立片段排序（[政策文本](https://fgw.sh.gov.cn/ys-zscq-1.3.1-h5/20241223/0cb6ff4ee19c44c084fafc47a0ceef51.html)）。
 - “红苔薄”是从中医舌象短语中截出的中间片段；政府医保文件和中医药大学附属医院公开文章均使用完整描述“舌红苔薄黄”，因此仅降权并保留输入兼容（[政府文件](https://ylbzj.cq.gov.cn/zwgk_535/zfxxgkml/zcwj_291934/qtwj222/202312/W020231229603383153470.pdf)，[医院文章](https://tjzhongyiyao.tjutcm.edu.cn/html/tjzyy/2022/1/20220103.htm)）。
 - “多吃含”是未完成的建议性动宾片段；中国疾控中心完整用例为“多吃含钾的食物”，所以保留继续输入并降低孤立候选排序（[疾控中心科普](https://www.chinacdc.cn/jkkp/yyjk/swyy/202408/t20240825_295590.html)）。
+- “天之娇”是成语“天之骄子”的常见错字前缀；高校语言规范手册明确将“天之娇子”列作错误写法，正确字为“骄”。因此只降低错误前缀排序，保留误输入兼容（[语言规范手册](https://yywz.stiei.edu.cn/_upload/article/files/67/7b/7b4e141f4d06b25a8119d9a327f5/dfedacd2-5064-4438-91b8-f696f7b8a72f.pdf)）。
+- “开淫趴”包含辞书所释的性派对俚语“淫趴”，属于粗俗性用语；按已采用的粗俗词规则保留查询、将普通候选权重降至 100（[Wiktionary](https://en.wiktionary.org/wiki/淫趴)，[ChineseBoost](https://www.chineseboost.com/cidian/%E6%B7%AB%E8%B6%B4/)）。
 
 - “吃屎啦”与已降权的“吃屎去”同属粗俗辱骂语，统一保留检索能力并将普通候选权重压至 100。
 
