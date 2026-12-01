@@ -117,8 +117,9 @@ function Write-Runtime([string]$Root,[string]$ModuleName) {
     $path = Join-Path $Root 'runtime.txt'
     $content = $ModuleName + "`n`n"
     if (Test-Path -LiteralPath $path -PathType Leaf) {
-        if ([IO.File]::ReadAllText($path) -ne $content) { throw "Refusing to replace an unexpected runtime manifest: $path" }
-        return
+        $existing = [IO.File]::ReadAllText($path)
+        if ($existing -eq $content) { return }
+        if ($existing -notmatch '^sbzr_nova_native-[0-9a-f]{16}\.dll\r?\n\r?\n?$') { throw "Refusing to replace an unexpected runtime manifest: $path" }
     }
     $temp = $path + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
     try { [IO.File]::WriteAllText($temp,$content,[Text.Encoding]::ASCII); Move-Item -LiteralPath $temp -Destination $path }

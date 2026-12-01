@@ -17,7 +17,7 @@ end
 local function preload_runtime(dir, report)
   -- Windows does not search the directory of a DLL loaded by package.loadlib.
   -- Pin the adjacent LLVM-MinGW runtimes before opening our native module.
-  for _, name in ipairs({'libc++.dll', 'libunwind.dll'}) do
+  for _, name in ipairs({'libunwind.dll', 'libc++.dll'}) do
     local path = path_join(dir, name)
     local probe = io.open(path, 'rb')
     if probe then
