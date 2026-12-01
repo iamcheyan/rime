@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="三语织输入法使用的 Nova GPT-2 和 Zenzai 模型的科普文章：模型原理、训练过程、怎样参与、未来方向。">
+  <meta name="theme-color" content="#fafafa">
+  <link rel="canonical" href="https://rime.iamcheyan.com/models/model-science.html">
+  <link rel="icon" href="../mark.svg?v=7" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css?v=14">
+  <link rel="stylesheet" href="./guide.css?v=14">
+  <link rel="stylesheet" href="./specifications.css?v=4">
+  <script src="../custom-scrollbars.js?v=1" defer></script>
+  <script src="../nav.js?v=3" defer></script>
+  <script type="module" src="./specifications.js?v=1"></script>
+  <title>模型科普：从原理到参与 · 三语织</title>
+</head>
+<body data-title-zh="模型科普：从原理到参与 · 三语织" data-title-en="Model science · Triweave" data-title-ja="モデル科学 · 三語織" data-desc-zh="理解 Nova GPT-2 与 Zenzai 的原理、训练、参与方式与限制。" data-desc-en="How Nova GPT-2 and Zenzai work, how they were trained, and how to take part." data-desc-ja="Nova GPT-2 と Zenzai の仕組み、学習、参加方法、制限。">
+  <a class="skip" href="#main"><span data-locale="zh">跳到正文</span><span data-locale="en" hidden>Skip to content</span><span data-locale="ja" hidden>本文へ移動</span></a>
+  <header class="shell header site-header">
+    <a class="brand" href="../"><img src="../mark.svg?v=7" alt="" width="34" height="34"><span class="brand-name">三语织</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="菜单">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="站点导航">
+      <a href="../"><span data-locale="zh">首页</span><span data-locale="en" hidden>Home</span><span data-locale="ja" hidden>ホーム</span></a>
+      <a href="./chinese.html"><span data-locale="zh">中文</span><span data-locale="en" hidden>Chinese</span><span data-locale="ja" hidden>中国語</span></a>
+      <a href="./japanese.html"><span data-locale="zh">日语</span><span data-locale="en" hidden>Japanese</span><span data-locale="ja" hidden>日本語</span></a>
+      <a href="./how-it-works.html"><span data-locale="zh">工作原理</span><span data-locale="en" hidden>How it works</span><span data-locale="ja" hidden>仕組み</span></a>
+      <a href="./usage.html"><span data-locale="zh">安装与用法</span><span data-locale="en" hidden>Setup & usage</span><span data-locale="ja" hidden>導入と使い方</span></a>
+      <a href="./specifications.html"><span data-locale="zh">模型规格</span><span data-locale="en" hidden>Specifications</span><span data-locale="ja" hidden>仕様</span></a>
+      <a href="./model-science.html" aria-current="page"><span data-locale="zh">模型科普</span><span data-locale="en" hidden>Model science</span><span data-locale="ja" hidden>モデル科学</span></a>
+      <a href="./testing.html"><span data-locale="zh">交互测试</span><span data-locale="en" hidden>Interactive test</span><span data-locale="ja" hidden>対話テスト</span></a>
+    </nav>
+    <div class="header-tools" hidden>
+      <div class="language-picker" id="language" role="group" aria-label="网站语言">
+        <button class="lang-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z"/></svg>
+          <span class="lang-code">ZH</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-menu">
+          <button class="control" type="button" data-language="zh" aria-pressed="true" lang="zh-CN">中文</button>
+          <button class="control" type="button" data-language="ja" aria-pressed="false" lang="ja">日本語</button>
+          <button class="control" type="button" data-language="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+        </div>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色模式">
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.6 8.6 0 0 1 8.5 4 8.6 8.6 0 1 0 20 15.5Z"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="guide shell model-specs" id="main">
+    <header class="guide-lead">
+      <p class="index">模型科普 / 深度技术</p>
+      <h1>语言模型如何帮你更快打字</h1>
+      <p class="guide-muted">理解 Nova GPT-2 与 Zenzai 的原理、训练、参与贡献的路径，以及输入法模型的未来。</p>
+    </header>
+<p class="spec-note"><span data-locale="en" hidden>This article is currently available in Simplified Chinese only.</span><span data-locale="ja" hidden>この記事は現在、簡体字中国語のみです。</span></p>
+
+
+      <nav class="guide-toc" aria-label="本文目录">
+        <strong>本文目录</strong>
+        <ul>
+          <li><a href="#what-is-llm">什么是语言模型</a></li>
+          <li><a href="#gpt2-basics">GPT-2 基础</a></li>
+          <li><a href="#nova-training">Nova：中文 GPT-2 的再训练</a></li>
+          <li><a href="#zenzai-intro">Zenzai：日语模型的另一条路</a></li>
+          <li><a href="#how-they-score">模型如何给候选打分</a></li>
+          <li><a href="#participate">怎样参与改进</a></li>
+          <li><a href="#future">模型的未来可能性</a></li>
+        </ul>
+      </nav>
+
+      <section class="guide-section spec-section" id="what-is-llm">
+        <h2>什么是语言模型</h2>
+        <p>语言模型是一种统计模型，学会预测"下一个最可能是什么字"。想象你正在阅读一句话，突然有个词被遮挡了，你根据前面的词猜测被遮挡的词最可能是什么。语言模型就是这样做的，只是用数学方式而非人的直觉。</p>
+
+        <h3>从统计计数到神经网络</h3>
+        <p>早期的语言模型很简单：统计哪些词经常一起出现。比如数据中"天气"后面"晴朗"出现 1000 次，"下雨"出现 50 次，那么在"天气"后面推荐"晴朗"的概率就是 1000/(1000+50) ≈ 95%。这种方法在数据足够时有效，但缺点是无法理解意思，只是机械地查表。</p>
+
+        <p>现代语言模型用神经网络代替简单的查表。训练会调整大量数值权重，使模型能根据文本上下文预测后续 token。它可以捕捉复杂的语言关联，但这不等于像人一样理解语义；模型预测也会出错。</p>
+
+        <div class="spec-note">
+          <strong>类比：</strong>你看到"我喜欢喝" 和 "我喜欢吃"，不需要有人告诉你下一个词可能是"茶"或"饭"，你自动理解了模式。模型学习的就是这种模式。
+        </div>
+      </section>
+
+      <section class="guide-section spec-section" id="gpt2-basics">
+        <h2>GPT-2 基础：Transformer 模型家族</h2>
+        <p>GPT-2 是 OpenAI 在 2019 年发布的一个语言模型。GPT 代表"Generative Pre-trained Transformer"，意思是"生成型预训练 Transformer 模型"。这个名字包含了三个关键概念：</p>
+
+        <ul>
+          <li><strong>生成型（Generative）：</strong>模型可以一次生成一个字，然后基于已生成的字继续预测下一个，从而生成一整句话。</li>
+          <li><strong>预训练（Pre-trained）：</strong>模型先在大量通用文本上训练（比如整个互联网的一部分），学会了语言的通用知识。然后可以在特定任务（比如中文输入）上进一步微调。</li>
+          <li><strong>Transformer：</strong>这是模型的架构名称。Transformer 的关键是"注意力机制"——GPT‑2 预测下一个 token 时，根据自回归结构利用此前 token 的信息，并计算不同上下文线索的权重。</li>
+        </ul>
+
+        <h3>Transformer 是如何工作的</h3>
+        <p>想象你在一间会议室里，要决定说什么。你会注意那些与你的话题相关的人，而忽略无关的背景噪音。Transformer 中的"注意力"就是这样的机制。GPT‑2 是自回归模型：预测某个位置时，它能利用此前位置的 token，不能查看后文。注意力权重帮助模型组合上下文信息，并不表示它像人一样理解文本。</p>
+
+        <dl class="spec-table">
+          <div><dt>参数量</dt><dd>模型内所有权重的数量。参数越多，容量越大，可学习的模式越复杂；也更容易过度拟合。</dd></div>
+          <div><dt>上下文长度</dt><dd>模型一次能“看”到多少个字。长度越长，能利用更多前文信息；对长句落很重要。</dd></div>
+          <div><dt>词表大小</dt><dd>tokenizer 可表示的 token 数量；token 不一定对应一个字符。词表会影响文本切分、输入输出表示及多语言覆盖，但不能直接等同于字符数或模型准确率。</dd></div>
+          <div><dt>训练步数</dt><dd>用多少批数据更新过模型权重。步数本身不能保证性能提升；结果取决于数据、训练目标和评测方式，继续训练也可能过拟合。</dd></div>
+        </dl>
+
+        <p>GPT‑2 系列有多个尺寸；不能只凭参数量判断输入体验。三语织集成的 Nova v1 底座配置约 1.021 亿参数（Nova 增加的任务头另计）。在输入法里，模型通常给词库返回的候选打分；它不必负责自由生成整段文字。</p>
+      </section>
+
+      <section class="guide-section spec-section" id="nova-training">
+        <h2>Nova：中文 GPT-2 的再训练</h2>
+        <p>Nova v1 以 UER 的中文 GPT‑2 为基础继续训练，并面向输入法候选排序加入辅助任务。继续训练是从已有参数出发，用训练目标和数据继续更新权重；具体语料、目标和训练细节应以 Nova 发布说明为准，不能从 GPT‑2 名称推测。Nova v1 发布说明报告了 6,486 句逐键评测、整句全对率 82.2%；这是项目方报告的特定评测结果，不能直接当作所有输入场景的准确率。</p>
+
+        <h3>为什么需要再训练中文 GPT-2</h3>
+        <p>通用语言模型学到的下一个字符预测能力，并不自动等于输入法的选词能力。Nova 在已有中文 GPT‑2 上继续训练，并加入与输入法候选区分相关的目标；输入法接入时还必须提供词库候选和合适的上下文。</p>
+
+        <ul>
+          <li>用中文文本继续训练语言预测能力</li>
+          <li>加入同码候选判别等输入法相关训练目标</li>
+          <li>以辅助任务改善人名、地名和分词相关判断</li>
+        </ul>
+
+        <h3>Nova 的再训练策略</h3>
+        <p>项目规格记录的 Nova v1 训练信息包括约 22 亿中文字符、136k 步继续训练，以及同码判别、人名地名与分词辅助头。任务头是模型用来预测特定任务结果的输出部分；它们不会代替 Rime 词库产生候选。</p>
+
+        <ul>
+          <li><strong>继续训练语料：</strong>规格页记录约 22 亿中文字符和 136k 个训练步；此处不自行推断数据集名称或授权。</li>
+          <li><strong>同码判别：</strong>训练目标涉及同一码下候选的区分。</li>
+          <li><strong>辅助任务头：</strong>项目规格还列有人名、地名与分词相关任务头。</li>
+          <li><strong>训练目标不等于运行时功能：</strong>这些能力能否参与选词，还取决于 Rime 端是否把候选与上下文传给评分器。</li>
+        </ul>
+
+        <div class="spec-note">
+          <strong>什么是“损失函数”？</strong><br>
+          它是训练时衡量预测与训练目标差异的数值。优化损失会更新模型权重。它描述训练过程，不代表输入法会在每次选词后在线更新 GPT‑2 参数。
+        </div>
+
+        <h3>训练数据与许可</h3>
+        <p>公开规格给出训练规模和目标，但这不足以证明每个语料的具体来源或许可。下载、微调或再分发权重时，应分别查看 Nova 的权重许可、训练说明，以及所用数据的许可；开源代码也不自动代表模型权重可按任意条件再分发。</p>
+      </section>
+
+      <section class="guide-section spec-section" id="zenzai-intro">
+        <h2>Zenzai：日语模型的另一条路</h2>
+        <p>Zenzai v3.2 是为日语假名转汉字任务训练的字符级 GPT‑2 类模型。当前集成提供 Small 与 XSmall 两种权重。训练语料、训练方式和许可以 Zenzai 上游仓库与模型卡为准；这里不把它描述成未经来源支持的“从头训练”。</p>
+
+        <h3>Zenzai 的设计哲学</h3>
+        <p>从发布配置能确认的是两种模型的尺寸与结构不同。较小模型通常更省内存、更快，但实际体验仍取决于设备、推理库、线程数和输入上下文；速度数字应结合对应机器的实测理解。</p>
+
+        <ul>
+          <li><strong>更小的参数量：</strong>Zenzai Small 只有 9500 万个参数（相比 Nova 的 1 亿多）。</li>
+          <li><strong>体积与速度：</strong>Small 的量化 GGUF 约 70.5 MiB。上游报告的约 8 ms 是 Apple Silicon 参考延迟，不是 Windows 或旧设备实测；实际内存和速度随推理后端与机器而变。</li>
+          <li><strong>训练资料：</strong>语料的组成请以 Zenzai 上游说明为准，不从“日语模型”这一名称推断数据质量或来源。</li>
+          <li><strong>多个大小选项：</strong>提供 Small 和 XSmall 两个版本，用户可根据设备能力选择。</li>
+        </ul>
+
+        <h3>日语的特殊性</h3>
+        <p>日语有一个英文和中文都没有的挑战：一个字可以有多个读音，一个读音可以对应多个汉字。比如"橋"、"箸"、"端"都读作"はし"（hashi）。Zenzai 的核心任务就是根据前文，在这些同音词中做出正确选择。</p>
+
+        <dl class="spec-table">
+          <div><dt>参数量</dt><dd>Nova：约 1.021 亿。Zenzai：约 9500 万（Small）或 2500 万（XSmall）。</dd></div>
+          <div><dt>上下文长度</dt><dd>两者规格均为 1024 tokens。</dd></div>
+          <div><dt>主要任务</dt><dd>Nova：长句落候选评分、同音字判别。Zenzai：同音词判别（主要）。</dd></div>
+          <div><dt>训练数据量</dt><dd>Nova：约 22 亿中文字符、136k 步（发布规格）。Zenzai：精选日文语料，规模未公布。</dd></div>
+          <div><dt>推理时间</dt><dd>Nova：此处没有可比的公开端到端延迟数据。Zenzai：上游报告 Apple Silicon 参考值约 8 ms（Small）/ 2.5 ms（XSmall）；不是 Windows 实测或保证值。</dd></div>
+        </dl>
+
+        <div class="spec-note">
+          <strong>Token 与字符：</strong>token 是模型词表里的单位，未必与一个汉字一一对应。规格中的 1024 token 是模型可处理的上下文上限；实际 Rime 接入还会另外限制传入的最近文本，以控制每次评分的开销。
+        </div>
+      </section>
+
+      <section class="guide-section spec-section" id="how-they-score">
+        <h2>模型如何给候选打分</h2>
+        <p>理解了模型的训练过程后，让我们看看它们在你实际打字时是怎样工作的。</p>
+
+        <h3>打分不是动态词频</h3>
+        <p>Rime 先按编码查词库，得到当前编码可用的候选。Nova 对其中有限数量的候选计算“给定已提交前文时，这个候选接下去有多合理”，然后重排本轮候选。它不会改词库权重，也不会在线更新模型参数；长期选词偏好由独立的 Rime 用户词频／学习机制管理。</p>
+
+        <h3>中文 Nova 当前的上下文流程</h3>
+        <ol>
+          <li>每次用户确认候选后，接入记录最近一段已提交中文。</li>
+          <li>输入下一段编码时，Rime 先从词库返回覆盖这段编码的候选。</li>
+          <li>Nova 用“最近前文 + 候选”给最多四个候选评分，评分只累计候选部分的概率；候选仍必须来自 Rime 词库。</li>
+          <li>若模型认为另一个候选明显更合适，就把它提升到前面；原候选仍可通过翻页选择。</li>
+        </ol>
+
+        <p>前文最多保留 12 个汉字左右（最多 36 UTF‑8 字节）；遇到句末标点、关闭 Nova、切离方案，或超过约 4 秒没有输入时会清空。设计上这让接下来的词能参考刚刚提交的内容，但不把很久以前的文档文字一直带入新句。</p>
+
+        <h3>同一编码，不同前文</h3>
+        <p>下列两次都输入同一个声笔双拼码 <code>siye</code>，候选里包含“事业”和“视野”。在干净隔离回放中，模型关闭时两组都由词频首选“失业”；Nova 开启并收到各自的前文后，分别把目标候选提到首位：</p>
+        <ol class="exercise-list">
+          <li class="exercise" data-kind="pair">
+            <dl>
+              <div><dt>先输入并确认</dt><dd>她毕业后开始自己的</dd></div>
+              <div><dt>再输入 <code>siye</code></dt><dd>Nova 关：失业<br>Nova 开：<strong>事业</strong></dd></div>
+            </dl>
+          </li>
+          <li class="exercise" data-kind="pair">
+            <dl>
+              <div><dt>先输入并确认</dt><dd>登上山顶可以开阔</dd></div>
+              <div><dt>再输入 <code>siye</code></dt><dd>Nova 关：失业<br>Nova 开：<strong>视野</strong></dd></div>
+            </dl>
+          </li>
+        </ol>
+        <p>项目记录的隔离 Rime 回放中，这两组各重复 6 次，目标候选在该测试中均 6/6 成为空格提交结果。这只是两个固定语境、固定候选的重复回放，不是代表性测试集，也不能推导总体准确率。模型不会创造词条：如果所需候选不在词库或没进入本轮候选范围，它就无法提升该词。</p>
+
+        <h3>Zenzai 的打分流程</h3>
+        <p>Zenzai 的流程类似，但优化针对的是同音词场景：</p>
+        <ol>
+          <li>获取已上屏的日文前文</li>
+          <li>获取同音词候选列表（比如"橋"、"箸"、"端"）</li>
+          <li>计算每个候选词在该前文后出现的概率</li>
+          <li>根据概率排序</li>
+        </ol>
+
+        <p>Zenzai 的设计目标是日语假名汉字转换；目标领域本身不能证明它在某台设备、某组候选或所有句子上更准确。效果需要用相同候选、上下文和设备进行对照评测。</p>
+
+        <h3>为什么有时候模型"选错了"</h3>
+        <p>候选重排不保证符合每个人的意图。模型分数只是排序信号，效果取决于输入、上下文、现有候选和训练数据；以下情况都可能造成排序不合预期：</p>
+
+        <ul>
+          <li><strong>训练数据的局限：</strong>如果训练数据中某个词搭配很少见，模型就学不到。</li>
+          <li><strong>个人风格的差异：</strong>你的说话方式可能和训练数据中的平均风格不同。模型倾向于"平均预测"，而不是个性化的。</li>
+          <li><strong>稀有或新词：</strong>如果一个词在训练数据中很少出现，模型对它的理解就浅。</li>
+          <li><strong>歧义：</strong>有些句子本身就有多种理解方式，模型选的不一定是你的首选。</li>
+          <li><strong>前文不足：</strong>模型只会使用接入传给它的有限上下文；缺少关键线索时，目标候选未必排在前面。它不会自动读取整篇文档。</li>
+        </ul>
+
+        <div class="spec-note">
+          <strong>这就是为什么模型是"辅助"，不是"替代"：</strong>
+          你可以继续选择其他候选。若启用了 Rime 用户词典或动态调频配置，你的选择可能影响本机的后续词频排序；这与模型参数更新是两回事。选词不会自动向项目上传，也不会据此自动训练或更新模型。
+        </div>
+      </section>
+
+      <section class="guide-section spec-section" id="participate">
+        <h2>怎样参与改进</h2>
+        <p>现在你理解了模型的工作原理，可能会想："我能帮助改进这些模型吗？"答案是肯定的，有几个层次的参与方式。</p>
+
+        <h3>层次 1：本地词频学习（与模型分开）</h3>
+        <p>Rime 用户词典和项目的动态调频可按配置在本机记录常选词，并影响后续候选排序。这改变的是用户数据或候选权重，不是 Nova 的神经网络参数。是否启用及学习范围取决于方案配置；输入法同步也取决于用户配置。模型评分不会自动上传选词，但若主动提交公开反馈，输入文本可能包含隐私内容，应先删去或脱敏。</p>
+
+        <h3>层次 2：数据反馈（有参与）</h3>
+        <p>如果你想主动反馈，可以在提交前检查案例。输入、确认的文本和日志可能含有个人或敏感信息；不要把完整私人句子直接贴到公开 issue，只提供已脱敏且排查所需的最少内容。</p>
+
+        <ul>
+          <li><strong>提交问题案例：</strong>当你发现候选排序不合预期时，可在项目的 GitHub Issues 报告。只提供脱敏后的必要输入片段、期望候选和实际候选；不要附上完整私人文本或未检查的日志。</li>
+          <li><strong>贡献词库补充：</strong>如果你发现某些词不在词库里，或者权重明显不对，可以提议添加或调整。</li>
+          <li><strong>翻译和本地化：</strong>如果你懂多个语言，可以帮助改进多语言支持或翻译文档。</li>
+        </ul>
+
+        <h3>层次 3：模型再训练（高级）</h3>
+        <p>对于有能力的开发者，可以研究公开的代码与模型发布材料，再考虑自行训练或评测。代码、模型权重和训练数据可能适用不同许可；应先核对各自的当前许可与条款。</p>
+
+        <ul>
+          <li><strong>用自己的数据再训练：</strong>如果你有某个特定领域的文本（比如医学术语、技术文档），可以用这些数据进一步微调模型，让它更适合你的领域。</li>
+          <li><strong>尝试新的训练策略：</strong>你可以实验不同的损失函数、数据增强技术或优化器，看看能否改进模型性能。</li>
+          <li><strong>量化和优化：</strong>Nova 当前权重是 Q8_0（8 比特），Zenzai 发布权重是 Q5_K_M；可以尝试更激进的量化（比如 Q4）或其他优化方式，以换取更快速度，但需要自行复测准确率。</li>
+          <li><strong>评测和基准：</strong>建立一个标准的评测集，衡量模型在特定任务上的性能，然后用这个基准来指导改进。</li>
+        </ul>
+
+        <h3>层次 4：新模型开发（研究）</h3>
+        <p>最高的参与层是创新：</p>
+
+        <ul>
+          <li><strong>尝试不同的架构：</strong>不一定要用 GPT-2。可以尝试 LSTM、RNN 或其他神经网络架构，看看对输入法场景是否更优。</li>
+          <li><strong>多模型集成：</strong>不用单一模型，而是用多个小模型的集合，每个优化不同的子任务。</li>
+          <li><strong>与用户交互的模型：</strong>设计一个模型，能根据用户的实时反馈快速适应，而不需要离线重训。</li>
+        </ul>
+
+        <div class="spec-note">
+          <strong>现实考量：</strong>
+          从论文到实际应用需要克服的障碍很多。好的想法不仅要在论文上验证，还要能在真实设备上、真实用户的场景中跑得快、稳定可靠。这是为什么一些看起来很好的点子最后没有进入三语织的原因。
+        </div>
+      </section>
+
+      <section class="guide-section spec-section" id="future">
+        <h2>模型的未来可能性</h2>
+        <p>现在的 Nova 和 Zenzai 已经很不错了。但这个领域还在快速发展，未来有哪些可能的方向？</p>
+
+        <h3>多语言与代码混合</h3>
+        <p>目前 Nova 专注中文，Zenzai 专注日文。但现实中，很多用户在写中文时会混入英文单词、甚至代码（开发者）。未来的模型可能需要更好地处理这种多语言混合的场景。</p>
+
+        <h3>个人化与上下文感知</h3>
+        <p>现在的模型是通用的——对所有用户都是一样的。但你有你的写作风格、常用词汇、职业术语。未来的模型可能能根据：</p>
+        <ul>
+          <li>你的写作历史（比如你经常用的短语）</li>
+          <li>当前文档的主题（比如在医学文档里优先医学术语）</li>
+          <li>时间和上下文（比如在工作时间里优先工作相关词汇）</li>
+        </ul>
+
+        <p>这样做需要在隐私和个性化之间找到平衡。一个可能的做法是让模型适应过程完全在本地进行，不涉及中央服务器。</p>
+
+        <h3>更轻量的模型</h3>
+        <p>量子化和蒸馏（用小模型学习大模型的知识）等技术在进步。未来我们可能能用参数量更少、速度更快的模型达到接近的效果。这样 XSmall 大小的模型也能获得更好的准确度。</p>
+
+        <h3>多任务模型</h3>
+        <p>现在 Nova 主要做候选排序，同时有同音字判别和分词任务。未来的模型可能能同时处理更多任务：</p>
+        <ul>
+          <li>自动纠错（发现你可能按错了键）</li>
+          <li>上下文相关的笑话和表情符号预测</li>
+          <li>风格转换（建议更正式或更随意的表达）</li>
+        </ul>
+
+        <h3>开源生态的繁荣</h3>
+        <p>Nova 和 Zenzai 是开源的这个事实本身就很重要。这意味着：</p>
+        <ul>
+          <li>其他输入法项目可以基于它们开发</li>
+          <li>研究者可以验证论文中的想法</li>
+          <li>开发者可以为特定语言创建自己的版本（比如韩文、泰文）</li>
+          <li>社区可以贡献改进而不用等官方发布</li>
+        </ul>
+
+        <p>这种开放的氛围，可能会催生一个围绕"输入法模型"的更大的开源生态——就像现在围绕大语言模型的生态一样。</p>
+
+        <div class="spec-note">
+          <strong>技术伦理问题：</strong><br>
+          随着模型变得更强大和更个性化，也出现了新的伦理问题。比如，收集和分析你的写作数据可能揭露敏感信息。未来的开发需要在改进系统和保护隐私之间找到平衡。开源的一个优势是，代码是公开的，每个人都可以审查它，确保没有不当的数据收集。
+        </div>
+      </section>
+
+      <section class="guide-section spec-section" id="conclusion">
+        <h2>总结</h2>
+        <p>从"什么是语言模型"到"未来可能性"，我们走过了一段旅程。核心的见解是：</p>
+
+        <ul>
+          <li><strong>训练能力要通过接入才能体现：</strong>当前中文 Nova 会把最近已提交上下文带入候选评分；Zenzai 也会用已提交日文和当前读音排序。两者都只给本轮已有候选打分，不在线改写模型权重。</li>
+          <li><strong>没有完美模型：</strong>排序可能符合上下文，也可能不符合你的意图；小规模示例不能代表总体准确率。你仍可选择其他词库候选。</li>
+          <li><strong>参与是可能的：</strong>从被动地让系统学习你的偏好，到主动提交反馈，再到高阶的再训练和新架构设计，有很多参与的层次。</li>
+          <li><strong>这个领域还在演进：</strong>输入法模型是一个相对新的领域（相比大语言模型的爆炸性增长），还有很多机会改进和创新。</li>
+        </ul>
+
+        <p>如果你对这个话题感兴趣，可以查看 Nova 和 Zenzai 的开源仓库，或者提交你的想法和改进建议。每个参与都有价值。</p>
+      </section>
+    <footer class="guide-section spec-sources">
+      <p>本文为三语织项目的科普内容。Nova v1 基于 UER 发布的中文 GPT‑2 底座继续训练；UER 是底座发布方，不是 Nova 项目的开发团队。Zenzai 的训练与发布信息请以其上游仓库及模型卡为准。</p>
+      <p><a href="https://github.com/nova-ime/nova-model" target="_blank" rel="noopener noreferrer">Nova 仓库</a> · <a href="https://huggingface.co/Miwa-Keita/zenz-v3.2-small-gguf" target="_blank" rel="noopener noreferrer">Zenzai 模型卡</a> · <a href="https://github.com/iamcheyan/rime" target="_blank" rel="noopener noreferrer">三语织项目</a></p>
+    </footer>
+  </main>
+
+</body>
+</html>

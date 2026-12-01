@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Windows 小狼毫中文 Nova 与日语 Zenzai 模型交互式实测工具的完整使用说明。">
+  <meta name="theme-color" content="#fafafa">
+  <link rel="canonical" href="https://rime.iamcheyan.com/models/testing.html">
+  <link rel="icon" href="../mark.svg?v=7" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css?v=14">
+  <link rel="stylesheet" href="./guide.css?v=10">
+  <style>
+    .testing-page { max-width: 820px; }
+    .testing-page h2 { margin-top: 0; }
+    .testing-page h3 { margin: 1.35rem 0 .4rem; font: 650 1.15rem/1.4 var(--serif); }
+    .testing-page p, .testing-page li { line-height: 1.78; }
+    .testing-page ul, .testing-page ol { padding-inline-start: 1.3rem; }
+    .testing-page li + li { margin-top: .45rem; }
+    .testing-page .command { margin: .7rem 0; padding: .8rem 1rem; border-inline-start: 2px solid var(--grid); background: var(--sheet); overflow-x: auto; line-height: 1.9; }
+    .testing-page .command code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .testing-page .status-grid { display: grid; grid-template-columns: minmax(10rem, .45fr) minmax(0, 1fr); margin: .9rem 0 0; border-top: 1px solid var(--line); }
+    .testing-page .status-grid > div { display: contents; }
+    .testing-page .status-grid dt, .testing-page .status-grid dd { margin: 0; padding: .65rem .2rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .testing-page .status-grid dt { color: var(--quiet); font-size: .85rem; }
+    .testing-page .status-grid dd { font-size: .9rem; }
+    .testing-page .tip { margin: 1rem 0; padding: .8rem 1rem; border-inline-start: 2px solid var(--grid); background: var(--sheet); color: var(--quiet); }
+    .testing-page .danger { border-inline-start-color: var(--red, var(--grid)); }
+    .testing-page .toc { margin-block: 2rem; }
+    .testing-page .toc ul { margin-bottom: 0; }
+    .testing-page kbd { white-space: nowrap; }
+    @media (max-width: 540px) {
+      .testing-page .status-grid { grid-template-columns: 1fr; }
+      .testing-page .status-grid dt { padding-bottom: .15rem; border-bottom: 0; }
+      .testing-page .status-grid dd { padding-top: .15rem; }
+    }
+  </style>
+  <script src="../custom-scrollbars.js?v=1" defer></script>
+  <script src="../nav.js?v=3" defer></script>
+  <title>Windows 模型交互测试 · 三语织</title>
+</head>
+<body id="top">
+  <a class="skip" href="#main"><span data-locale="zh">跳到正文</span><span data-locale="en" hidden>Skip to content</span><span data-locale="ja" hidden>本文へ移動</span></a>
+  <header class="shell header site-header">
+    <a class="brand" href="../"><img src="../mark.svg?v=7" alt="" width="34" height="34"><span class="brand-name">三语织</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="菜单">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="站点导航">
+      <a href="../"><span data-locale="zh">首页</span><span data-locale="en" hidden>Home</span><span data-locale="ja" hidden>ホーム</span></a>
+      <a href="./chinese.html"><span data-locale="zh">中文</span><span data-locale="en" hidden>Chinese</span><span data-locale="ja" hidden>中国語</span></a>
+      <a href="./japanese.html"><span data-locale="zh">日语</span><span data-locale="en" hidden>Japanese</span><span data-locale="ja" hidden>日本語</span></a>
+      <a href="./how-it-works.html"><span data-locale="zh">工作原理</span><span data-locale="en" hidden>How it works</span><span data-locale="ja" hidden>仕組み</span></a>
+      <a href="./usage.html"><span data-locale="zh">安装与用法</span><span data-locale="en" hidden>Setup & usage</span><span data-locale="ja" hidden>導入と使い方</span></a>
+      <a href="./specifications.html"><span data-locale="zh">模型规格</span><span data-locale="en" hidden>Specifications</span><span data-locale="ja" hidden>仕様</span></a>
+      <a href="./model-science.html"><span data-locale="zh">模型科普</span><span data-locale="en" hidden>Model science</span><span data-locale="ja" hidden>モデル科学</span></a>
+      <a href="./testing.html" aria-current="page"><span data-locale="zh">交互测试</span><span data-locale="en" hidden>Interactive test</span><span data-locale="ja" hidden>対話テスト</span></a>
+    </nav>
+    <div class="header-tools" hidden>
+      <div class="language-picker" id="language" role="group" aria-label="网站语言">
+        <button class="lang-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z"/></svg>
+          <span class="lang-code">ZH</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-menu">
+          <button class="control" type="button" data-language="zh" aria-pressed="true" lang="zh-CN">中文</button>
+          <button class="control" type="button" data-language="ja" aria-pressed="false" lang="ja">日本語</button>
+          <button class="control" type="button" data-language="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+        </div>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色模式">
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.6 8.6 0 0 1 8.5 4 8.6 8.6 0 1 0 20 15.5Z"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="guide shell testing-page" id="main">
+    <header class="guide-lead">
+      <p class="index"><span data-locale="zh">Windows / RIME / 交互式诊断</span><span data-locale="en" hidden>WINDOWS / RIME / INTERACTIVE DIAGNOSTICS</span><span data-locale="ja" hidden>Windows / RIME / 対話診断</span></p>
+      <h1><span data-locale="zh">两个模型：从“文件存在”到“真的工作”</span><span data-locale="en" hidden>Two models: from “files exist” to “actually works”</span><span data-locale="ja" hidden>二つのモデル：ファイル確認から実動作まで</span></h1>
+      <p class="guide-muted"><span data-locale="zh">这是 Windows 小狼毫的交互式实测工具说明。它会启动一个独立的 Rime 测试进程，引导你输入上下文和编码，实时打印候选、空格提交结果以及模型加载／评分日志。</span><span data-locale="en" hidden>This is the interactive test guide for Windows Weasel. It starts a separate Rime process, guides you through context and codes, and prints candidates, Space commits, and model load/score logs in real time.</span><span data-locale="ja" hidden>Windows 小狼毫用の対話テスト手順です。独立した Rime プロセスを起動し、文脈と入力コードを案内しながら、候補、Space 確定、モデル読み込み・採点ログをリアルタイムに表示します。</span></p>
+    </header>
+
+    <nav class="guide-toc toc" aria-label="测试工具目录">
+      <strong><span data-locale="zh">本页目录</span><span data-locale="en" hidden>On this page</span><span data-locale="ja" hidden>このページ</span></strong>
+      <ul>
+        <li><a href="#what"><span data-locale="zh">它测什么</span><span data-locale="en" hidden>What it tests</span><span data-locale="ja" hidden>何を検証するか</span></a></li>
+        <li><a href="#run"><span data-locale="zh">启动前准备与命令</span><span data-locale="en" hidden>Preparation and command</span><span data-locale="ja" hidden>準備と起動</span></a></li>
+        <li><a href="#commands"><span data-locale="zh">交互命令</span><span data-locale="en" hidden>Interactive commands</span><span data-locale="ja" hidden>対話コマンド</span></a></li>
+        <li><a href="#recipes"><span data-locale="zh">中文／日语正确测试流程</span><span data-locale="en" hidden>Chinese/Japanese recipes</span><span data-locale="ja" hidden>中国語・日本語の手順</span></a></li>
+        <li><a href="#output"><span data-locale="zh">输出如何判断</span><span data-locale="en" hidden>How to read output</span><span data-locale="ja" hidden>出力の読み方</span></a></li>
+        <li><a href="#report"><span data-locale="zh">如何反馈问题</span><span data-locale="en" hidden>How to report a problem</span><span data-locale="ja" hidden>問題の報告方法</span></a></li>
+      </ul>
+    </nav>
+
+    <section id="what" class="guide-section" aria-labelledby="what-title">
+      <h2 id="what-title"><span data-locale="zh">它和安装诊断有什么不同？</span><span data-locale="en" hidden>How is this different from the installation diagnostic?</span><span data-locale="ja" hidden>インストール診断との違い</span></h2>
+      <p><span data-locale="zh">安装诊断只检查路径、文件、SHA‑256、DLL 架构和 Lua 导出。交互测试则真正加载 Weasel 的 <code>rime.dll</code>，创建 Rime session，选择 schema，运行 Lua filter，输入候选并按空格提交。</span><span data-locale="en" hidden>The installation diagnostic checks paths, files, SHA‑256, PE architecture, and Lua exports. This interactive test actually loads Weasel’s <code>rime.dll</code>, creates a Rime session, selects a schema, runs the Lua filter, types candidates, and commits with Space.</span><span data-locale="ja" hidden>インストール診断はパス、ファイル、SHA‑256、PE アーキテクチャ、Lua エクスポートを確認するだけです。この対話テストは実際に Weasel の <code>rime.dll</code> を読み込み、Rime セッションを作成し、方式を選び、Lua filter を動かし、候補を入力して Space で確定します。</span></p>
+      <div class="tip"><span data-locale="zh"><strong>最重要判断：</strong><code>model_load_ok</code> 只能说明权重加载成功；<code>score_ok</code> 才说明模型真正被调用评分。如果只有前者没有后者，问题在候选链或测试输入没有满足 filter 条件，不是模型文件下载问题。</span><span data-locale="en"><strong>Key distinction:</strong> <code>model_load_ok</code> only proves that the weights loaded; <code>score_ok</code> proves that the model was actually called. If only the first appears, the problem is the candidate chain or test input, not the model download.</span><span data-locale="ja"><strong>重要：</strong><code>model_load_ok</code> は重みの読み込みだけを示します。<code>score_ok</code> が出て初めてモデルが実際に採点されたことを示します。前者だけなら、問題は候補チェーンまたは入力条件であり、モデルのダウンロードではありません。</span></div>
+      <div class="tip"><span data-locale="zh"><strong>Windows 特有的加载问题：</strong>模型 DLL 同目录的 <code>libc++.dll</code> 和 <code>libunwind.dll</code> 不一定会被 Windows 自动找到。当前分支已在 Lua 调用 native DLL 前先预加载这两个运行库；如果你使用的是旧版配置，请先更新 Lua 文件并重新部署。</span><span data-locale="en"><strong>Windows-specific loading issue:</strong> Windows may not search the native module’s directory for adjacent <code>libc++.dll</code> and <code>libunwind.dll</code>. The current branch preloads both runtimes before Lua opens the native module; if you installed an older configuration, update the Lua files and redeploy first.</span><span data-locale="ja"><strong>Windows 固有の読み込み問題：</strong>Windows は native DLL と同じディレクトリの <code>libc++.dll</code> と <code>libunwind.dll</code> を自動検索しない場合があります。現在のブランチは Lua が native DLL を開く前に両方のランタイムを先読みします。古い設定を使っている場合は Lua ファイルを更新して再デプロイしてください。</span></div>
+    </section>
+
+    <section id="run" class="guide-section" aria-labelledby="run-title">
+      <h2 id="run-title"><span data-locale="zh">启动前准备</span><span data-locale="en" hidden>Before starting</span><span data-locale="ja" hidden>起動前の準備</span></h2>
+      <ol>
+        <li><span data-locale="zh">确认两个模型已经安装，并且已经把 Rime 配置部署到小狼毫用户目录。</span><span data-locale="en" hidden>Confirm both models are installed and the Rime schemas have been deployed to the Weasel user directory.</span><span data-locale="ja" hidden>二つのモデルが導入済みで、Rime の入力方式が小狼毫のユーザーディレクトリにデプロイ済みであることを確認します。</span></li>
+        <li><span data-locale="zh">从普通、非管理员 PowerShell 进入仓库目录。不要以管理员身份运行，因为脚本要验证真实用户目录。</span><span data-locale="en" hidden>Open a normal, non-elevated PowerShell in the repository directory. Do not run as administrator: the script verifies the real user directory.</span><span data-locale="ja" hidden>管理者ではない通常の PowerShell でリポジトリのディレクトリを開きます。実際のユーザーディレクトリを確認するため、管理者として実行しないでください。</span></li>
+        <li><span data-locale="zh">如果 PowerShell 阻止本地脚本，只对当前窗口临时放行：</span><span data-locale="en" hidden>If PowerShell blocks the local script, allow it for this process only:</span><span data-locale="ja" hidden>PowerShell がローカルスクリプトを拒否する場合、このウィンドウだけで許可します：</span></li>
+      </ol>
+      <p class="command"><code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code></p>
+      <p><span data-locale="zh">如果系统策略禁止执行，请不要修改组织策略；把错误信息记录下来。</span><span data-locale="en" hidden>If a managed policy still blocks execution, do not change the organization policy; record the error instead.</span><span data-locale="ja" hidden>管理ポリシーで引き続き拒否される場合は、組織のポリシーを変更せず、エラーを記録してください。</span></p>
+      <h3><span data-locale="zh">启动交互测试</span><span data-locale="en" hidden>Start the interactive test</span><span data-locale="ja" hidden>対話テストを起動</span></h3>
+      <p class="command"><code>.\windows\Test-RimeModels.ps1 -Interactive -KeepWorkDir</code></p>
+      <p><span data-locale="zh"><code>-KeepWorkDir</code> 会保留本次测试目录和日志，便于反馈；不需要保存时可以去掉它。若自动找不到 Weasel，可以显式传 DLL：</span><span data-locale="en" hidden><code>-KeepWorkDir</code> keeps the test directory and log for reporting; omit it for a temporary run. If Weasel is not found automatically, pass the DLL explicitly:</span><span data-locale="ja" hidden><code>-KeepWorkDir</code> はテストディレクトリとログを残します。不要なら省略できます。Weasel を自動検出できない場合は DLL を明示します：</span></p>
+      <p class="command"><code>.\windows\Test-RimeModels.ps1 -Interactive -KeepWorkDir -WeaselDll 'C:\Program Files\Rime\weasel-0.17.0\rime.dll'</code></p>
+      <p><span data-locale="zh">版本号和路径只是示例，以你电脑上实际存在的 <code>rime.dll</code> 为准。</span><span data-locale="en" hidden>The version and path are examples; use the <code>rime.dll</code> that actually exists on your computer.</span><span data-locale="ja" hidden>バージョンとパスは例です。実際に存在する <code>rime.dll</code> を指定してください。</span></p>
+    </section>
+
+    <section id="commands" class="guide-section" aria-labelledby="commands-title">
+      <h2 id="commands-title"><span data-locale="zh">交互提示符和命令</span><span data-locale="en" hidden>Prompt and commands</span><span data-locale="ja" hidden>プロンプトとコマンド</span></h2>
+      <p><span data-locale="zh">启动后会看到：</span><span data-locale="en" hidden>After startup you will see:</span><span data-locale="ja" hidden>起動後に次のプロンプトが表示されます：</span></p>
+      <p class="command"><code>rime-test&gt;</code></p>
+      <dl class="status-grid">
+        <div><dt><code>:help</code></dt><dd><span data-locale="zh">打印完整命令帮助。</span><span data-locale="en" hidden>Print the full command list.</span><span data-locale="ja" hidden>全コマンドを表示します。</span></dd></div>
+        <div><dt><code>:schema zh</code></dt><dd><span data-locale="zh">切换到中文 <code>sbzr</code>。</span><span data-locale="en" hidden>Switch to Chinese <code>sbzr</code>.</span><span data-locale="ja" hidden>中国語 <code>sbzr</code> に切り替えます。</span></dd></div>
+        <div><dt><code>:schema ja</code></dt><dd><span data-locale="zh">切换到日语 <code>jaroomaji</code>。</span><span data-locale="en" hidden>Switch to Japanese <code>jaroomaji</code>.</span><span data-locale="ja" hidden>日本語 <code>jaroomaji</code> に切り替えます。</span></dd></div>
+        <div><dt><code>:on</code> / <code>:off</code></dt><dd><span data-locale="zh">打开或关闭当前方案的模型开关。</span><span data-locale="en" hidden>Enable or disable the model for the current schema.</span><span data-locale="ja" hidden>現在の方式のモデルをオン／オフします。</span></dd></div>
+        <div><dt><code>:toggle</code></dt><dd><span data-locale="zh">反转当前模型开关。</span><span data-locale="en" hidden>Toggle the current model option.</span><span data-locale="ja" hidden>現在のモデル設定を反転します。</span></dd></div>
+        <div><dt><code>:space</code></dt><dd><span data-locale="zh">用空格提交当前候选；日语上下文测试必须用它提交前文。</span><span data-locale="en" hidden>Commit the current candidate with Space; Japanese context tests need it to commit the preceding context.</span><span data-locale="ja" hidden>現在の候補を Space で確定します。日本語の文脈テストでは前文の確定に必須です。</span></dd></div>
+        <div><dt><code>:clear</code></dt><dd><span data-locale="zh">清除当前未提交输入。</span><span data-locale="en" hidden>Clear the current composition.</span><span data-locale="ja" hidden>未確定の入力を消去します。</span></dd></div>
+        <div><dt><code>:status</code></dt><dd><span data-locale="zh">显示当前进程是否已经看到模型加载和评分。</span><span data-locale="en" hidden>Show whether this process has seen model loading and scoring.</span><span data-locale="ja" hidden>このプロセスでモデル読み込み・採点を確認したか表示します。</span></dd></div>
+        <div><dt><code>:log</code></dt><dd><span data-locale="zh">立即读取新增模型日志。</span><span data-locale="en" hidden>Print new model log lines immediately.</span><span data-locale="ja" hidden>新しいモデルログを即時表示します。</span></dd></div>
+        <div><dt><code>:demo zh</code></dt><dd><span data-locale="zh">自动尝试多个中文长句编码，直到触发评分。</span><span data-locale="en" hidden>Try several dictionary-backed Chinese long codes until scoring is reached.</span><span data-locale="ja" hidden>辞書にある中国語の長いコードを順に試し、採点を待ちます。</span></dd></div>
+        <div><dt><code>:demo ja</code></dt><dd><span data-locale="zh">自动输入并提交日语前文，再测试 <code>hashi</code>。</span><span data-locale="en" hidden>Commit Japanese context, then test <code>hashi</code>.</span><span data-locale="ja" hidden>日本語の前文を確定してから <code>hashi</code> を試します。</span></dd></div>
+        <div><dt><code>:quit</code></dt><dd><span data-locale="zh">退出独立测试进程。</span><span data-locale="en" hidden>Exit the separate test process.</span><span data-locale="ja" hidden>独立テストプロセスを終了します。</span></dd></div>
+      </dl>
+      <p><span data-locale="zh">除此之外，直接输入一行文字或编码，程序会把它作为当前方案输入，随后打印候选。输入过程中不会操作正在运行的小狼毫 GUI 会话。</span><span data-locale="en" hidden>Any other line is typed into the current schema and followed by a candidate list. The program does not control the already-running Weasel GUI session.</span><span data-locale="ja" hidden>それ以外の行は現在の方式への入力として処理され、候補が表示されます。実行中の小狼毫 GUI セッションは操作しません。</span></p>
+    </section>
+
+    <section id="recipes" class="guide-section" aria-labelledby="recipes-title">
+      <h2 id="recipes-title"><span data-locale="zh">两套正确测试流程</span><span data-locale="en" hidden>Two correct test recipes</span><span data-locale="ja" hidden>二つの正しいテスト手順</span></h2>
+      <h3><span data-locale="zh">中文 Nova：先用自动演示</span><span data-locale="en" hidden>Chinese Nova: use the guided demo first</span><span data-locale="ja" hidden>中国語 Nova：まずデモを使う</span></h3>
+      <p class="command"><code>:schema zh</code><br><code>:on</code><br><code>:demo zh</code></p>
+      <p><span data-locale="zh">下面这条限制属于 Windows 实验分支的 Nova 过滤器；主线中文双拼和全拼会使用上下文，允许更短的候选。Nova 只对“覆盖整段输入、至少四个汉字、候选数量足够比较”的候选评分。输入一个短词、单字，或只产生一个候选时，模型可以正常加载但不会有 <code>score_ok</code>。因此不要拿 <code>nihao</code> 这类短输入判断 Nova 是否坏了。</span><span data-locale="en" hidden>Nova scores only candidates that cover the full composition, contain at least four Chinese characters, and have enough alternatives to compare. A short word, single candidate, or single-character input can load the model without producing <code>score_ok</code>. Do not use a short input such as <code>nihao</code> as the failure test.</span><span data-locale="ja" hidden>Nova は入力全体を覆い、4文字以上の漢字で、比較できる候補数がある場合だけ採点します。短い語、候補が一つだけの入力、単字ではモデルが読み込まれても <code>score_ok</code> が出ないことがあります。<code>nihao</code> のような短い入力だけで故障と判断しないでください。</span></p>
+      <h3><span data-locale="zh">日语 Zenzai：必须先提交前文</span><span data-locale="en" hidden>Japanese Zenzai: commit context first</span><span data-locale="ja" hidden>日本語 Zenzai：先に文脈を確定する</span></h3>
+      <p class="command"><code>:schema ja</code><br><code>:on</code><br><code>kawanikakaru</code><br><code>:space</code><br><code>hashi</code></p>
+      <p><span data-locale="zh">这里先输入“川にかかる”的罗马字并提交，再输入 <code>hashi</code>。这样 Zenzai 才能比较“桥／筷子／端”等同音候选。单独输入 <code>hashi</code> 没有前文，不能作为有效的上下文测试。</span><span data-locale="en" hidden>This first types and commits the romaji for “川にかかる”, then types <code>hashi</code>. Zenzai can then compare homophones such as bridge, chopsticks, and edge. Typing only <code>hashi</code> has no context and is not a valid contextual test.</span><span data-locale="ja" hidden>最初に「川にかかる」のローマ字を入力して確定し、その後 <code>hashi</code> を入力します。これで Zenzai は橋・箸・端などの同音候補を文脈で比較できます。<code>hashi</code> だけでは文脈がなく、正しい文脈テストになりません。</span></p>
+      <div class="tip"><span data-locale="zh">测试程序是独立 Rime 进程，不会改变你已经打开的小狼毫窗口。测试结束后，看到模型工作不代表当前 GUI 会话已经重新部署；如果要在实际输入框使用，仍需从小狼毫托盘菜单部署。</span><span data-locale="en">The test is a separate Rime process and does not alter the Weasel window you already have open. Proving the model works there does not redeploy the GUI session; deploy from the Weasel tray menu before testing a real text field.</span><span data-locale="ja">テストは独立した Rime プロセスで、開いている小狼毫のウィンドウは変更しません。そこでモデルが動いても GUI セッションは再デプロイされないため、実際の入力欄を試す前にトレイメニューからデプロイしてください。</span></div>
+    </section>
+
+    <section id="output" class="guide-section" aria-labelledby="output-title">
+      <h2 id="output-title"><span data-locale="zh">如何判断输出</span><span data-locale="en" hidden>How to interpret the output</span><span data-locale="ja" hidden>出力の判断</span></h2>
+      <dl class="status-grid">
+        <div><dt><code>HOST_LOADED</code></dt><dd><span data-locale="zh">真实 <code>rime.dll</code> 已加载。</span><span data-locale="en" hidden>The real <code>rime.dll</code> loaded.</span><span data-locale="ja" hidden>実際の <code>rime.dll</code> が読み込まれました。</span></dd></div>
+        <div><dt><code>SCHEMA_SELECTED</code></dt><dd><span data-locale="zh">对应 schema 已加载。</span><span data-locale="en" hidden>The schema was selected.</span><span data-locale="ja" hidden>方式が選択されました。</span></dd></div>
+        <div><dt><code>model_load_ok</code></dt><dd><span data-locale="zh">GGUF 权重被原生模块加载。</span><span data-locale="en" hidden>The native module loaded the GGUF weights.</span><span data-locale="ja" hidden>ネイティブモジュールが GGUF 重みを読み込みました。</span></dd></div>
+        <div><dt><code>scorer_ready</code></dt><dd><span data-locale="zh">Lua filter 拿到了可用 scorer。</span><span data-locale="en" hidden>The Lua filter received a usable scorer.</span><span data-locale="ja" hidden>Lua filter が利用可能な scorer を取得しました。</span></dd></div>
+        <div><dt><code>score_ok</code></dt><dd><span data-locale="zh">已经对候选批次调用模型评分。这是“模型真正工作”的关键证据。</span><span data-locale="en" hidden>The model scored a candidate batch. This is the key proof that the model actually worked.</span><span data-locale="ja" hidden>候補バッチをモデルが採点しました。モデルが実際に動いた重要な証拠です。</span></dd></div>
+        <div><dt><code>module_load_failed</code></dt><dd><span data-locale="zh">DLL 入口或依赖加载失败；把整行错误发来。</span><span data-locale="en" hidden>The DLL entry point or a dependency failed; send the complete error line.</span><span data-locale="ja" hidden>DLL の入口または依存 DLL の読み込み失敗です。エラー行全体を送ってください。</span></dd></div>
+        <div><dt><code>model_load_failed</code></dt><dd><span data-locale="zh">DLL 已打开，但 GGUF 初始化失败；可能是运行库、模型格式或路径问题。</span><span data-locale="en" hidden>The DLL opened but GGUF initialization failed; this can be a runtime, model format, or path problem.</span><span data-locale="ja" hidden>DLL は開きましたが GGUF 初期化に失敗しました。ランタイム、モデル形式、パスの問題の可能性があります。</span></dd></div>
+        <div><dt><code>scorer_unavailable</code> / <code>score_failed</code></dt><dd><span data-locale="zh">模型对象不可用，或候选评分调用异常。</span><span data-locale="en" hidden>The scorer was unavailable or the candidate scoring call failed.</span><span data-locale="ja" hidden>scorer が利用できないか、候補採点呼び出しに失敗しました。</span></dd></div>
+      </dl>
+      <p class="tip danger"><span data-locale="zh">只有 <code>model_load_ok</code> 没有 <code>score_ok</code>：不要继续重装模型。先换用正确的长句／上下文流程，确认候选链是否满足触发条件。</span><span data-locale="en">If you see <code>model_load_ok</code> but no <code>score_ok</code>, do not reinstall the model immediately. Use the correct long-code/context recipe first and check whether the candidate chain reaches the filter gate.</span><span data-locale="ja"><code>model_load_ok</code> だけで <code>score_ok</code> がない場合、すぐに再インストールしないでください。正しい長文・文脈手順を使い、候補チェーンが filter の条件に到達するか確認します。</span></p>
+    </section>
+
+    <section id="report" class="guide-section" aria-labelledby="report-title">
+      <h2 id="report-title"><span data-locale="zh">仍然失败时，反馈什么？</span><span data-locale="en" hidden>If it still fails, what should you report?</span><span data-locale="ja" hidden>まだ失敗する場合の報告内容</span></h2>
+      <ol>
+        <li><span data-locale="zh">用 <code>-KeepWorkDir</code> 启动交互测试。</span><span data-locale="en" hidden>Run the interactive test with <code>-KeepWorkDir</code>.</span><span data-locale="ja" hidden><code>-KeepWorkDir</code> を付けて対話テストを実行します。</span></li>
+        <li><span data-locale="zh">执行 <code>:demo zh</code> 和 <code>:demo ja</code>，再执行 <code>:status</code>。</span><span data-locale="en" hidden>Run <code>:demo zh</code> and <code>:demo ja</code>, then <code>:status</code>.</span><span data-locale="ja" hidden><code>:demo zh</code> と <code>:demo ja</code> を実行し、最後に <code>:status</code> を実行します。</span></li>
+        <li><span data-locale="zh">先在本机检查输出，只截取复现问题所需的错误行、状态和候选。交互测试及诊断日志可能包含你输入或确认的文本；不要默认公开分享完整输出或 <code>model-diagnostic.log</code>。</span><span data-locale="en" hidden>Review the output locally first and share only the error, status, and candidate lines needed to reproduce the issue. The interactive test and diagnostic log can contain text you typed or committed; do not share the full output or <code>model-diagnostic.log</code> publicly by default.</span><span data-locale="ja" hidden>まず出力を端末内で確認し、再現に必要なエラー、状態、候補の行だけを共有してください。対話テストと診断ログには入力・確定した文章が含まれる場合があります。完全な出力や <code>model-diagnostic.log</code> をそのまま公開しないでください。</span></li>
+        <li><span data-locale="zh">分享前删除或打码输入文本、提交文本、用户名和本地路径；日志会记录日语上下文及评分候选。只有确认隐私内容已移除后，再自行决定是否提交到 GitHub。</span><span data-locale="en" hidden>Before sharing, remove or redact typed and committed text, usernames, and local paths; logs can record Japanese context and scored candidates. Submit to GitHub only after checking that private content has been removed.</span><span data-locale="ja" hidden>共有前に入力・確定した文章、ユーザー名、ローカルパスを削除または伏せてください。ログには日本語の文脈や採点候補が記録される場合があります。非公開情報が取り除かれたことを確認してから、GitHub に送るか自分で判断してください。</span></li>
+      </ol>
+      <p class="exercise-sources"><a href="https://github.com/iamcheyan/rime/tree/main/windows" target="_blank" rel="noopener noreferrer"><span data-locale="zh">脚本、测试程序和源码 ↗</span><span data-locale="en" hidden>Installers, test program, and source ↗</span><span data-locale="ja" hidden>インストーラー、テストプログラム、ソース ↗</span></a> · <a href="./specifications.html#windows"><span data-locale="zh">返回 Windows 安装说明 ↗</span><span data-locale="en" hidden>Back to Windows installation ↗</span><span data-locale="ja" hidden>Windows 導入手順へ戻る ↗</span></a></p>
+    </section>
+  </main>
+  <footer class="shell site-footer"><a class="brand" href="../"><img src="../mark.svg?v=7" alt="" width="30" height="30"><span class="brand-name">三语织</span></a><p><span data-locale="zh">这是 iamcheyan/rime 的介绍站，不是 Rime 或上游声笔输入法的官方网站。</span><span data-locale="en" hidden>This is an introduction site for iamcheyan/rime, not the official Rime website.</span><span data-locale="ja" hidden>iamcheyan/rime の紹介サイトであり、Rime の公式サイトではありません。</span></p><a href="#top"><span data-locale="zh">回到顶部 ↑</span><span data-locale="en" hidden>Back to top ↑</span><span data-locale="ja" hidden>トップへ戻る ↑</span></a></footer>
+  <script>
+    const locales=['zh','en','ja'];
+    const root=document.documentElement, picker=document.getElementById('language'), buttons=[...picker.querySelectorAll('[data-language]')], theme=document.getElementById('theme-toggle'), media=matchMedia('(prefers-color-scheme: dark)');
+    const copy={zh:{lang:'zh-CN',title:'Windows 模型交互测试 · 三语织',description:'Windows 小狼毫中文 Nova 与日语 Zenzai 模型交互式实测工具的完整使用说明。',nav:'测试工具导航',picker:'网站语言',dark:'切换深色模式',light:'切换浅色模式'},en:{lang:'en',title:'Windows Model Interactive Test · Triweave',description:'Full guide to the interactive Windows Weasel test for Chinese Nova and Japanese Zenzai.',nav:'Test tool navigation',picker:'Site language',dark:'Switch to dark mode',light:'Switch to light mode'},ja:{lang:'ja',title:'Windows モデル対話テスト · 三語織',description:'Windows 小狼毫で中国語 Nova と日本語 Zenzai を検証する対話テストの手順。',nav:'テストツールのナビゲーション',picker:'サイトの言語',dark:'ダークモードに切り替え',light:'ライトモードに切り替え'}};
+    const read=(key,values)=>{try{const value=localStorage.getItem('rime-'+key);return values.includes(value)?value:null}catch{return null}};
+    const save=(key,value)=>{try{localStorage.setItem('rime-'+key,value)}catch{}};
+    let lang=read('language',locales)||navigator.languages.map(x=>x.split('-')[0]).find(x=>locales.includes(x))||'zh'; let preferred=read('theme',['light','dark']);
+    function applyTheme(){const dark=(preferred||(media.matches?'dark':'light'))==='dark';root.dataset.theme=dark?'dark':'light';theme.setAttribute('aria-label',copy[lang][dark?'light':'dark']);document.querySelector('meta[name="theme-color"]').content=dark?'#191919':'#fafafa'}
+    function apply(){const text=copy[lang];root.lang=text.lang;document.title=text.title;document.querySelector('meta[name="description"]').content=text.description;document.querySelector('nav').setAttribute('aria-label',text.nav);picker.setAttribute('aria-label',text.picker);document.querySelectorAll('[data-locale]').forEach(node=>node.hidden=node.dataset.locale!==lang);buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.language===lang)));applyTheme()}
+    buttons.forEach(button=>button.addEventListener('click',()=>{lang=button.dataset.language;save('language',lang);apply()})); theme.addEventListener('click',()=>{preferred=root.dataset.theme==='dark'?'light':'dark';save('theme',preferred);applyTheme()});media.addEventListener('change',applyTheme);apply();
+  </script>
+</body>
+</html>

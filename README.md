@@ -5,6 +5,12 @@
 
 ---
 
+## 官网与文档
+
+官网源码位于 `site/`。项目文档以本 README、`documents/` 和 `windows/README.md` 中的 Markdown 为准。公开指南由 GitHub Actions 构建为静态 HTML。
+
+本地预览可运行 `python3 -m pip install Markdown==3.9`，然后运行 `python3 site/build.py dist/site` 和 `python3 -m http.server --directory dist/site`。
+
 ## 核心特性
 
 | 特性 | 说明 |
