@@ -1,0 +1,337 @@
+# Generated from SudachiDict small_lex 20260428; see experiments/jaroomaji/SUDACHI.md.
+---
+name: rime-data/dicts.jp/jaroomaji.sudachi_verbs
+version: "20260428.1"
+sort: by_weight
+use_preset_vocabulary: false
+...
+# 乗る (ノル)
+乗ります	no ri ma su	65000
+乗って	no xtu te	65000
+乗った	no xtu ta	65000
+乗らない	no ra na i	65000
+# 休む (ヤスム)
+休みます	ya su mi ma su	65000
+休んで	ya su nn de	65000
+休んだ	ya su nn da	65000
+休まない	ya su ma na i	65000
+# 会う (アウ)
+会います	a i ma su	65000
+会って	a xtu te	65000
+会った	a xtu ta	65000
+会わない	a wa na i	65000
+# 伝える (ツタエル)
+伝えます	tu ta e ma su	65000
+伝えて	tu ta e te	65000
+伝えた	tu ta e ta	65000
+伝えない	tu ta e na i	65000
+# 住む (スム)
+住みます	su mi ma su	65000
+住んで	su nn de	65000
+住んだ	su nn da	65000
+住まない	su ma na i	65000
+# 作る (ツクル)
+作ります	tu ku ri ma su	65000
+作って	tu ku xtu te	65000
+作った	tu ku xtu ta	65000
+作らない	tu ku ra na i	65000
+# 使う (ツカウ)
+使います	tu ka i ma su	65000
+使って	tu ka xtu te	65000
+使った	tu ka xtu ta	65000
+使わない	tu ka wa na i	65000
+# 借りる (カリル)
+借ります	ka ri ma su	65000
+借りて	ka ri te	65000
+借りた	ka ri ta	65000
+借りない	ka ri na i	65000
+# 働く (ハタラク)
+働きます	ha ta ra ki ma su	65000
+働いて	ha ta ra i te	65000
+働いた	ha ta ra i ta	65000
+働かない	ha ta ra ka na i	65000
+# 入る (ハイル)
+入ります	ha i ri ma su	65000
+入って	ha i xtu te	65000
+入った	ha i xtu ta	65000
+入らない	ha i ra na i	65000
+# 出す (ダス)
+出します	da si ma su	65000
+出して	da si te	65000
+出した	da si ta	65000
+出さない	da sa na i	65000
+# 出る (デル)
+出ます	de ma su	65000
+出て	de te	65000
+出た	de ta	65000
+出ない	de na i	65000
+# 分かる (ワカル)
+分かります	wa ka ri ma su	65000
+分かって	wa ka xtu te	65000
+分かった	wa ka xtu ta	65000
+分からない	wa ka ra na i	65000
+# 動く (ウゴク)
+動きます	u go ki ma su	65000
+動いて	u go i te	65000
+動いた	u go i ta	65000
+動かない	u go ka na i	65000
+# 勝つ (カツ)
+勝ちます	ka ti ma su	65000
+勝って	ka xtu te	65000
+勝った	ka xtu ta	65000
+勝たない	ka ta na i	65000
+# 取る (トル)
+取ります	to ri ma su	65000
+取って	to xtu te	65000
+取った	to xtu ta	65000
+取らない	to ra na i	65000
+# 呼ぶ (ヨブ)
+呼びます	yo bi ma su	65000
+呼んで	yo nn de	65000
+呼んだ	yo nn da	65000
+呼ばない	yo ba na i	65000
+# 困る (コマル)
+困ります	ko ma ri ma su	65000
+困って	ko ma xtu te	65000
+困った	ko ma xtu ta	65000
+困らない	ko ma ra na i	65000
+# 始まる (ハジマル)
+始まります	ha zi ma ri ma su	65000
+始まって	ha zi ma xtu te	65000
+始まった	ha zi ma xtu ta	65000
+始まらない	ha zi ma ra na i	65000
+# 始める (ハジメル)
+始めます	ha zi me ma su	65000
+始めて	ha zi me te	65000
+始めた	ha zi me ta	65000
+始めない	ha zi me na i	65000
+# 寝る (ネル)
+寝ます	ne ma su	65000
+寝て	ne te	65000
+寝た	ne ta	65000
+寝ない	ne na i	65000
+# 届く (トドク)
+届きます	to do ki ma su	65000
+届いて	to do i te	65000
+届いた	to do i ta	65000
+届かない	to do ka na i	65000
+# 届ける (トドケル)
+届けます	to do ke ma su	65000
+届けて	to do ke te	65000
+届けた	to do ke ta	65000
+届けない	to do ke na i	65000
+# 帰る (カエル)
+帰ります	ka e ri ma su	65000
+帰って	ka e xtu te	65000
+帰った	ka e xtu ta	65000
+帰らない	ka e ra na i	65000
+# 忘れる (ワスレル)
+忘れます	wa su re ma su	65000
+忘れて	wa su re te	65000
+忘れた	wa su re ta	65000
+忘れない	wa su re na i	65000
+# 思う (オモウ)
+思います	o mo i ma su	65000
+思って	o mo xtu te	65000
+思った	o mo xtu ta	65000
+思わない	o mo wa na i	65000
+# 急ぐ (イソグ)
+急ぎます	i so gi ma su	65000
+急いで	i so i de	65000
+急いだ	i so i da	65000
+急がない	i so ga na i	65000
+# 払う (ハラウ)
+払います	ha ra i ma su	65000
+払って	ha ra xtu te	65000
+払った	ha ra xtu ta	65000
+払わない	ha ra wa na i	65000
+# 持つ (モツ)
+持ちます	mo ti ma su	65000
+持って	mo xtu te	65000
+持った	mo xtu ta	65000
+持たない	mo ta na i	65000
+# 捨てる (ステル)
+捨てます	su te ma su	65000
+捨てて	su te te	65000
+捨てた	su te ta	65000
+捨てない	su te na i	65000
+# 探す (サガス)
+探します	sa ga si ma su	65000
+探して	sa ga si te	65000
+探した	sa ga si ta	65000
+探さない	sa ga sa na i	65000
+# 教える (オシエル)
+教えます	o si e ma su	65000
+教えて	o si e te	65000
+教えた	o si e ta	65000
+教えない	o si e na i	65000
+# 歌う (ウタウ)
+歌います	u ta i ma su	65000
+歌って	u ta xtu te	65000
+歌った	u ta xtu ta	65000
+歌わない	u ta wa na i	65000
+# 止める (トメル)
+止めます	to me ma su	65000
+止めて	to me te	65000
+止めた	to me ta	65000
+止めない	to me na i	65000
+# 歩く (アルク)
+歩きます	a ru ki ma su	65000
+歩いて	a ru i te	65000
+歩いた	a ru i ta	65000
+歩かない	a ru ka na i	65000
+# 決める (キメル)
+決めます	ki me ma su	65000
+決めて	ki me te	65000
+決めた	ki me ta	65000
+決めない	ki me na i	65000
+# 洗う (アラウ)
+洗います	a ra i ma su	65000
+洗って	a ra xtu te	65000
+洗った	a ra xtu ta	65000
+洗わない	a ra wa na i	65000
+# 消す (ケス)
+消します	ke si ma su	65000
+消して	ke si te	65000
+消した	ke si ta	65000
+消さない	ke sa na i	65000
+# 渡す (ワタス)
+渡します	wa ta si ma su	65000
+渡して	wa ta si te	65000
+渡した	wa ta si ta	65000
+渡さない	wa ta sa na i	65000
+# 直す (ナオス)
+直します	na o si ma su	65000
+直して	na o si te	65000
+直した	na o si ta	65000
+直さない	na o sa na i	65000
+# 着く (ツク)
+着きます	tu ki ma su	65000
+着いて	tu i te	65000
+着いた	tu i ta	65000
+着かない	tu ka na i	65000
+# 磨く (ミガク)
+磨きます	mi ga ki ma su	65000
+磨いて	mi ga i te	65000
+磨いた	mi ga i ta	65000
+磨かない	mi ga ka na i	65000
+# 立つ (タツ)
+立ちます	ta ti ma su	65000
+立って	ta xtu te	65000
+立った	ta xtu ta	65000
+立たない	ta ta na i	65000
+# 笑う (ワラウ)
+笑います	wa ra i ma su	65000
+笑って	wa ra xtu te	65000
+笑った	wa ra xtu ta	65000
+笑わない	wa ra wa na i	65000
+# 終わる (オワル)
+終わります	o wa ri ma su	65000
+終わって	o wa xtu te	65000
+終わった	o wa xtu ta	65000
+終わらない	o wa ra na i	65000
+# 続ける (ツヅケル)
+続けます	tu du ke ma su	65000
+続けて	tu du ke te	65000
+続けた	tu du ke ta	65000
+続けない	tu du ke na i	65000
+# 置く (オク)
+置きます	o ki ma su	65000
+置いて	o i te	65000
+置いた	o i ta	65000
+置かない	o ka na i	65000
+# 習う (ナラウ)
+習います	na ra i ma su	65000
+習って	na ra xtu te	65000
+習った	na ra xtu ta	65000
+習わない	na ra wa na i	65000
+# 考える (カンガエル)
+考えます	ka nn ga e ma su	65000
+考えて	ka nn ga e te	65000
+考えた	ka nn ga e ta	65000
+考えない	ka nn ga e na i	65000
+# 聞く (キク)
+聞きます	ki ki ma su	65000
+聞いて	ki i te	65000
+聞いた	ki i ta	65000
+聞かない	ki ka na i	65000
+# 脱ぐ (ヌグ)
+脱ぎます	nu gi ma su	65000
+脱いで	nu i de	65000
+脱いだ	nu i da	65000
+脱がない	nu ga na i	65000
+# 覚える (オボエル)
+覚えます	o bo e ma su	65000
+覚えて	o bo e te	65000
+覚えた	o bo e ta	65000
+覚えない	o bo e na i	65000
+# 言う (イウ)
+言います	i i ma su	65000
+言って	i xtu te	65000
+言った	i xtu ta	65000
+言わない	i wa na i	65000
+# 貸す (カス)
+貸します	ka si ma su	65000
+貸して	ka si te	65000
+貸した	ka si ta	65000
+貸さない	ka sa na i	65000
+# 走る (ハシル)
+走ります	ha si ri ma su	65000
+走って	ha si xtu te	65000
+走った	ha si xtu ta	65000
+走らない	ha si ra na i	65000
+# 起きる (オキル)
+起きます	o ki ma su	65000
+起きて	o ki te	65000
+起きた	o ki ta	65000
+起きない	o ki na i	65000
+# 返す (カエス)
+返します	ka e si ma su	65000
+返して	ka e si te	65000
+返した	ka e si ta	65000
+返さない	ka e sa na i	65000
+# 進む (ススム)
+進みます	su su mi ma su	65000
+進んで	su su nn de	65000
+進んだ	su su nn da	65000
+進まない	su su ma na i	65000
+# 違う (チガウ)
+違います	ti ga i ma su	65000
+違って	ti ga xtu te	65000
+違った	ti ga xtu ta	65000
+違わない	ti ga wa na i	65000
+# 選ぶ (エラブ)
+選びます	e ra bi ma su	65000
+選んで	e ra nn de	65000
+選んだ	e ra nn da	65000
+選ばない	e ra ba na i	65000
+# 閉める (シメル)
+閉めます	si me ma su	65000
+閉めて	si me te	65000
+閉めた	si me ta	65000
+閉めない	si me na i	65000
+# 開く (ヒラク)
+開きます	hi ra ki ma su	65000
+開いて	hi ra i te	65000
+開いた	hi ra i ta	65000
+開かない	hi ra ka na i	65000
+# 開ける (アケル)
+開けます	a ke ma su	65000
+開けて	a ke te	65000
+開けた	a ke ta	65000
+開けない	a ke na i	65000
+# 防ぐ (フセグ)
+防ぎます	hu se gi ma su	65000
+防いで	hu se i de	65000
+防いだ	hu se i da	65000
+防がない	hu se ga na i	65000
+# 降りる (オリル)
+降ります	o ri ma su	65000
+降りて	o ri te	65000
+降りた	o ri ta	65000
+降りない	o ri na i	65000
+# 頼む (タノム)
+頼みます	ta no mi ma su	65000
+頼んで	ta no nn de	65000
+頼んだ	ta no nn da	65000
+頼まない	ta no ma na i	65000

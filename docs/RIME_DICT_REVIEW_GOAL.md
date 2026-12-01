@@ -11,7 +11,7 @@
 
 ## 一、词库清单（重点对象）
 
-`sbzr.chrome.extension/dicts/` 下（wc -l 实测 2026-08-17）：
+`rime-data/dicts/` 下（wc -l 实测 2026-08-17）：
 
 | 文件 | 行数 | 大小 |
 |---|---|---|

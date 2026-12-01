@@ -9,7 +9,7 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 SHA256 = '61c4a35906d4582db4767e5036acfe3fb8e712c33e74818602cb39637fba8719'
-NAME = 'sbzr.chrome.extension/dicts.jp/jaroomaji.sudachi_verbs'
+NAME = 'rime-data/dicts.jp/jaroomaji.sudachi_verbs'
 # Final kana: continuative ending, negative ending, te/ta stem ending, stem class, voiced suffix.
 GODAN = {
     'ク': ('キ', 'カ', 'イ', 'イ音便', False), 'グ': ('ギ', 'ガ', 'イ', 'イ音便', True),

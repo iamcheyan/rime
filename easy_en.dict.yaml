@@ -2,7 +2,7 @@
 # encoding: utf-8
 #
 # Easy English dictionary entry
-# Actual word data is in sbzr.chrome.extension/dicts.en/
+# Actual word data is in rime-data/dicts.en/
 
 ---
 name: easy_en
@@ -14,6 +14,6 @@ columns:
   - code
   - weight
 import_tables:
-  - sbzr.chrome.extension/dicts.en/easy_en.words
-  - sbzr.chrome.extension/dicts.en/easy_en.extra
+  - rime-data/dicts.en/easy_en.words
+  - rime-data/dicts.en/easy_en.extra
 ...

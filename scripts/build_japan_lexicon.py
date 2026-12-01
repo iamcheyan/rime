@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 build_japan_lexicon.py — 日本地名、车站、人名与生活办事专属词库构建脚本
-生成: sbzr.chrome.extension/dicts/sbzr.extended.japan.dict.yaml
+生成: rime-data/dicts/sbzr.extended.japan.dict.yaml
 
 特点:
 1. 包含 47 都道府县、东京 23 区及核心都市、全国与东京主要电车站名、常用行政办事机构名词、常用日本姓氏。
@@ -18,7 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DICTS_DIR = ROOT / "sbzr.chrome.extension" / "dicts"
+DICTS_DIR = ROOT / "rime-data" / "dicts"
 CHAR_DB_FILE = ROOT / "resource" / "常用字双拼拼音.db"
 OUT_DICT = DICTS_DIR / "sbzr.extended.japan.dict.yaml"
 
@@ -733,7 +733,7 @@ def build_lexicon():
         "# sbzr.extended.japan.dict.yaml — 日本地名、车站、人名与生活办事专属词库",
         "# 包含都道府县、市区町村、电车站名、行政机构与常见日本姓氏 (简体 + 原汉字同时支持)",
         "---",
-        "name: sbzr.chrome.extension/dicts/sbzr.extended.japan",
+        "name: rime-data/dicts/sbzr.extended.japan",
         'version: "1.0"',
         "sort: by_weight",
         "use_preset_vocabulary: false",

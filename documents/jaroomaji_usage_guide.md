@@ -99,7 +99,7 @@ Zenzai 解决的是「已经敲了 `hashi`，此处该选橋还是箸」，不�
 ## 4. 日语独立缩写与敬语词库 (`jaroomaji.abbrev.dict.yaml`)
 
 为了便于维护与自定义，系统将所有高频短语/敬语缩写独立存放于：
-📁 `sbzr.chrome.extension/dicts.jp/jaroomaji.abbrev.dict.yaml`
+📁 `rime-data/dicts.jp/jaroomaji.abbrev.dict.yaml`
 
 ### 4.1 内置高频缩写速查表
 
@@ -137,7 +137,7 @@ Zenzai 解决的是「已经敲了 `hashi`，此处该选橋还是箸」，不�
 ./add-word "ラーメン" "ra - me nn" --jp
 ```
 
-* **存储位置**：`sbzr.chrome.extension/dicts.jp/jaroomaji.user.dict.yaml`。
+* **存储位置**：`rime-data/dicts.jp/jaroomaji.user.dict.yaml`。
 * **编译生效**：运行 `./rebuild` 即可生效。
 
 ---

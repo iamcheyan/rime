@@ -16,7 +16,7 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DICTS_DIR = ROOT / "sbzr.chrome.extension" / "dicts"
+DICTS_DIR = ROOT / "rime-data" / "dicts"
 LEN1_DICT = DICTS_DIR / "sbzr.len1.dict.yaml"
 RIMEICE_12_DICT = DICTS_DIR / "sbzr.rimeice.1-2字.dict.yaml"
 CHAR_DB = ROOT / "resource" / "常用字双拼拼音.db"
@@ -62,7 +62,7 @@ def rebuild_len1_dict() -> int:
         "# sbzr.len1.dict.yaml — 国家规范常用汉字双拼词典 (校准版)",
         "# 基于 3,653 常用字真实千万级字频映射 (10,000 ~ 50,000)",
         "---",
-        "name: sbzr.chrome.extension/dicts/sbzr.len1",
+        "name: rime-data/dicts/sbzr.len1",
         'version: "2.0"',
         "sort: by_weight",
         "use_preset_vocabulary: false",

@@ -176,7 +176,7 @@ def main():
     ap.add_argument("--rime-ice", default="/tmp/rime-ice/cn_dicts",
                     help="rime-ice cn_dicts 目录")
     ap.add_argument("--dicts-dir", default=None,
-                    help="现有 sbzr 词库目录(用于去重), 默认 ../sbzr.chrome.extension/dicts")
+                    help="现有 sbzr 词库目录(用于去重), 默认 ../rime-data/dicts")
     ap.add_argument("--out", default=None, help="输出文件路径")
     ap.add_argument("--sources", nargs="*",
                     default=["base.dict.yaml", "ext.dict.yaml",
@@ -190,7 +190,7 @@ def main():
     ice_dir = Path(args.rime_ice)
     script_dir = Path(__file__).resolve().parent
     dicts_dir = Path(args.dicts_dir) if args.dicts_dir else (
-        script_dir.parent / "sbzr.chrome.extension" / "dicts")
+        script_dir.parent / "rime-data" / "dicts")
     out_path = Path(args.out) if args.out else (
         dicts_dir / "sbzr.rimeice.dict.yaml")
 
@@ -248,7 +248,7 @@ def main():
         "# 编码: 声笔自然双拼 (自然码双拼 + 平翘合并 + 零声母v)。\n"
         "# 公式: 2字=声1韵1声2韵2 / 3字=声1声2声3韵3 / 4字+=声1声2声3末字声。\n"
         "---\n"
-        f"name: sbzr.chrome.extension/dicts/sbzr.rimeice\n"
+        f"name: rime-data/dicts/sbzr.rimeice\n"
         "version: \"1.0\"\nsort: by_weight\nuse_preset_vocabulary: false\ncolumns:\n"
         "  - text\n  - code\n  - weight\n...\n\n"
     )
@@ -257,7 +257,7 @@ def main():
         for text, code, w in rows:
             f.write(f"{text}\t{code}\t{w}\n")
     print(f"    写出 {len(rows)} 条 -> {out_path}")
-    print("完成。下一步: 在 sbzr.dict.yaml import_tables 加 - sbzr.chrome.extension/dicts/sbzr.rimeice，"
+    print("完成。下一步: 在 sbzr.dict.yaml import_tables 加 - rime-data/dicts/sbzr.rimeice，"
           "然后 reweight + rebuild。")
 
 

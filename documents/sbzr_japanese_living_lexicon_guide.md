@@ -4,7 +4,7 @@
 
 在中文输入方案（`sbzr`）下，为了满足在日本生活、留学、工作期间输入**日本电车站名、都道府县市区町村、行政机构与常见日本人名**的需求，我们设计了独立的日本专属词库：
 
-* **词库源文件**：[`sbzr.chrome.extension/dicts/sbzr.extended.japan.dict.yaml`](../sbzr.chrome.extension/dicts/sbzr.extended.japan.dict.yaml)
+* **词库源文件**：[`rime-data/dicts/sbzr.extended.japan.dict.yaml`](../rime-data/dicts/sbzr.extended.japan.dict.yaml)
 * **自动构建脚本**：[`scripts/build_japan_lexicon.py`](../scripts/build_japan_lexicon.py)
 * **挂载位置**：[`sbzr.dict.yaml`](../sbzr.dict.yaml) 中的 `import_tables`
 
@@ -78,7 +78,7 @@ AI 会自动处理汉字注音、派生 4 码/全双拼编码、生成日汉字�
 
 ```bash
 # 1. 提交并推送到 GitHub
-git add sbzr.chrome.extension/dicts/sbzr.extended.japan.dict.yaml scripts/build_japan_lexicon.py
+git add rime-data/dicts/sbzr.extended.japan.dict.yaml scripts/build_japan_lexicon.py
 git commit -m "feat(dict): add new Japanese place names"
 git push origin main
 

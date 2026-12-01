@@ -33,7 +33,7 @@ for name in ('rime.lua', 'key_bindings.yaml', 'punctuation.yaml', 'symbols.yaml'
     shutil.copyfile(root / name, dst / name)
 for name in ('lua', 'opencc'):
     shutil.copytree(root / name, dst / name)
-for name in ('sbzr.chrome.extension/dicts', 'sbzr.chrome.extension/dicts.jp', 'sbzr.chrome.extension/dicts.en'):
+for name in ('rime-data/dicts', 'rime-data/dicts.jp', 'rime-data/dicts.en'):
     # Public dictionaries are immutable in this sandbox; hardlinks avoid
     # duplicating the multi-gigabyte tables on the test volume.
     shutil.copytree(root / name, dst / name, copy_function=os.link)

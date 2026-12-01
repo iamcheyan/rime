@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "三语织 · 在线输入法",
+  "version": "2.0.0",
+  "description": "A compact local WebExtension IME for SBZR double pinyin and full pinyin.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["dict.json"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

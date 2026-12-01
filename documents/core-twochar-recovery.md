@@ -9,13 +9,13 @@
 主入口现在额外导入：
 
 ```yaml
-- sbzr.chrome.extension/dicts/sbzr.core-twochar
+- rime-data/dicts/sbzr.core-twochar
 ```
 
 恢复层文件：
 
 ```text
-sbzr.chrome.extension/dicts/sbzr.core-twochar.dict.yaml
+rime-data/dicts/sbzr.core-twochar.dict.yaml
 ```
 
 当前首个回归词：

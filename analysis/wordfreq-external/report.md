@@ -3,7 +3,7 @@
 - 研究/抓取日期：**2026-08-28 UTC**
 - 目的：补足 base/common 之外的公开频率参考；不把任何外部数值直接覆盖 SBZR 权重。
 - 复现脚本：`scripts/external_wordfreq_compare.py`
-- 当前扫描对象：`sbzr.chrome.extension/dicts/*.dict.yaml`，排除 `sbzr.userdb*.dict.yaml`；未读取私人 userdb、LevelDb、动态频率文件。
+- 当前扫描对象：`rime-data/dicts/*.dict.yaml`，排除 `sbzr.userdb*.dict.yaml`；未读取私人 userdb、LevelDb、动态频率文件。
 - 当前扫描：4,664,710 条 body 行、2,338,626 个唯一 text。比 baseline 的 4,663,688 行多出的 1,022 行对应已存在的阶段 2 `sbzr.common-frequency` 覆盖层；唯一 text 与 baseline 一致。
 
 ## 结论先行

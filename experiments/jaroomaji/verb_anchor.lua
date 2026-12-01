@@ -29,7 +29,7 @@ function M.load(root, projection)
   local rows = {}
   -- Only explicit, attested lexical forms; not phrase-level auxiliaries.
   for _, name in ipairs({'verb_forms', 'sudachi_verbs', 'polite_forms'}) do
-    local file = io.open(root .. '/sbzr.chrome.extension/dicts.jp/jaroomaji.' .. name .. '.dict.yaml', 'r')
+    local file = io.open(root .. '/rime-data/dicts.jp/jaroomaji.' .. name .. '.dict.yaml', 'r')
     if file then
       for line in file:lines() do
         if line:sub(1, 1) ~= '#' then

@@ -14,7 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DICTS_DIR = ROOT / "sbzr.chrome.extension" / "dicts"
+DICTS_DIR = ROOT / "rime-data" / "dicts"
 OUT_FILE = ROOT / "lua" / "sentence_vocab.txt"
 
 

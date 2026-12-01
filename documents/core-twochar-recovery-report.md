@@ -1,7 +1,7 @@
 # 常用二字词恢复层审计报告
 
 - 生成日期：2026-09-03
-- 来源词库：`sbzr.chrome.extension/dicts/sbzr.len2.dict.yaml`
+- 来源词库：`rime-data/dicts/sbzr.len2.dict.yaml`
 - 高频参考：Rime `essay.txt`，审计报告日期 2026-08-28
 - 筛选门槛：Rime essay 权重 >= 800，另加用户明确回归词 `掰扯`
 - 结果条目：588

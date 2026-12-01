@@ -80,7 +80,7 @@ def load_sbzr(root: Path) -> tuple[dict[str, int], dict[str, set[str]], int]:
     best: dict[str, int] = {}
     codes: dict[str, set[str]] = defaultdict(set)
     rows = 0
-    dict_dir = root / "sbzr.chrome.extension" / "dicts"
+    dict_dir = root / "rime-data" / "dicts"
     for path in sorted(dict_dir.glob("*.dict.yaml")):
         if "userdb" in path.name:
             continue

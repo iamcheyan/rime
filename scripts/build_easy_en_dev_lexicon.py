@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 """
 build_easy_en_dev_lexicon.py — 现代开发者、编程语言、Linux/Git、DevOps、网络/安全、AI/LLM、云计算专业词库构建脚本
-生成/更新: sbzr.chrome.extension/dicts.en/easy_en.extra.dict.yaml
+生成/更新: rime-data/dicts.en/easy_en.extra.dict.yaml
 """
 
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TARGET_FILE = ROOT / "sbzr.chrome.extension" / "dicts.en" / "easy_en.extra.dict.yaml"
+TARGET_FILE = ROOT / "rime-data" / "dicts.en" / "easy_en.extra.dict.yaml"
 
 DEV_WORDS = [
     # 1. Linux Commands & System Administration (Linux 核心命令与系统管理)
@@ -223,7 +223,7 @@ def build():
         "# AWS Cloud, Cloud Native, DevOps, AI, Linux, Git & Modern Developer Terms.",
         "#",
         "---",
-        "name: sbzr.chrome.extension/dicts.en/easy_en.extra",
+        "name: rime-data/dicts.en/easy_en.extra",
         'version: "2026-09-05"',
         "sort: by_weight",
         "use_preset_vocabulary: false",

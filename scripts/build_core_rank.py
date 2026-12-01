@@ -14,7 +14,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 ANALYSIS = 'analysis/lexicon-quality/'
-DICT = 'sbzr.chrome.extension/dicts/'
+DICT = 'rime-data/dicts/'
 SUFFIX = '.dict.yaml'
 ENTRY = 'sbzr.dict.yaml'
 CORE = DICT + 'sbzr.core-rank' + SUFFIX

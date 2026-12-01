@@ -72,8 +72,8 @@
 - 新词库只保留现有词库里 **没有该词条** 的条目（按 text 去重，避免与已有编码冲突/重复）。
 
 ### 2.4 产出与接入
-- 输出 `sbzr.chrome.extension/dicts/sbzr.rimeice.dict.yaml`，权重沿用 rime-ice 原值。
-- 在 `sbzr.dict.yaml` 的 `import_tables` 末尾加 `- sbzr.chrome.extension/dicts/sbzr.rimeice`。
+- 输出 `rime-data/dicts/sbzr.rimeice.dict.yaml`，权重沿用 rime-ice 原值。
+- 在 `sbzr.dict.yaml` 的 `import_tables` 末尾加 `- rime-data/dicts/sbzr.rimeice`。
 - 跑 `scripts/reweight_dicts.py` 统一权重，再 `./rebuild` 重新部署。
 - 冒烟测试：部署后用 fcitx5 试打若干流行词/人名，确认能出。
 

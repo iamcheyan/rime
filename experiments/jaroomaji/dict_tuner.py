@@ -2,8 +2,8 @@
 """调整Rime日语词典词频，提高正确表记的候选排名。
 
 使用方式：
-  python3 dict_tuner.py adjust --dict sbzr.chrome.extension/dicts.jp/jaroomaji.auxiliaries.dict.yaml --boost 正确词,错误词 --reduce 错误词
-  python3 dict_tuner.py add-phrase --dict sbzr.chrome.extension/dicts.jp/jaroomaji.user.dict.yaml --phrase "着替えを忘れたら" --kana "きがえをわすれたら" --weight 90000
+  python3 dict_tuner.py adjust --dict rime-data/dicts.jp/jaroomaji.auxiliaries.dict.yaml --boost 正确词,错误词 --reduce 错误词
+  python3 dict_tuner.py add-phrase --dict rime-data/dicts.jp/jaroomaji.user.dict.yaml --phrase "着替えを忘れたら" --kana "きがえをわすれたら" --weight 90000
 """
 import argparse
 import re

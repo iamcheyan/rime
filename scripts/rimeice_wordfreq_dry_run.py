@@ -83,7 +83,7 @@ def load_probe_codes(root: Path) -> set[str]:
         payload = json.loads(baseline.read_text(encoding="utf-8"))
         for probe in payload.values():
             codes.update(probe.get("codes", []))
-    overlay = root / "sbzr.chrome.extension" / "dicts" / "sbzr.common-frequency.manifest.json"
+    overlay = root / "rime-data" / "dicts" / "sbzr.common-frequency.manifest.json"
     if overlay.exists():
         payload = json.loads(overlay.read_text(encoding="utf-8"))
         for probe in payload.get("probes", {}).values():
@@ -385,7 +385,7 @@ def main() -> None:
     args = parser.parse_args()
 
     root = args.root.resolve()
-    dicts_dir = root / "sbzr.chrome.extension" / "dicts"
+    dicts_dir = root / "rime-data" / "dicts"
     out_dir = (args.out_dir or root / "analysis" / "wordfreq-stage3").resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     rimeice_paths = sorted(dicts_dir.glob("sbzr.rimeice.*.dict.yaml"), key=lambda path: path.name)
@@ -459,9 +459,9 @@ def main() -> None:
         "probe_truncated_codes": sorted(code for code in probe_codes if probe_counts[code] > len(probe_rows.get(code, []))),
         "probes": probes,
         "source_hashes": {key: sha256_file(path) for key, path in {
-            "sbzr.chrome.extension/dicts/base.dict.yaml": base_path,
-            "sbzr.chrome.extension/dicts/sbzr.extended.common.dict.yaml": common_path,
-            "sbzr.chrome.extension/dicts/sbzr.common-frequency.dict.yaml": overlay_path,
+            "rime-data/dicts/base.dict.yaml": base_path,
+            "rime-data/dicts/sbzr.extended.common.dict.yaml": common_path,
+            "rime-data/dicts/sbzr.common-frequency.dict.yaml": overlay_path,
             **{path.name: path for path in rimeice_paths},
         }.items()},
         "safety": {
@@ -479,7 +479,7 @@ def main() -> None:
         "production_entrypoints_modified": False,
         "input_hashes": {
             "sbzr.dict.yaml": sha256_file(root / "sbzr.dict.yaml"),
-            "sbzr.chrome.extension/shared/dicts.js": sha256_file(root / "sbzr.chrome.extension" / "shared" / "dicts.js"),
+            "rime-data/shared/dicts.js": sha256_file(root / "rime-data" / "shared" / "dicts.js"),
         },
         "restore_command": "git revert <stage3-report-commit>",
         "note": "No production rimeice file or entrypoint is changed by this dry-run.",

@@ -28,7 +28,7 @@ local function load_zdy_code_map()
     return ZDY_CODE_MAP
   end
 
-  local path = resolve_root_dir() .. "/sbzr.chrome.extension/dicts/zdy.dict.yaml"
+  local path = resolve_root_dir() .. "/rime-data/dicts/zdy.dict.yaml"
   local fh = io.open(path, "r")
   local code_map = {}
   if not fh then

@@ -9,7 +9,7 @@
      已知豁免（有明确维护方）:
        - sbzr.dict.yaml / easy_en.dict.yaml / jaroomaji.dict.yaml  顶层入口，
          name 必须等于 schema 的 dictionary: 字段（主词典 id）
-       - sbzr.chrome.extension/dicts/sbzr.shortcut  头部由扩展
+       - rime-data/dicts/sbzr.shortcut  头部由扩展
          sbzr-core.js (FIXED_DICT_NAME) 重写，保持 sbzr.shortcut
   3. 孤儿词库检测: dicts/ 下存在但未被任何入口 import、也无 lua/schema 引用。
   4. YAML 头部可解析（--- 到 ... 之间的头部用 yaml.safe_load 校验）。
@@ -26,7 +26,7 @@ from pathlib import Path
 import yaml
 
 REPO = Path(__file__).resolve().parents[2]
-DICTS = REPO / "sbzr.chrome.extension" / "dicts"
+DICTS = REPO / "rime-data" / "dicts"
 
 ENTRY_DICTS = ["sbzr.dict.yaml", "easy_en.dict.yaml", "jaroomaji.dict.yaml"]
 
@@ -35,12 +35,12 @@ NAME_EXEMPT = {
     "sbzr.dict.yaml": "顶层主词典, name=sbzr 与 schema 的 dictionary: 一致",
     "easy_en.dict.yaml": "easy_en schema 主词典",
     "jaroomaji.dict.yaml": "jaroomaji schema 主词典",
-    "sbzr.chrome.extension/dicts/sbzr.shortcut.dict.yaml":
+    "rime-data/dicts/sbzr.shortcut.dict.yaml":
         "头部由 Chrome 扩展 sbzr-core.js FIXED_DICT_NAME 重写",
 }
 
 # install 脚本按需下载、不入库的表
-DOWNLOAD_ONLY = {"sbzr.chrome.extension/dicts.jp"}
+DOWNLOAD_ONLY = {"rime-data/dicts.jp"}
 
 # 引用了 dicts/ 文件但不走 import_tables 的通道
 LUA_REFERENCED = {"zdy.dict.yaml": "lua/zdy_translator.lua 直接读取"}

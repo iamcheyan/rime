@@ -158,7 +158,7 @@ rime_deployer --build "$SANDBOX" "$SHARED" "$SANDBOX/build"
 
 ## 5. 阶段 1：已有词的排序层
 
-新文件：`sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml`。
+新文件：`rime-data/dicts/sbzr.core-rank.dict.yaml`。
 
 生成脚本：`scripts/build_core_rank.py`。每次运行覆盖这个 yaml，并写 `analysis/lexicon-quality/core-rank-manifest.json`（输入文件 SHA256、行数、权重最小和最大、生成命令）。
 
@@ -210,7 +210,7 @@ sbzr.full
 - `--sources base.dict.yaml`，不要带 `ext`、`tencent`、`others`、`41448`。
 - `--min-weight` 取「新增词面数落在 3000–8000」的最大阈值。先从高阈值往下降，找到第一个使新增词面 ≥ 3000 的阈值；若该阈值下超过 8000，改为按雾凇权重取前 8000 个新词面。
 - 修改或包裹这个脚本，使「雾凇行没有拼音」的条目计数后丢弃，不要调用 `pypinyin_text`。
-- 输出到 `sbzr.chrome.extension/dicts/sbzr.gap-highfreq.dict.yaml`，不要写到脚本默认的 `sbzr.rimeice.dict.yaml`。
+- 输出到 `rime-data/dicts/sbzr.gap-highfreq.dict.yaml`，不要写到脚本默认的 `sbzr.rimeice.dict.yaml`。
 - 权重再映射到 **6000–7999**，单调，公式写入 manifest。不得 ≥ 8000，否则会在扩展的 max-weight 规则里压过核心层。
 
 导入位置：紧跟 `sbzr.core-rank`，仍在 `sbzr.full` 之前。`dicts.js` 同样 `defaultEnabled: true`、`editorEnabled: false`。
@@ -309,8 +309,8 @@ sbzr.full
 
 - `scripts/build_core_rank.py`
 - `scripts/lexicon_quality_accept.py`
-- `sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml`
-- `sbzr.chrome.extension/dicts/sbzr.gap-highfreq.dict.yaml`
+- `rime-data/dicts/sbzr.core-rank.dict.yaml`
+- `rime-data/dicts/sbzr.gap-highfreq.dict.yaml`
 - `analysis/lexicon-quality/probes.tsv`
 - `analysis/lexicon-quality/missing-frozen.tsv`
 - `analysis/lexicon-quality/core-rank-manifest.json`

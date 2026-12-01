@@ -9,7 +9,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-DICT = ROOT / 'sbzr.chrome.extension/dicts'
+DICT = ROOT / 'rime-data/dicts'
 PIN = '887e3d5bf85aa0320cd6b633cb1534ad59e99887'
 
 

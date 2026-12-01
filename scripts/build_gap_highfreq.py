@@ -15,7 +15,7 @@ from freeze_lexicon_quality import DICT, ROOT
 from gen_sbzr_dict import word_to_code
 
 EVIDENCE = ROOT / 'analysis/lexicon-quality'
-NAME = 'sbzr.chrome.extension/dicts/sbzr.gap-highfreq'
+NAME = 'rime-data/dicts/sbzr.gap-highfreq'
 CORE = NAME.replace('gap-highfreq', 'core-rank') + '.dict.yaml'
 STAGE1 = {'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A9', 'A10', 'A11', 'A12', 'A13', 'B1', 'B2', 'B6'}
 

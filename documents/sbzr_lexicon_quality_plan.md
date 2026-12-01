@@ -148,7 +148,7 @@ Mozc（Google 日语输入的开源引擎）是：系统词典（读音、词、
 
 ### 阶段 1：只重排已经存在的词
 
-新文件 `sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml`，由脚本生成，不改 `base`、`sbzr.full`、`chengyu` 的原行。
+新文件 `rime-data/dicts/sbzr.core-rank.dict.yaml`，由脚本生成，不改 `base`、`sbzr.full`、`chengyu` 的原行。
 
 规则：
 

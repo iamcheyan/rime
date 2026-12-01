@@ -4,28 +4,28 @@
     "analysis/lexicon-quality/aliases-baseline.tsv": "3deaabff3480a5fe19d01115dc315a96d8315f2b5f87039ce34f3e5fa727379b",
     "analysis/lexicon-quality/baseline-manifest.json": "7ee2ae3ac6aff4e3a0f910d7f93cb445a8d37e69f2ef7765a4cbb50f9b2a5e6c",
     "analysis/lexicon-quality/probes.tsv": "04fdeee5dd512db81903db9a3fe8c429181d72e4fe063146515f66d1c749b279",
-    "sbzr.chrome.extension/dicts/base.dict.yaml": "73a5727860af02f25a70a34da0c45271467f6c170139cab9766b95a3c4470485",
-    "sbzr.chrome.extension/dicts/chengyu.dict.yaml": "1367c9609dd0d74971e539ef106de80f2087d42133b992d2d88a92e4fa2804ef",
-    "sbzr.chrome.extension/dicts/sbzr.common-frequency.dict.yaml": "f22ece7aa17d36b5f9ffef76ee04cbbae6b8150dc19d241c095d4527f87693b0",
-    "sbzr.chrome.extension/dicts/sbzr.core-twochar.dict.yaml": "d3aceedd45e2b42c3b86fa93848d5013276672451e3620502619e7814fed6b5e",
-    "sbzr.chrome.extension/dicts/sbzr.extended.diming.dict.yaml": "6f2a541b7443a9612c98ac373783d3bab37fdea47d749c4fbaa8d6667c4f6614",
-    "sbzr.chrome.extension/dicts/sbzr.extended.duoyin.dict.yaml": "8624a031488d76277a5d2ef3aa4550f4d74f5f1191c517dc5176da0d29cb9602",
-    "sbzr.chrome.extension/dicts/sbzr.extended.japan.dict.yaml": "a2c948fb75d70cdfeaedd9f5155413e5748731a46b6f8b45105ff2ed4b78e658",
-    "sbzr.chrome.extension/dicts/sbzr.extended.lianxiang.dict.yaml": "c2fe45f8b0e75fff0c39855b065bc878f947eec2a4b6ff20c2af112e9519bdff",
-    "sbzr.chrome.extension/dicts/sbzr.extended.shici.dict.yaml": "7c08af673a5781303c79b5a0c9cf96ccaff57536a46ccb7b7b723a444dd0a795",
-    "sbzr.chrome.extension/dicts/sbzr.extended.wuzhong.dict.yaml": "44bb9da6ff1f988002f71270f56c60bdf29529ba9029b64fc110e7c489e03986",
-    "sbzr.chrome.extension/dicts/sbzr.full.dict.yaml": "cc29fc7e844caee8b6d38cb8a14e535168bc89e57544dc5833a76094aee4e99e",
-    "sbzr.chrome.extension/dicts/sbzr.len1.dict.yaml": "0ace73395c361c269ad6ed5193adcd7e2b376896b9267d3ed28d22f154397655",
-    "sbzr.chrome.extension/dicts/sbzr.len1.full.dict.yaml": "82e747c2a6bc81c2286ce12b6ad627af68e3cf0c9aa7356faa0ef93d19c7c514",
-    "sbzr.chrome.extension/dicts/sbzr.rimeice.1-2字.dict.yaml": "51e3cef7dc4551f514e5a111cb27c006af4633822f2438b2cb7a48a42421f811",
-    "sbzr.chrome.extension/dicts/sbzr.shortcut.dict.yaml": "2c123275ca4f8d375cd032c9b7d4a3fcc95cee87308624523dc4e0fa4c8d305c",
-    "sbzr.chrome.extension/dicts/sbzr.single.dict.yaml": "c8ad8405bb4629b0cbb0dd9572405f983c4a8afcd0a97171b8df442c8e1792d7",
+    "rime-data/dicts/base.dict.yaml": "73a5727860af02f25a70a34da0c45271467f6c170139cab9766b95a3c4470485",
+    "rime-data/dicts/chengyu.dict.yaml": "1367c9609dd0d74971e539ef106de80f2087d42133b992d2d88a92e4fa2804ef",
+    "rime-data/dicts/sbzr.common-frequency.dict.yaml": "f22ece7aa17d36b5f9ffef76ee04cbbae6b8150dc19d241c095d4527f87693b0",
+    "rime-data/dicts/sbzr.core-twochar.dict.yaml": "d3aceedd45e2b42c3b86fa93848d5013276672451e3620502619e7814fed6b5e",
+    "rime-data/dicts/sbzr.extended.diming.dict.yaml": "6f2a541b7443a9612c98ac373783d3bab37fdea47d749c4fbaa8d6667c4f6614",
+    "rime-data/dicts/sbzr.extended.duoyin.dict.yaml": "8624a031488d76277a5d2ef3aa4550f4d74f5f1191c517dc5176da0d29cb9602",
+    "rime-data/dicts/sbzr.extended.japan.dict.yaml": "a2c948fb75d70cdfeaedd9f5155413e5748731a46b6f8b45105ff2ed4b78e658",
+    "rime-data/dicts/sbzr.extended.lianxiang.dict.yaml": "c2fe45f8b0e75fff0c39855b065bc878f947eec2a4b6ff20c2af112e9519bdff",
+    "rime-data/dicts/sbzr.extended.shici.dict.yaml": "7c08af673a5781303c79b5a0c9cf96ccaff57536a46ccb7b7b723a444dd0a795",
+    "rime-data/dicts/sbzr.extended.wuzhong.dict.yaml": "44bb9da6ff1f988002f71270f56c60bdf29529ba9029b64fc110e7c489e03986",
+    "rime-data/dicts/sbzr.full.dict.yaml": "cc29fc7e844caee8b6d38cb8a14e535168bc89e57544dc5833a76094aee4e99e",
+    "rime-data/dicts/sbzr.len1.dict.yaml": "0ace73395c361c269ad6ed5193adcd7e2b376896b9267d3ed28d22f154397655",
+    "rime-data/dicts/sbzr.len1.full.dict.yaml": "82e747c2a6bc81c2286ce12b6ad627af68e3cf0c9aa7356faa0ef93d19c7c514",
+    "rime-data/dicts/sbzr.rimeice.1-2字.dict.yaml": "51e3cef7dc4551f514e5a111cb27c006af4633822f2438b2cb7a48a42421f811",
+    "rime-data/dicts/sbzr.shortcut.dict.yaml": "2c123275ca4f8d375cd032c9b7d4a3fcc95cee87308624523dc4e0fa4c8d305c",
+    "rime-data/dicts/sbzr.single.dict.yaml": "c8ad8405bb4629b0cbb0dd9572405f983c4a8afcd0a97171b8df442c8e1792d7",
     "sbzr.dict.yaml": "ae9414848ee9fb5e1080cc3701ab8a24002472c124942c06cd4d9b7850bdddfa",
     "sbzr_common34.dict.yaml": "35c8d97b179c6cc2fb15748e9afb567bf95b940c37e8ab9643a9e352e88fd18d",
     "sbzr_extra.dict.yaml": "9b2583387719d04fc99e1f0a33c44860e8938c375e125c56524061d3847ff5ce",
     "scripts/build_core_rank.py": "aa3bf638b38bb6a99ba3d044c2fdddcfcab8d527a2bf4cbc6d9937a46192b438"
   },
-  "dictionary": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml",
+  "dictionary": "rime-data/dicts/sbzr.core-rank.dict.yaml",
   "sha256": "544e612791e20d788c5152cdb68e103d8b328b65f1c51ab1ed2c68a641db6088",
   "row_count": 30823,
   "surface_count": 23669,
@@ -73,1107 +73,1107 @@
       {
         "text": "一下",
         "code": "yixw",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "一个",
         "code": "yige",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "一些",
         "code": "yixx",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "一切",
         "code": "yiqx",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "一定",
         "code": "yidy",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "一样",
         "code": "yiyh",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "一点",
         "code": "yidm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "一直",
         "code": "yizi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "一般",
         "code": "yibj",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "一起",
         "code": "yiqi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "下来",
         "code": "xwll",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "不同",
         "code": "buts",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "不是",
         "code": "busi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "不能",
         "code": "bung",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "不要",
         "code": "buyk",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "不过",
         "code": "bugo",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "不错",
         "code": "buco",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "世界",
         "code": "sijx",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "东西",
         "code": "dsxi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "中国",
         "code": "zsgi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "中国",
         "code": "zsgo",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "为了",
         "code": "wzle",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "主要",
         "code": "zuyk",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "之一",
         "code": "ziyi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "之前",
         "code": "ziqm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "之后",
         "code": "zihb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "之间",
         "code": "zijm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "也是",
         "code": "yesi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "也许",
         "code": "yexu",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "了解",
         "code": "lcjx",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "事情",
         "code": "siqy",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "于是",
         "code": "yusi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "人们",
         "code": "rfmf",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "人民",
         "code": "rfmn",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "什么",
         "code": "sfme",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "今天",
         "code": "jntm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "他们",
         "code": "tamf",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "他的",
         "code": "tade",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "代表",
         "code": "dlbc",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "以上",
         "code": "yish",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "以为",
         "code": "yiwz",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "以前",
         "code": "yiqm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "以及",
         "code": "yiji",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "以后",
         "code": "yihb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "任何",
         "code": "rfhe",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "企业",
         "code": "qiye",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "但是",
         "code": "djsi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "作为",
         "code": "zowz",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "你们",
         "code": "nimf",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "你的",
         "code": "nide",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "使用",
         "code": "siys",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "信息",
         "code": "xnxi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "先生",
         "code": "xmsg",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "全国",
         "code": "qrgi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "公司",
         "code": "gssi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "关系",
         "code": "grji",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "其中",
         "code": "qizs",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "其他",
         "code": "qita",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "具有",
         "code": "juyb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "决定",
         "code": "jtdy",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "准备",
         "code": "zpbz",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "出去",
         "code": "cuqu",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "出来",
         "code": "cull",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "出现",
         "code": "cuxm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "包括",
         "code": "bkko",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "北京",
         "code": "bzjy",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "历史",
         "code": "lisi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "原因",
         "code": "yryn",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "参加",
         "code": "cjjw",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "发展",
         "code": "fazj",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "发现",
         "code": "faxm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "发生",
         "code": "fasg",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "另外",
         "code": "lywl",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "只是",
         "code": "zisi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "只有",
         "code": "qiyb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "只要",
         "code": "qiyk",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "可以",
         "code": "keyi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "可是",
         "code": "kesi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "可能",
         "code": "keng",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "同时",
         "code": "tssi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "名字",
         "code": "myzi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "告诉",
         "code": "gksu",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "呵呵",
         "code": "hehe",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "喜欢",
         "code": "xihr",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "回来",
         "code": "hill",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "回答",
         "code": "hida",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "因为",
         "code": "ynwz",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "因此",
         "code": "ynci",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "国家",
         "code": "gijw",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "地区",
         "code": "devb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "地方",
         "code": "defh",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "城市",
         "code": "cgsi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "基本",
         "code": "jibf",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "多少",
         "code": "dosk",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "大家",
         "code": "dajw",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "女人",
         "code": "nvrf",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "好像",
         "code": "hkxd",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "如何",
         "code": "ruhe",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "如果",
         "code": "rugo",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "如此",
         "code": "ruci",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "妈妈",
         "code": "mama",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "存在",
         "code": "cpzl",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "学生",
         "code": "xtsg",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "孩子",
         "code": "hlzi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "完全",
         "code": "wjqr",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "完成",
         "code": "wjcg",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "就是",
         "code": "jqsi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "工作",
         "code": "gszo",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "已经",
         "code": "yijy",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "希望",
         "code": "xiwh",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "应该",
         "code": "yygl",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "开始",
         "code": "klsi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "当然",
         "code": "dhrj",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "形成",
         "code": "xycg",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "很多",
         "code": "hfdo",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "得到",
         "code": "dedk",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "必须",
         "code": "bixu",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "怎么",
         "code": "zfme",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "情况",
         "code": "qykd",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "意思",
         "code": "yisi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "感觉",
         "code": "gjjc",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "成为",
         "code": "cgwz",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "我们",
         "code": "womf",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "我的",
         "code": "wode",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "或者",
         "code": "hoze",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "所以",
         "code": "soyi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "所有",
         "code": "soyb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "找到",
         "code": "zkdk",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "技术",
         "code": "jisu",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "抱歉",
         "code": "bkqm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "提供",
         "code": "digs",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "文件",
         "code": "wfjm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "文化",
         "code": "wfhw",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "方式",
         "code": "fhsi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "方法",
         "code": "fhfa",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "方面",
         "code": "fhmm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "日本",
         "code": "ribf",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "时候",
         "code": "sihb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "时间",
         "code": "sijm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "明天",
         "code": "mytm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "明白",
         "code": "mybl",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "是否",
         "code": "sifb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "是的",
         "code": "side",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "最后",
         "code": "zvhb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "有些",
         "code": "ybxx",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "有人",
         "code": "ybrf",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "朋友",
         "code": "pgyb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "比如",
         "code": "biru",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "没有",
         "code": "moyb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "没有",
         "code": "myb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "没有",
         "code": "mzyb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "然后",
         "code": "rjhb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "爸爸",
         "code": "baba",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "现在",
         "code": "xmzl",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "理解",
         "code": "lijx",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "甚至",
         "code": "sfzi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "生产",
         "code": "sgcj",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "生活",
         "code": "sgho",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "电话",
         "code": "dmhw",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "男人",
         "code": "njrf",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "目前",
         "code": "muqm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "直接",
         "code": "zijx",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "相信",
         "code": "xdxn",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "看到",
         "code": "kjdk",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "看看",
         "code": "kjkj",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "真正",
         "code": "zfzg",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "真的",
         "code": "zfde",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "知道",
         "code": "zidk",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "研究",
         "code": "yjjq",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "社会",
         "code": "sehv",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "离开",
         "code": "likl",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "第一",
         "code": "diyi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "等等",
         "code": "dgdg",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "管理",
         "code": "grli",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "经济",
         "code": "jyji",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "继续",
         "code": "jixu",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "美国",
         "code": "mzgi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "而且",
         "code": "vrqx",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "而是",
         "code": "ersi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "肯定",
         "code": "kfdy",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "能力",
         "code": "ngli",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "自己",
         "code": "ziji",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "自然",
         "code": "zirj",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "要求",
         "code": "ykqq",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "觉得",
         "code": "jcde",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "计划",
         "code": "jihw",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "认为",
         "code": "rfwz",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "认识",
         "code": "rfsi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "设置",
         "code": "sezi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "谢谢",
         "code": "xxxx",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "起来",
         "code": "qill",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "过去",
         "code": "goqu",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "过来",
         "code": "goll",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "还是",
         "code": "hlsi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "还有",
         "code": "hlyb",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "这个",
         "code": "zege",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "这个",
         "code": "zzg",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "这个",
         "code": "zzge",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "这么",
         "code": "zeme",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "这些",
         "code": "zexx",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "这儿",
         "code": "zeer",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "这样",
         "code": "zeyh",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "这种",
         "code": "zecs",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "这里",
         "code": "zeli",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "进行",
         "code": "jnhh",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "通过",
         "code": "tsgo",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "那个",
         "code": "nage",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "那么",
         "code": "name",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "那些",
         "code": "naxx",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "那样",
         "code": "nayh",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "那里",
         "code": "nali",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "部分",
         "code": "buff",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "都是",
         "code": "dbsi",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "重要",
         "code": "csyk",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "问题",
         "code": "wfti",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "除了",
         "code": "cule",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "需要",
         "code": "xuyk",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "非常",
         "code": "fich",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "领导",
         "code": "lydk",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "首先",
         "code": "sbxm",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       },
       {
         "text": "高兴",
         "code": "gkxo",
-        "path": "sbzr.chrome.extension/dicts/sbzr.core-rank.dict.yaml"
+        "path": "rime-data/dicts/sbzr.core-rank.dict.yaml"
       }
     ]
   },

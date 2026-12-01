@@ -90,7 +90,7 @@
 │   ├── zdy_translator.lua        # 自定义优先级翻译器
 │   └── *_ascii_translator.lua    # 西文/大小写翻译器
 │
-├── sbzr.chrome.extension/        # 在线输入法与共享词库
+├── rime-data/        # 在线输入法与共享词库
 │   ├── dicts/                    # 词库源文件（与 Rime 共用）
 │   │   ├── sbzr.len1.dict.yaml   # 核心单字
 │   │   ├── sbzr.len2.dict.yaml   # 二字词
@@ -136,23 +136,15 @@
 
 ## 三语织 · 在线输入法
 
-从 [GitHub Releases](https://github.com/iamcheyan/rime/releases) 下载构建包。统一源码和共享词库保留在 `sbzr.chrome.extension/`，避免打断现有 Rime 脚本的路径引用。
+从 [GitHub Releases](https://github.com/iamcheyan/rime/releases) 下载构建包。插件源码在 `extension/src/`，Rime 共享词库在 `rime-data/`；插件只收录 `sbzr` 双拼与 `sbzr_pinyin` 全拼。
 
 - **Chrome / Edge**：同一个 ZIP，解压后在 `chrome://extensions` / `edge://extensions` 开启开发者模式，加载解压目录。
 - **Firefox 140+**：未签名测试包。在 `about:debugging#/runtime/this-firefox` 临时载入 ZIP；正式安装需要 Mozilla 签名。
 - **Safari**：ZIP 是 Xcode 转换输入，不是已签名安装包。在 macOS 解压后运行 `xcrun safari-web-extension-converter --macos-only <解压目录>`，用 Xcode 构建并在 Safari 设置启用。Safari 上还需授权目标网站。
-- **本地 Rime 同步**：仅 Chrome / Edge 构建保留本地桥接接口，且必须另行安装并注册 Native Host。Firefox / Safari 的浏览器内操作不依赖该桥接。
 
-本地构建：`python3 scripts/build-webime.py`，输出到 `dist/webime/`，附 `SHA256SUMS`。发布包不包含本地词频、用户历史或调试文件。
+本地构建：`python3 extension/build.py --platform windows --browser edge`（平台支持 `windows`、`macos`、`linux`；浏览器支持 `chrome`、`edge`、`firefox`、`safari`），输出到 `dist/webime/`。脚本递归读取两个 Rime 方案的 `import_tables`，按权重去重，每个编码默认保留 6 个候选、最多 60000 个编码。`Ctrl+Shift+P` 在双拼与全拼之间切换，空格提交首选候选；发布包不包含日语、英文、用户词频或 Native Host。
 
-### 核心能力
-
-- **虚拟渲染**：`SharedHighlighter` 仅渲染视口可见行，支持数十万行不卡顿
-- **VIM 模式**：Normal/Insert 模式，支持 `h/j/k/l`, `w/b/e`, `dd/yy/p/u` 等
-- **内置输入法**：与 Rime 共用 `dicts/` 词库源文件
-- **双端同步闭环**：
-  1. Rime 同步 → 导出习惯到 `dicts/sbzr.txt` → 扩展加载并加权
-  2. 扩展点击 "Sync to Rime" → 写入 `sync/sbzrExtension/sbzr.txt` → Rime 合并
+使用 Python 3.10+ 和 PyYAML 构建。浏览器按码表精确查词。桌面 Rime 的 Lua、整句算法与模型不随包分发。
 
 ---
 
@@ -233,7 +225,7 @@ git clone https://github.com/iamcheyan/rime.git %APPDATA%\Rime
 
 ## 词库维护约定
 
-1. **修改位置**：优先在 `sbzr.chrome.extension/dicts/` 下修改对应文件
+1. **修改位置**：优先在 `rime-data/dicts/` 下修改对应文件
 2. **新增词库**：在 `sbzr.dict.yaml` 的 `import_tables` 中注册
 3. **快捷添加**：通过扩展编辑器添加的词组存入 `sbzr.shortcut.dict.yaml`，基准权重 `2000`
 4. **编码标准**：单字两码双拼遵循 `resource/常用字全拼拼音.yaml` 中的最高权重读音

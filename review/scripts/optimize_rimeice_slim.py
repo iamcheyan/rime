@@ -25,7 +25,7 @@ from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-DICT_DIR = REPO / "sbzr.chrome.extension" / "dicts"
+DICT_DIR = REPO / "rime-data" / "dicts"
 REMOVED_DIR = REPO / "review" / "removed"
 STATS_PATH = REPO / "review" / "optimize_rimeice_stats.json"
 

@@ -3,14 +3,14 @@
   "baseline_git_commit": "c663617000271bedcf1fb4f9dd940eec9153bde1",
   "git_status_short": "?? analysis/\n?? scripts/wordfreq_baseline.py",
   "root": "/home/tetsuya/rime",
-  "dictionary_directory": "sbzr.chrome.extension/dicts",
+  "dictionary_directory": "rime-data/dicts",
   "dictionary_count": 20,
   "total_body_rows": 4663688,
   "total_unique_text": 2338626,
   "total_unique_text_code": 4221350,
   "total_duplicate_text_code_rows": 442338,
   "files": {
-    "sbzr.chrome.extension/dicts/base.dict.yaml": {
+    "rime-data/dicts/base.dict.yaml": {
       "sha256": "b8ce657e6c267fc741542b4ab8ad1db296cddf858ea7bcdc4efd3bf31cececdc",
       "physical_lines": 540287,
       "body_rows": 540270,
@@ -235,7 +235,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/chengyu.dict.yaml": {
+    "rime-data/dicts/chengyu.dict.yaml": {
       "sha256": "1797a99a8964e7658bae8f554501233a7561d2dc6ba0544bcd0b6a0ccbe8b992",
       "physical_lines": 65972,
       "body_rows": 65955,
@@ -256,7 +256,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.extended.common.dict.yaml": {
+    "rime-data/dicts/sbzr.extended.common.dict.yaml": {
       "sha256": "bcbc0f442bb3a9f027e5e934338ed14978f0f5c991c5732be3991cd04f3cfd38",
       "physical_lines": 661877,
       "body_rows": 661860,
@@ -1201,7 +1201,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.extended.diming.dict.yaml": {
+    "rime-data/dicts/sbzr.extended.diming.dict.yaml": {
       "sha256": "20d6833c1f0b3c61e44a9c203ffed6f424de8691fc4e314dd55b65197a35abb0",
       "physical_lines": 21091,
       "body_rows": 21075,
@@ -1683,7 +1683,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.extended.duoyin.dict.yaml": {
+    "rime-data/dicts/sbzr.extended.duoyin.dict.yaml": {
       "sha256": "8624a031488d76277a5d2ef3aa4550f4d74f5f1191c517dc5176da0d29cb9602",
       "physical_lines": 2945,
       "body_rows": 2929,
@@ -1813,7 +1813,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.extended.lianxiang.dict.yaml": {
+    "rime-data/dicts/sbzr.extended.lianxiang.dict.yaml": {
       "sha256": "c2fe45f8b0e75fff0c39855b065bc878f947eec2a4b6ff20c2af112e9519bdff",
       "physical_lines": 16,
       "body_rows": 0,
@@ -1831,7 +1831,7 @@
         "histogram": {}
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.extended.shici.dict.yaml": {
+    "rime-data/dicts/sbzr.extended.shici.dict.yaml": {
       "sha256": "7c08af673a5781303c79b5a0c9cf96ccaff57536a46ccb7b7b723a444dd0a795",
       "physical_lines": 328,
       "body_rows": 312,
@@ -1930,7 +1930,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.extended.wuzhong.dict.yaml": {
+    "rime-data/dicts/sbzr.extended.wuzhong.dict.yaml": {
       "sha256": "44bb9da6ff1f988002f71270f56c60bdf29529ba9029b64fc110e7c489e03986",
       "physical_lines": 5505,
       "body_rows": 5489,
@@ -2263,7 +2263,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.len1.dict.yaml": {
+    "rime-data/dicts/sbzr.len1.dict.yaml": {
       "sha256": "1c3e1b5873df9d03878f63a52aec5a38582ea8a18d12201bfbe1908897b11d41",
       "physical_lines": 829,
       "body_rows": 816,
@@ -2830,7 +2830,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.len1.full.dict.yaml": {
+    "rime-data/dicts/sbzr.len1.full.dict.yaml": {
       "sha256": "82e747c2a6bc81c2286ce12b6ad627af68e3cf0c9aa7356faa0ef93d19c7c514",
       "physical_lines": 840,
       "body_rows": 816,
@@ -3397,7 +3397,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.len2.dict.yaml": {
+    "rime-data/dicts/sbzr.len2.dict.yaml": {
       "sha256": "c1ad1c991513f49811a5d8f2d82b0615889656947d247fb0d57e3e4b324c00ad",
       "physical_lines": 63932,
       "body_rows": 63925,
@@ -4049,7 +4049,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.rimeice.12字.dict.yaml": {
+    "rime-data/dicts/sbzr.rimeice.12字.dict.yaml": {
       "sha256": "53620c4ea61ce5c4a8acb825c8885e2568b4e2ce36940c01b244f2dc7c1928b3",
       "physical_lines": 66260,
       "body_rows": 66247,
@@ -5036,7 +5036,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.rimeice.3字.dict.yaml": {
+    "rime-data/dicts/sbzr.rimeice.3字.dict.yaml": {
       "sha256": "e5d0119150a7a551e21744d4d4a30edeaee7e7687d16104dc449b7db034a24d1",
       "physical_lines": 1134494,
       "body_rows": 1134481,
@@ -5977,7 +5977,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.rimeice.4字.dict.yaml": {
+    "rime-data/dicts/sbzr.rimeice.4字.dict.yaml": {
       "sha256": "b9cd0312c3b339aa3a77ec2c3b5eb22218bb7e7fe5cdf73b400a849722b0486d",
       "physical_lines": 1187008,
       "body_rows": 1186995,
@@ -6876,7 +6876,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.rimeice.5字+.dict.yaml": {
+    "rime-data/dicts/sbzr.rimeice.5字+.dict.yaml": {
       "sha256": "24d3b99e7dd207f3facd7c5155706dddf471ad31b38baf72a51572a34471a9b5",
       "physical_lines": 912480,
       "body_rows": 912467,
@@ -7873,7 +7873,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.shortcut.dict.yaml": {
+    "rime-data/dicts/sbzr.shortcut.dict.yaml": {
       "sha256": "94e6901dd3aa532704642e7fca8a83033ba42c37a2111b9068678ba1c4c3e6ae",
       "physical_lines": 20,
       "body_rows": 7,
@@ -7893,7 +7893,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.single.dict.yaml": {
+    "rime-data/dicts/sbzr.single.dict.yaml": {
       "sha256": "c8ad8405bb4629b0cbb0dd9572405f983c4a8afcd0a97171b8df442c8e1792d7",
       "physical_lines": 43,
       "body_rows": 27,
@@ -7914,7 +7914,7 @@
         }
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.userdb.dict.yaml": {
+    "rime-data/dicts/sbzr.userdb.dict.yaml": {
       "sha256": "048c1f5629f3149710af59c5061f1010d5636b43292827c51c734a8e9324e4ee",
       "physical_lines": 17,
       "body_rows": 0,
@@ -7932,7 +7932,7 @@
         "histogram": {}
       }
     },
-    "sbzr.chrome.extension/dicts/sbzr.userdb.full.dict.yaml": {
+    "rime-data/dicts/sbzr.userdb.full.dict.yaml": {
       "sha256": "d5df5c48ad50067a73f57624cca60cee6f4076fc748a6855fbf97c8219d2e83f",
       "physical_lines": 6,
       "body_rows": 0,
@@ -7950,7 +7950,7 @@
         "histogram": {}
       }
     },
-    "sbzr.chrome.extension/dicts/zdy.dict.yaml": {
+    "rime-data/dicts/zdy.dict.yaml": {
       "sha256": "baa96eb174c5dc6672aa84da709f9ba31c31b36a27eb7e753832ddd99c37a168",
       "physical_lines": 34,
       "body_rows": 17,

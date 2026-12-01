@@ -24,9 +24,9 @@
 ## 当前词库盘点
 
 - `sbzr.dict.yaml` 导入 22 张表。排除快捷词和用户库后，19 张公开静态表约有 **992,483 行、917,038 组不同的（词条，编码）组合、531,638 个不同词条**。统计没有读取运行时用户库。
-- `sbzr.chrome.extension/dicts/sbzr.full.dict.yaml` 是全双拼码：`scripts/generate_full_shuangpin_dict.py` 用单字双拼真值表为三、四字词生成 6/8 键码。它不是普通全拼，也不能代表单字辅助码规则。
+- `rime-data/dicts/sbzr.full.dict.yaml` 是全双拼码：`scripts/generate_full_shuangpin_dict.py` 用单字双拼真值表为三、四字词生成 6/8 键码。它不是普通全拼，也不能代表单字辅助码规则。
 - 现有 `scripts/gen_sbzr_dict.py` 已把带音节分隔的雾凇全拼转换成 sbzr 码，包含声韵映射及 1/2/3/4+ 字公式；这比从汉字猜码更可靠。详细词库扩充文档明确要求词组用上下文拼音，不能机械使用单字主读音。
-- 已生成 [`sbzr_pinyin.dict.yaml`](../sbzr.chrome.extension/dicts/sbzr_pinyin.dict.yaml)：使用固定雾凇提交 `927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6` 的 `base`、`ext`、`8105` 上下文拼音。它覆盖 458,286 个公开词面（生成器收集到 528,904 个公开中文词面），另有 221,041 个四字及以上缩写词面。缺少可靠全拼注音的声笔词条不会伪造读音，但其已有四键声笔缩写仍可用。
+- 已生成 [`sbzr_pinyin.dict.yaml`](../rime-data/dicts/sbzr_pinyin.dict.yaml)：使用固定雾凇提交 `927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6` 的 `base`、`ext`、`8105` 上下文拼音。它覆盖 458,286 个公开词面（生成器收集到 528,904 个公开中文词面），另有 221,041 个四字及以上缩写词面。缺少可靠全拼注音的声笔词条不会伪造读音，但其已有四键声笔缩写仍可用。
 - 固定来源下有 1,214 个本地词面包含多种上下文注音；生成器保留这些读音。拼音码和共同缩写的权重取本地公开词条的最高静态权重，不读取快捷词、用户库或学习记录。
 
 ## 推荐的数据组织

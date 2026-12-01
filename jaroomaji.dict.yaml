@@ -7,18 +7,18 @@ version: "1.0"
 sort: by_weight
 use_preset_vocabulary: false
 import_tables:
-  - sbzr.chrome.extension/dicts.jp/jaroomaji.boundaries
-  - sbzr.chrome.extension/dicts.jp/jaroomaji.user
-  - sbzr.chrome.extension/dicts.jp/jaroomaji.verb_forms
-  - sbzr.chrome.extension/dicts.jp/jaroomaji.sudachi_verbs
-  - sbzr.chrome.extension/dicts.jp/jaroomaji.auxiliaries
-  - sbzr.chrome.extension/dicts.jp/jaroomaji.polite_forms
-  - sbzr.chrome.extension/dicts.jp/jaroomaji.kana_kigou
-  - sbzr.chrome.extension/dicts.jp/jaroomaji.mozc
-  - sbzr.chrome.extension/dicts.jp/jaroomaji.jmdict
-  - sbzr.chrome.extension/dicts.jp/jaroomaji.mozcemoji
-  - sbzr.chrome.extension/dicts.jp/jaroomaji.kanjidic2
-# - sbzr.chrome.extension/dicts.jp/jaroomaji.neologd  # TODO neologdから変換した辞書を作成する
+  - rime-data/dicts.jp/jaroomaji.boundaries
+  - rime-data/dicts.jp/jaroomaji.user
+  - rime-data/dicts.jp/jaroomaji.verb_forms
+  - rime-data/dicts.jp/jaroomaji.sudachi_verbs
+  - rime-data/dicts.jp/jaroomaji.auxiliaries
+  - rime-data/dicts.jp/jaroomaji.polite_forms
+  - rime-data/dicts.jp/jaroomaji.kana_kigou
+  - rime-data/dicts.jp/jaroomaji.mozc
+  - rime-data/dicts.jp/jaroomaji.jmdict
+  - rime-data/dicts.jp/jaroomaji.mozcemoji
+  - rime-data/dicts.jp/jaroomaji.kanjidic2
+# - rime-data/dicts.jp/jaroomaji.neologd  # TODO neologdから変換した辞書を作成する
 ...
 
 # ---- 核心常用词（dict-optimize 生成，Nihon-shiki 码，与 mozc 表交叉验证）----
