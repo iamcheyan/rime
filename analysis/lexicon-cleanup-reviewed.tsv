@@ -1,2 +1,3 @@
 # reviewed term	reason	scope
 改战区	用户点名的低可信三字片段；未发现其作为固定词条的可靠词典证据，删除其活动词库视图	active-generated-views
+与战斗	词典释义“与……战斗”的上下文片段，不是独立固定词；删除活动生成视图	active-generated-views

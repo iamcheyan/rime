@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Apply reviewed Chinese lexicon removals across generated dictionary views.
+"""Apply reviewed removals and weight caps across active generated views.
 
-This intentionally only removes terms listed in an explicit reviewed manifest;
-heuristic candidates are reported separately and never deleted automatically.
+Only explicit manifest entries are changed. Heuristic candidates are never
+deleted or reweighted automatically. Inactive source tables are left intact.
 """
 from __future__ import annotations
 
@@ -12,7 +12,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DICT_DIR = ROOT / "sbzr.chrome.extension" / "dicts"
 MANIFEST = ROOT / "analysis" / "lexicon-cleanup-reviewed.tsv"
-DEFAULT_FILES = sorted(DICT_DIR.glob("*.dict.yaml"))
+DEMOTIONS = ROOT / "analysis" / "lexicon-cleanup-demotions.tsv"
+ACTIVE_FILES = (
+    DICT_DIR / "base.dict.yaml",
+    DICT_DIR / "sbzr.full.dict.yaml",
+    DICT_DIR / "sbzr_pinyin.dict.yaml",
+)
 
 
 def load_manifest(path: Path) -> set[str]:
@@ -27,9 +32,20 @@ def load_manifest(path: Path) -> set[str]:
     return terms
 
 
-def clean_file(path: Path, terms: set[str], dry_run: bool) -> tuple[int, int]:
+def load_demotions(path: Path) -> dict[str, int]:
+    result: dict[str, int] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        result[cols[0].strip()] = int(cols[1])
+    return result
+
+
+def clean_file(path: Path, terms: set[str], demotions: dict[str, int], dry_run: bool) -> tuple[int, int, int]:
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     removed = 0
+    demoted = 0
     found = 0
     out: list[str] = []
     body = False
@@ -44,27 +60,44 @@ def clean_file(path: Path, terms: set[str], dry_run: bool) -> tuple[int, int]:
                 found += 1
                 removed += 1
                 continue
+            if text in demotions:
+                cols = line.rstrip("\r\n").split("\t")
+                if len(cols) >= 3:
+                    try:
+                        weight = int(cols[2])
+                    except ValueError:
+                        pass
+                    else:
+                        cap = demotions[text]
+                        if weight > cap:
+                            cols[2] = str(cap)
+                            line = "\t".join(cols) + ("\r\n" if line.endswith("\r\n") else "\n")
+                            demoted += 1
         out.append(line)
-    if removed and not dry_run:
+    if (removed or demoted) and not dry_run:
         path.write_text("".join(out), encoding="utf-8")
-    return found, removed
+    return found, removed, demoted
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
+    parser.add_argument("--demotions", type=Path, default=DEMOTIONS)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     terms = load_manifest(args.manifest)
+    demotions = load_demotions(args.demotions)
     total = 0
+    total_demoted = 0
     touched = 0
-    for path in DEFAULT_FILES:
-        found, removed = clean_file(path, terms, args.dry_run)
-        if found:
+    for path in ACTIVE_FILES:
+        found, removed, demoted = clean_file(path, terms, demotions, args.dry_run)
+        if found or demoted:
             touched += 1
             total += removed
-            print(f"{path.relative_to(ROOT)}\t{removed}")
-    print(f"reviewed_terms={len(terms)} files_touched={touched} rows_removed={total}")
+            total_demoted += demoted
+            print(f"{path.relative_to(ROOT)}\tremoved={removed}\tdemoted={demoted}")
+    print(f"reviewed_terms={len(terms)} demotion_terms={len(demotions)} files_touched={touched} rows_removed={total} rows_demoted={total_demoted}")
     return 0
 
 

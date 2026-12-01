@@ -13,8 +13,9 @@
 
 | 词条 | 证据与判断 | 处理 |
 |---|---|---|
-| `个中趣` | 不是乱码。辞书与古典诗文记录了“个中趣”这一书面表达，含“其中的意趣”义；属于低频古典用语，不适合作常用首选，但仍有检索价值。 | 从删除清单撤回，保留原有低权重编码：声笔 `gzqu`、双拼 `gezsqu`、全拼 `ge zhong qu`，均为 2000。 |
+| `个中趣` | 不是乱码。辞书与古典诗文记录了“个中趣”这一书面表达，含“其中的意趣”义；属于低频古典用语，不适合作常用首选，但仍有检索价值。 | 保留编码：声笔 `gzqu`、双拼 `gezsqu`、全拼 `ge zhong qu`，把权重从 2000 封顶降到 1000。 |
 | `改战区` | 可在新闻句子“军区改战区”中作为连续字片段出现，但没有证据表明它是独立固定词条。当前词条是导入词库产生的片段，且被用户指出为不自然候选。 | 从活动 `base`、`sbzr.full`、`sbzr_pinyin` 视图移除；不修改未启用的上游原始词表。 |
+| `与战斗` | 公开词典以“与……战斗”作为“开战”的释义模板，符合解释文本切片而非独立固定词条的特征。 | 从活动 `base`、`sbzr.full`、`sbzr_pinyin` 视图移除。 |
 
 “改战区”是一个有限个案，不据此推断所有低频三字串都应删除。类似条目先审来源、上下文和固定词义，再逐项进入 reviewed manifest。
 
@@ -40,6 +41,7 @@
 - [`analysis/wordfreq-external/`](../analysis/wordfreq-external/)保存此前固定版本的来源、hash、许可审查和交叉对照；它记录的是 2026-08-28 的快照，不代表当前上游最新数据。
 - 辞书与用例参考：[“个中趣”辞条](https://www.guoxuedashi.com/chengyu/60329t.html)、[古典诗词用例](https://www.shidianguji.com/mingju/7675346392143364122)。这些来源足以说明它不是乱码，但不能证明其现代口语高频。
 - “改战区”的检索结果主要是“军区改战区”等新闻句中的片段；这种检索不能证明它是稳定词条，故只支持将其从常用候选词条中移除。
+- “与战斗”所见的释义模板可在[“开战”词条](https://www.chaziku.com/cidian/kaizhan/)核对；具体证据是释义中“与……战斗”，不是“与战斗”作为独立词语。
 
 ## 可复核操作
 
@@ -48,4 +50,4 @@ python3 scripts/audit_lexicon_candidates.py --limit 100 --seed 2471
 python3 scripts/lexicon_cleanup.py --dry-run
 ```
 
-候选审计脚本读取 `sbzr.dict.yaml` 当前导入的活动词表（包括根目录 `sbzr_common34`、`sbzr_extra`）和已提交的外部对照表，最多打印 100 行固定随机样本；未被 Rime 或扩展默认表加载的 `sbzr.extended.common` 不进入审计。结果是人工审阅队列，不执行写入。清理脚本只删除 `analysis/lexicon-cleanup-reviewed.tsv` 明确列出的词面，并横跨生成词库视图执行；它不会读取用户词库或动态频率数据。
+候选审计脚本读取 `sbzr.dict.yaml` 当前导入的活动词表（包括根目录 `sbzr_common34`、`sbzr_extra`）和已提交的外部对照表，最多打印 100 行固定随机样本；未被 Rime 或扩展默认表加载的 `sbzr.extended.common` 不进入审计。结果是人工审阅队列，不执行写入。清理脚本只处理 `analysis/lexicon-cleanup-reviewed.tsv` 的明确删除项和 `analysis/lexicon-cleanup-demotions.tsv` 的明确降权项，且只改活动生成视图 `base`、`sbzr.full`、`sbzr_pinyin`；不改未启用的扩展词表或个人数据。
