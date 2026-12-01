@@ -9,7 +9,7 @@ $package = Join-Path $PSScriptRoot 'artifacts'
 $modelUrl = 'https://github.com/nova-ime/nova-model/releases/download/v1/gpt2.gguf'
 $modelSha = 'b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3'
 $moduleFile = 'sbzr_nova_native.dll'
-$moduleSha = 'acd53ab64fbadbb8ae0c03faa796ef9121c49109a3b2f53c8801e63be0f2927c'
+$moduleSha = '0146c371e9eb877c49a8403a0094583aad63d5e25e3a9f1d1dceec5a9220a1b6'
 $luaSymbols = @('lua_createtable','lua_getfield','lua_newuserdatauv','lua_pushcclosure','lua_pushinteger','lua_pushnil','lua_pushnumber','lua_pushvalue','lua_rawgeti','lua_rawlen','lua_rawseti','lua_setfield','lua_setmetatable','lua_settop','lua_toboolean','lua_tolstring','lua_touserdata')
 
 function Get-Sha256([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
@@ -122,7 +122,11 @@ function Write-Runtime([string]$Root,[string]$ModuleName) {
         if ($existing -notmatch '^sbzr_nova_native-[0-9a-f]{16}\.dll\r?\n\r?\n?$') { throw "Refusing to replace an unexpected runtime manifest: $path" }
     }
     $temp = $path + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
-    try { [IO.File]::WriteAllText($temp,$content,[Text.Encoding]::ASCII); Move-Item -LiteralPath $temp -Destination $path }
+    try {
+        [IO.File]::WriteAllText($temp,$content,[Text.Encoding]::ASCII)
+        if (Test-Path -LiteralPath $path -PathType Leaf) { [IO.File]::Replace($temp,$path,[NullString]::Value) }
+        else { [IO.File]::Move($temp,$path) }
+    }
     finally { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force } }
 }
 
@@ -149,7 +153,9 @@ if ($SelfTest) {
         $dest = Join-Path $scratch $module.Name
         Install-VerifiedFile $sourceDll $dest $moduleSha
         foreach ($runtime in @($libcxx,$libunwind)) { Install-VerifiedFile $runtime (Join-Path $scratch (Split-Path -Leaf $runtime)) (Get-Sha256 $runtime) }
+        [IO.File]::WriteAllText((Join-Path $scratch 'runtime.txt'), "sbzr_nova_native-acd53ab64fbadbb8a.dll`n`n")
         Write-Runtime $scratch $module.Name
+        if ([IO.File]::ReadAllText((Join-Path $scratch 'runtime.txt')) -ne ($module.Name + "`n`n")) { throw 'Runtime manifest upgrade check failed.' }
         Assert-Hash $dest $moduleSha
         if ((Get-Content -Raw $sentinel).Trim() -ne 'preserve-user-data') { throw 'User dictionary preservation check failed.' }
         Write-Output 'Self-test passed: staged hashed DLL/runtime manifest and preserved sentinel; no download, deploy, or registry write.'
