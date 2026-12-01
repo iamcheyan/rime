@@ -109,6 +109,7 @@
 按可比	500	国家统计局资料使用完整搭配“按可比价格计算”，“可比价格”为完整指标术语；此项是截断介词短语，保留连打并降权（https://www.stats.gov.cn/zs/tjws/tjbk/202301/t20230101_1912941.html）
 氧化碳	500	规范化学名称为“二氧化碳”，完整词已在活动词库中高权重收录；本项是截去数词的残片，保留检索并降权（https://www.edb.gov.hk/attachment/en/curriculum-development/kla/science-edu/ref-and-resources/glossary_chem2007.pdf）
 只有与	500	“只有与……才……”中的未完连接结构，缺少后续关联成分；保留连打并降低独立首选
+受世界	500	常见完整搭配“受世界关注”中仍需后接谓语成分；检索到的实际标题为“受世界关注的精酿威士忌”，故保留连打并降低孤立排序（https://www.azbil.com/cn/corporate/pr/library/pr/2021/__icsFiles/afieldfile/2021/01/27/azbil2021No1_C.pdf#page=1）
 被一炮	500	“被”字结构在此仅接施事数量短语，尚缺动作或结果成分；类比完整句式“被一辆车撞了”，保留输入并降低孤立首选（https://files.acadsoc.com.cn/uploads/subdocument/official/20210831/31318fbe-d70c-429a-bc6d-c648f2a92808.pdf）
 股抵债	500	法院案例及金融文件使用完整法律表达“以股抵债”；本项缺少介词“以”，是句中截片，保留检索并降权（https://www.jsfy.gov.cn/article/90547.html）
 边看边	500	“边……边……”并列结构缺少第二个动作；活动词库已有完整搭配“边看边听/边看边说”，保留连打并降低孤立首选（https://res.tangce.cn/vko/web/course/ec82dad4ff9915190965d6551c781b47/teach/FB39724ACB75A673A399CC8E91891E84.pdf）
