@@ -14,6 +14,8 @@ DICT_DIR = ROOT / "sbzr.chrome.extension" / "dicts"
 MANIFEST = ROOT / "analysis" / "lexicon-cleanup-reviewed.tsv"
 DEMOTIONS = ROOT / "analysis" / "lexicon-cleanup-demotions.tsv"
 ACTIVE_FILES = (
+    ROOT / "sbzr_common34.dict.yaml",
+    ROOT / "sbzr_extra.dict.yaml",
     DICT_DIR / "base.dict.yaml",
     DICT_DIR / "sbzr.full.dict.yaml",
     DICT_DIR / "sbzr_pinyin.dict.yaml",
