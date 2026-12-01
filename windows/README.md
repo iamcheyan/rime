@@ -9,7 +9,7 @@ This branch provides two independent PowerShell installers: [Install-NovaModel.p
 - A normal, non-elevated Windows user session, PowerShell 5.1 or later, and internet access to the model hosts.
 - About 182 MiB for both GGUF models, plus about 9 MiB for native modules and their LLVM runtime DLLs. No compiler, API key, or discrete GPU is needed.
 
-The current package is x64 only. It imports Lua functions from the host `rime.dll` and ships `libc++.dll` and `libunwind.dll` beside each module. The Lua filters now preload those adjacent runtime DLLs before calling `package.loadlib` for the native model module; this is required because Windows does not reliably search the directory of a DLL loaded by Lua. **The exact Weasel/Lua ABI and candidate ranking have not yet been accepted on a Windows machine.** A passing preflight or a successful file copy is not proof that Weasel loaded the model.
+The current package is x64 only. It imports Lua functions from the host `rime.dll` and ships `libc++.dll` and `libunwind.dll` beside each module. The Lua filters now preload the adjacent runtime DLLs before calling `package.loadlib` for the native model module. `libunwind.dll` is loaded before `libc++.dll`, because `libc++.dll` imports `libunwind.dll`; loading the dependent DLL first avoids a Windows loader failure. **The exact Weasel/Lua ABI and candidate ranking have not yet been accepted on a Windows machine.** A passing preflight or a successful file copy is not proof that Weasel loaded the model.
 
 The scripts support the standard `%APPDATA%\Rime` user directory (or the same path declared by HKCU `RimeUserDir`). They refuse elevated sessions, unexpected existing files, missing Lua exports, and other `RimeUserDir` locations. They write model caches under `%LOCALAPPDATA%\Triweave\RimeModels` and runtime files below `%APPDATA%\Rime`. They never write HKLM or Program Files, run an elevated installer, deploy Rime, or restart Weasel.
 
@@ -116,15 +116,38 @@ The installer downloads `gpt2.gguf`, verifies its pinned SHA-256, and places the
 
 ## Install Japanese Zenzai
 
-Run the same checks for Zenzai v3.2 Small:
+There are two Zenzai v3.2 variants. They use the same Japanese tokenizer and native scoring DLL, but different GGUF weights:
+
+| Variant | Size | Network | Parameters | Intended use |
+|---|---:|---:|---:|---|
+| `small` | about 70 MiB | more context capacity/quality | 95.1M | default, best quality |
+| `xsmall` | about 20 MiB | lower memory and faster startup | 25.6M | low-resource machines or quick testing |
+
+The smaller model is not a higher-quality compressed copy of Small: it is a separately trained smaller architecture (6 blocks / 512 hidden / 8 heads instead of 12 / 768 / 12). The project’s upstream reference reports roughly 8 ms for Small and 2.5 ms for XSmall on Apple Silicon; Windows hardware, build, context and candidate count can differ. Treat these as reference values, not a Windows benchmark.
+
+Default Small:
 
 ```powershell
-.\windows\Install-ZenzModel.ps1 -DryRun
-.\windows\Install-ZenzModel.ps1 -SelfTest
-.\windows\Install-ZenzModel.ps1
+.\windows\Install-ZenzModel.ps1 -Model small -DryRun
+.\windows\Install-ZenzModel.ps1 -Model small -SelfTest
+.\windows\Install-ZenzModel.ps1 -Model small
 ```
 
-The installer downloads the pinned `model.gguf`, verifies SHA-256, and installs it and the hashed native module under `%APPDATA%\Rime\sbzr-japanese-local`.
+Optional XSmall:
+
+```powershell
+.\windows\Install-ZenzModel.ps1 -Model xsmall -DryRun
+.\windows\Install-ZenzModel.ps1 -Model xsmall -SelfTest
+.\windows\Install-ZenzModel.ps1 -Model xsmall
+```
+
+The installer downloads the selected pinned GGUF, verifies SHA-256, and installs it as `model.gguf` under `%APPDATA%\Rime\sbzr-japanese-local`. You can also download a recognized Small/XSmall GGUF yourself and specify it; the SHA-256 must match one of the pinned variants:
+
+```powershell
+.\windows\Install-ZenzModel.ps1 -ModelPath 'C:\Users\you\Downloads\ggml-model-Q5_K_M.gguf'
+```
+
+Changing Small to XSmall replaces only the model file; the native DLL stays the same. Deploy from the Weasel tray menu after changing variants. The Lua filter does not need a separate model name: it always reads `model.gguf`.
 
 After installing either or both models, choose **Deploy** from the Weasel tray menu. The scripts deliberately leave deployment to the user. In `sbzr`, use **Ctrl+Shift+F8** to toggle Nova. In `jaroomaji`, use **Ctrl+Shift+J** to toggle Zenz. Compare candidates with each model off and on; a visible switch state alone does not establish successful native loading or reranking.
 
@@ -132,5 +155,6 @@ After installing either or both models, choose **Deploy** from the Weasel tray m
 
 - Nova v1 `gpt2.gguf`: SHA-256 `b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3`.
 - Zenz v3.2 Small Q5_K_M `model.gguf`: revision `ef3e66e3665fe6a19598e6578e9b88a994b647fd`, SHA-256 `29c223d4c23327b80fd13ebb5ab2555057a46317997d5da391584ffbef0db673`.
+- Zenz v3.2 XSmall Q5_K_M `model.gguf`: revision `42cab8392a3727d1cf80932cf2275b7d523fbb9f`, SHA-256 `00c64b3d318045a708d0cad5434faccab10f5481a49e6362864551fd0995fa58`.
 
 The DLLs and LLVM-MinGW runtime DLLs are versioned in `windows/artifacts/`. For reproducible source builds see `scripts/install-nova-model.py`, `scripts/install-japanese-gpt2.py`, and their pinned CMake configurations.

@@ -1,13 +1,20 @@
 [CmdletBinding()]
 param(
+    [ValidateSet('small','xsmall')]
+    [string]$Model = 'small',
+    [string]$ModelPath,
     [switch]$DryRun,
     [switch]$SelfTest,
     [string]$WeaselDll
 )
 $ErrorActionPreference = 'Stop'
 $package = Join-Path $PSScriptRoot 'artifacts'
-$modelUrl = 'https://huggingface.co/Miwa-Keita/zenz-v3.2-small-gguf/resolve/ef3e66e3665fe6a19598e6578e9b88a994b647fd/ggml-model-Q5_K_M.gguf'
-$modelSha = '29c223d4c23327b80fd13ebb5ab2555057a46317997d5da391584ffbef0db673'
+$modelVariants = @{
+    small = @{ Name='small'; Description='Zenz v3.2 Small (~70 MiB, 95.1M parameters)'; Url='https://huggingface.co/Miwa-Keita/zenz-v3.2-small-gguf/resolve/ef3e66e3665fe6a19598e6578e9b88a994b647fd/ggml-model-Q5_K_M.gguf'; Sha256='29c223d4c23327b80fd13ebb5ab2555057a46317997d5da391584ffbef0db673'; Revision='ef3e66e3665fe6a19598e6578e9b88a994b647fd' }
+    xsmall = @{ Name='xsmall'; Description='Zenz v3.2 XSmall (~20 MiB, 25.6M parameters)'; Url='https://huggingface.co/Miwa-Keita/zenz-v3.2-xsmall-gguf/resolve/42cab8392a3727d1cf80932cf2275b7d523fbb9f/ggml-model-Q5_K_M.gguf'; Sha256='00c64b3d318045a708d0cad5434faccab10f5481a49e6362864551fd0995fa58'; Revision='42cab8392a3727d1cf80932cf2275b7d523fbb9f' }
+}
+$modelVariant = $modelVariants[$Model]
+$modelSha = $modelVariant.Sha256
 $moduleFile = 'sbzr_japanese_native.dll'
 $moduleSha = '5a4d755cc192ee6365a2d0804811b8c0780cc29ed5615ada5115907678d27b83'
 $luaSymbols = @('lua_createtable','lua_getfield','lua_newuserdatauv','lua_pushcclosure','lua_pushnil','lua_pushnumber','lua_pushvalue','lua_rawgeti','lua_rawlen','lua_rawseti','lua_setfield','lua_setmetatable','lua_settop','lua_tolstring','lua_touserdata','lua_type')
@@ -17,13 +24,17 @@ function Assert-Hash([string]$Path,[string]$Expected) {
     $actual = Get-Sha256 $Path
     if ($actual -ne $Expected) { throw "SHA-256 mismatch for $Path (expected $Expected, got $actual)" }
 }
-function Install-VerifiedFile([string]$Source,[string]$Destination,[string]$Expected) {
-    if (Test-Path -LiteralPath $Destination -PathType Leaf) { Assert-Hash $Destination $Expected; return }
+function Install-VerifiedFile([string]$Source,[string]$Destination,[string]$Expected,[switch]$ReplaceDifferent) {
+    if (Test-Path -LiteralPath $Destination -PathType Leaf) {
+        $actual = Get-Sha256 $Destination
+        if ($actual -eq $Expected) { return }
+        if (!$ReplaceDifferent) { throw "Refusing to replace different user file: $Destination" }
+    }
     $temporary = Join-Path (Split-Path -Parent $Destination) ('.' + [IO.Path]::GetFileName($Destination) + '.' + [guid]::NewGuid().ToString('N') + '.tmp')
     try {
         Copy-Item -LiteralPath $Source -Destination $temporary
         Assert-Hash $temporary $Expected
-        Move-Item -LiteralPath $temporary -Destination $Destination
+        Move-Item -LiteralPath $temporary -Destination $Destination -Force
     } finally { if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force } }
 }
 function Get-PeInfo([string]$Path) {
@@ -116,14 +127,27 @@ function Write-Runtime([string]$Root,[string]$ModuleName) {
     $path = Join-Path $Root 'runtime.txt'
     $content = $ModuleName + "`n`n"
     if (Test-Path -LiteralPath $path -PathType Leaf) {
-        if ([IO.File]::ReadAllText($path) -ne $content) { throw "Refusing to replace an unexpected runtime manifest: $path" }
-        return
+        $existing = [IO.File]::ReadAllText($path)
+        if ($existing -eq $content) { return }
+        if ($existing -notmatch '^sbzr_japanese_native-[0-9a-f]{16}\.dll\r?\n\r?\n?$') { throw "Refusing to replace an unexpected runtime manifest: $path" }
     }
     $temp = $path + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
     try { [IO.File]::WriteAllText($temp,$content,[Text.Encoding]::ASCII); Move-Item -LiteralPath $temp -Destination $path }
     finally { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force } }
 }
 
+if ($ModelPath) {
+    $resolvedModelPath = [IO.Path]::GetFullPath($ModelPath)
+    if (!(Test-Path -LiteralPath $resolvedModelPath -PathType Leaf)) { throw "Manual model path does not exist: $resolvedModelPath" }
+    $manualSha = Get-Sha256 $resolvedModelPath
+    $matched = @($modelVariants.Values | Where-Object { $_.Sha256 -eq $manualSha })
+    if ($matched.Count -ne 1) { throw "Manual model is not a recognized Zenz v3.2 Small/XSmall file (SHA-256: $manualSha)" }
+    $modelVariant = $matched[0]
+    $Model = $modelVariant.Name
+    $modelSha = $modelVariant.Sha256
+}
+$modelUrl = $modelVariant.Url
+$manualModelSource = if ($ModelPath) { $resolvedModelPath } else { $null }
 $sourceDll = Join-Path $package $moduleFile
 $libcxx = Join-Path $package 'libc++.dll'
 $libunwind = Join-Path $package 'libunwind.dll'
@@ -139,6 +163,7 @@ $targetRoot = Join-Path $rimeRoot 'sbzr-japanese-local'
 $module = Get-ModulePath $targetRoot
 
 if ($SelfTest) {
+    Write-Output "Self-test model variant: $($modelVariant.Description)"
     $scratch = Join-Path ([IO.Path]::GetTempPath()) ('rime-zenz-selftest-' + [guid]::NewGuid().ToString('N'))
     try {
         New-Item -ItemType Directory -Path $scratch | Out-Null
@@ -158,17 +183,19 @@ if ($SelfTest) {
 Write-Output "Weasel x64 Lua API preflight passed: $weasel"
 Write-Output "Rime user data: $rimeRoot"
 Write-Output "Local model cache: $cacheRoot"
-if ($DryRun) { Write-Output 'DRY RUN: would install the pinned Zenz v3.2 Small model and verified x64 Lua module under this user profile; no files/downloads/deployments changed.'; exit 0 }
+if ($DryRun) { Write-Output "DRY RUN: would install $($modelVariant.Description) (revision $($modelVariant.Revision)) and the verified x64 Lua module; no files/downloads/deployments changed."; exit 0 }
 New-Item -ItemType Directory -Path $cacheRoot,$targetRoot -Force | Out-Null
-$modelCache = Join-Path $cacheRoot 'zenz-v3.2-small.gguf'
-if (!(Test-Path -LiteralPath $modelCache -PathType Leaf) -or (Get-Sha256 $modelCache) -ne $modelSha) {
+$modelCache = Join-Path $cacheRoot ("zenz-v3.2-$Model.gguf")
+if ($manualModelSource) {
+    Install-VerifiedFile $manualModelSource $modelCache $modelSha -ReplaceDifferent
+} elseif (!(Test-Path -LiteralPath $modelCache -PathType Leaf) -or (Get-Sha256 $modelCache) -ne $modelSha) {
     $temp = Join-Path $cacheRoot ('.zenz-' + [guid]::NewGuid().ToString('N') + '.tmp')
     try { Invoke-WebRequest -Uri $modelUrl -OutFile $temp; Assert-Hash $temp $modelSha; Move-Item -LiteralPath $temp -Destination $modelCache -Force }
     finally { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force } }
 }
-Install-VerifiedFile $modelCache (Join-Path $targetRoot 'model.gguf') $modelSha
+Install-VerifiedFile $modelCache (Join-Path $targetRoot 'model.gguf') $modelSha -ReplaceDifferent
 Install-VerifiedFile $sourceDll $module.Path $moduleSha
 foreach ($runtime in @($libcxx,$libunwind)) { Install-VerifiedFile $runtime (Join-Path $targetRoot (Split-Path -Leaf $runtime)) (Get-Sha256 $runtime) }
 Write-Runtime $targetRoot $module.Name
-Write-Output 'Zenz v3.2 Small files installed for this Windows user. Deploy Rime from the Weasel tray menu; this script did not invoke deployment.'
+Write-Output "$($modelVariant.Description) installed for this Windows user. Deploy Rime from the Weasel tray menu; this script did not invoke deployment."
 Write-Output 'After deployment, switch to jaroomaji and use Ctrl+Shift+J to toggle Zenz. Confirm actual candidate ranking changes.'
