@@ -27,9 +27,6 @@ if(APPLE)
 elseif(WIN32)
   target_compile_definitions(sbzr_nova_native PRIVATE NOMINMAX)
   set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS OFF)
-  if(NOT MSVC)
-    message(FATAL_ERROR "Build with Visual Studio C++ Build Tools")
-  endif()
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rime.def" [=[LIBRARY rime.dll
 EXPORTS
   luaL_checkinteger
@@ -56,9 +53,27 @@ EXPORTS
   lua_tolstring
   lua_touserdata
 ]=])
-  execute_process(COMMAND "${CMAKE_AR}" /NOLOGO "/DEF:${CMAKE_CURRENT_BINARY_DIR}/rime.def"
-    "/OUT:${CMAKE_CURRENT_BINARY_DIR}/rime-lua.lib" "/MACHINE:${NOVA_WINDOWS_MACHINE}"
-    COMMAND_ERROR_IS_FATAL ANY)
+  if(MSVC)
+    execute_process(COMMAND "${CMAKE_AR}" /NOLOGO "/DEF:${CMAKE_CURRENT_BINARY_DIR}/rime.def"
+      "/OUT:${CMAKE_CURRENT_BINARY_DIR}/rime-lua.lib" "/MACHINE:${NOVA_WINDOWS_MACHINE}"
+      COMMAND_ERROR_IS_FATAL ANY)
+  else()
+    if(CMAKE_DLLTOOL)
+      set(NOVA_DLLTOOL "${CMAKE_DLLTOOL}")
+    else()
+      find_program(NOVA_DLLTOOL NAMES "${CMAKE_C_COMPILER_TARGET}-dlltool" dlltool REQUIRED)
+    endif()
+    if(NOVA_WINDOWS_MACHINE STREQUAL "X64")
+      set(NOVA_DLLTOOL_MACHINE i386:x86-64)
+    elseif(NOVA_WINDOWS_MACHINE STREQUAL "X86")
+      set(NOVA_DLLTOOL_MACHINE i386)
+    else()
+      set(NOVA_DLLTOOL_MACHINE arm64)
+    endif()
+    execute_process(COMMAND "${NOVA_DLLTOOL}" --input-def "${CMAKE_CURRENT_BINARY_DIR}/rime.def"
+      --output-lib "${CMAKE_CURRENT_BINARY_DIR}/rime-lua.lib" --dllname rime.dll
+      --machine "${NOVA_DLLTOOL_MACHINE}" COMMAND_ERROR_IS_FATAL ANY)
+  endif()
   target_link_libraries(sbzr_nova_native PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/rime-lua.lib")
 endif()
 add_executable(nova_context_probe context_probe.cc)

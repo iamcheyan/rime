@@ -3,6 +3,32 @@ local M = {}
 local shared = {}
 local limit = 12
 local sentence = require('sbzr_nova_sentence')
+local function diag(env, message)
+  if not env.model_diagnostic then return end
+  local path = env.model_diagnostic
+  local file = io.open(path, 'a')
+  if file then file:write(os.date('!%Y-%m-%dT%H:%M:%SZ'), '\t', message, '\n'); file:close() end
+end
+local function path_join(dir, name)
+  if dir:sub(-1) == '/' or dir:sub(-1) == '\\' then return dir .. name end
+  return dir .. '/' .. name
+end
+
+local function preload_runtime(dir, report)
+  -- Windows does not search the directory of a DLL loaded by package.loadlib.
+  -- Preload libunwind before libc++, because libc++ imports it.
+  for _, name in ipairs({'libunwind.dll', 'libc++.dll'}) do
+    local path = path_join(dir, name)
+    local probe = io.open(path, 'rb')
+    if probe then
+      probe:close()
+      local ok, result = pcall(package.loadlib, path, '*')
+      if not ok or not result then report('runtime_load_failed\t' .. path .. '\t' .. tostring(result))
+      else report('runtime_load_ok\t' .. path) end
+    end
+  end
+end
+
 local function eligible(c, n, min_chars)
   if c.start ~= 0 or c._end ~= n or c.type == 'zdy' then return false end
   local chars = 0
@@ -65,6 +91,8 @@ function M.init(env)
   -- Full pinyin has variable-length codes, so the double-pinyin syllable
   -- assumptions (even length, 2/4/6/8 chunking) must not apply there.
   env.pinyin = cfg:get_bool('sbzr_nova/pinyin') or false
+  env.model_diagnostic = os.getenv('RIME_MODEL_DIAGNOSTIC_LOG')
+  diag(env, 'filter_init')
   env.history_option = 'sbzr_nova_on'
   env.commit_conn = env.engine.context.commit_notifier:connect(function(context)
     if not context:get_option(env.history_option) then
@@ -97,20 +125,22 @@ function M.init(env)
       end
     end
   end
-  if not lib or not model then return end
+  if not lib or not model then diag(env, 'missing_runtime'); return end
+  local module_dir = lib:match('^(.*)[/\\][^/\\]+$')
+  if module_dir then preload_runtime(module_dir, function(message) diag(env, message) end) end
   local threads = env.chat_profile and 6 or 4
   local key = lib .. '\0' .. model .. '\0' .. threads
   if shared[key] == nil then
     shared[key] = false
     -- Fcitx may load its Rime addon locally; publish its Lua symbols before opening our module.
-    if lua_host and lua_host ~= '' and not package.loadlib(lua_host, '*') then return end
-    local open = package.loadlib(lib, 'luaopen_sbzr_nova_native')
-    if open then
-      local ok, scorer = pcall(function() return open().load(model, threads, true) end)
-      if ok and scorer then shared[key] = scorer end
-    end
+    if lua_host and lua_host ~= '' and not package.loadlib(lua_host, '*') then diag(env, 'lua_host_load_failed\t' .. lua_host); return end
+    local open, open_error = package.loadlib(lib, 'luaopen_sbzr_nova_native')
+    if not open then diag(env, 'module_load_failed\t' .. tostring(open_error)); return end
+    local ok, scorer = pcall(function() return open().load(model, threads, true) end)
+    if ok and scorer then shared[key] = scorer; diag(env, 'model_load_ok\t' .. model) else diag(env, 'model_load_failed\t' .. tostring(scorer)) end
   end
   env.nova = shared[key]
+  diag(env, env.nova and 'scorer_ready' or 'scorer_unavailable')
 end
 
 function M.fini(env)
@@ -174,7 +204,11 @@ function M.func(input, env)
       else
         ok, scores = pcall(scorer, env.nova, texts)
       end
+      if not ok then diag(env, 'score_failed\t' .. tostring(scores)) end
       if ok and type(scores) == 'table' then
+        local values = {}
+        for i = 1, #scores do values[#values + 1] = tostring(scores[i]) end
+        diag(env, 'score_ok\t' .. tostring(#texts) .. '\t' .. table.concat(values, ','))
         local best = 1
         for i = 2, #texts do
           if scores[i] and scores[best] and scores[i] > scores[best] then
