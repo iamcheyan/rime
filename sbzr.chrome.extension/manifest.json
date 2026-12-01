@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
-    "name": "Veikin",
-    "version": "1.0.1",
-    "description": "Veikin Input Method based on Rime dictionaries.",
+    "name": "三语织 · 在线输入法",
+    "version": "1.1.0",
+    "description": "Triweave Web IME: local browser input powered by Rime dictionaries.",
     "permissions": [
         "storage",
         "unlimitedStorage",

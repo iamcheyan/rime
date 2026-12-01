@@ -1,3 +1,4 @@
+const { extensionApi: editorExtensionApi, supportsNativeMessaging, sendNativeMessage } = window.SBZRShared;
 const editor = document.getElementById('editor');
 const lineNumbers = document.getElementById('line-numbers');
 const openDictButton = document.getElementById('open-dict-button');
@@ -42,8 +43,6 @@ const EDITABLE_DICT_PATHS = [
 ];
 const IME_DICT_TABLES = window.SBZR_DICTS?.TABLES || [];
 const DEFAULT_IME_DICT_PATHS = window.SBZR_DICTS?.DEFAULT_PATHS || IME_DICT_TABLES.map((table) => table.path);
-const NATIVE_HOST_NAME = 'com.sbzr.filehost';
-const SBZR_CORE_SCRIPT_PATH = '../shared/sbzr-core.js';
 const CONTENT_IME_SCRIPT_PATH = '../content.js';
 const VIM_SCRIPT_PATH = '../shared/vim-mode.js';
 const HIGHLIGHTER_SCRIPT_PATH = '../shared/highlighter.js';
@@ -125,13 +124,7 @@ function loadSharedScript(path, globalName) {
   return promise;
 }
 
-async function ensureSBZRShared() {
-  await loadSharedScript(SBZR_CORE_SCRIPT_PATH, 'SBZRShared');
-  return window.SBZRShared;
-}
-
 async function ensureContentIME() {
-  await ensureSBZRShared();
   if (!window.SBZRContentIME) {
     window.__SBZR_CONTENT_AUTO_INIT__ = false;
   }
@@ -235,11 +228,11 @@ function normalizeImeDictPaths(paths) {
 }
 
 async function getStoredImeDictPaths() {
-  const result = await chrome.storage.local.get([IME_DICT_PATHS_STORAGE_KEY]);
+  const result = await editorExtensionApi.storage.local.get([IME_DICT_PATHS_STORAGE_KEY]);
   const normalized = normalizeImeDictPaths(result[IME_DICT_PATHS_STORAGE_KEY]);
   const raw = Array.isArray(result[IME_DICT_PATHS_STORAGE_KEY]) ? result[IME_DICT_PATHS_STORAGE_KEY] : [];
   if (JSON.stringify(normalized) !== JSON.stringify(raw)) {
-    await chrome.storage.local.set({ [IME_DICT_PATHS_STORAGE_KEY]: normalized });
+    await editorExtensionApi.storage.local.set({ [IME_DICT_PATHS_STORAGE_KEY]: normalized });
   }
   return normalized;
 }
@@ -519,7 +512,7 @@ function syncVimModeButton() {
 }
 
 async function syncImeStatusButton() {
-  const result = await chrome.storage.local.get([GLOBAL_ENABLED_STORAGE_KEY]);
+  const result = await editorExtensionApi.storage.local.get([GLOBAL_ENABLED_STORAGE_KEY]);
   const enabled = result[GLOBAL_ENABLED_STORAGE_KEY] !== false;
   imeStatusButton.classList.toggle('is-active', enabled);
   imeStatusButton.title = enabled ? 'Input Method Enabled (Press Shift to toggle)' : 'Input Method Disabled (Press Shift to toggle)';
@@ -771,8 +764,7 @@ async function reloadDeferredSourceTab(tab) {
   if (!tab?.needsSourceReload || !tab.sourcePath || sourceTabReloads.has(tab.id)) return;
   const reload = (async () => {
     try {
-      const SBZRShared = await ensureSBZRShared();
-      const content = await SBZRShared.readPackagedDictText(tab.sourcePath);
+      const content = await window.SBZRShared.readPackagedDictText(tab.sourcePath);
       tab.content = content;
       tab.savedContent = content;
       tab.needsSourceReload = false;
@@ -918,7 +910,6 @@ function addTab(title) {
 
 async function openDictFile(path) {
   if (!path) return;
-  const SBZRShared = await ensureSBZRShared();
 
   persistCurrentTabState();
   const existing = workspace.tabs.find((tab) => tab.sourcePath === path);
@@ -931,7 +922,7 @@ async function openDictFile(path) {
     return;
   }
 
-  const content = await SBZRShared.readPackagedDictText(path);
+  const content = await window.SBZRShared.readPackagedDictText(path);
   const tab = createTab(getDictFileLabel(path));
   tab.sourcePath = path;
   tab.content = content;
@@ -948,7 +939,6 @@ async function openDictFile(path) {
 }
 
 async function saveCurrentSourceTab() {
-  const SBZRShared = await ensureSBZRShared();
   const tab = getCurrentTab();
   if (!tab?.sourcePath) return;
   if (!isSourceTabDirty(tab)) {
@@ -958,39 +948,40 @@ async function saveCurrentSourceTab() {
 
   persistCurrentTabState({ render: false });
   const localPath = getDictFileLabel(tab.sourcePath) || tab.sourcePath;
+  const content = editor.value;
   setSaveButtonFeedback('is-saving', 'Saving...');
 
-  try {
-    const response = await chrome.runtime.sendNativeMessage(NATIVE_HOST_NAME, {
-      action: 'save_dict',
-      path: localPath,
-      content: editor.value
-    });
-    if (!response?.ok) {
-      throw new Error(response?.error || 'Native save failed');
-    }
-  } catch (error) {
-    console.warn('SBZR: Native save unavailable, falling back to storage override.', error);
+  let savedToDisk = false;
+  if (supportsNativeMessaging()) {
     try {
-      await SBZRShared.savePackagedDictOverride(tab.sourcePath, editor.value);
-    } catch (fallbackError) {
-      console.error('SBZR: Fallback save failed.', fallbackError);
+      const response = await sendNativeMessage({ action: 'save_dict', path: localPath, content });
+      if (!response?.ok) {
+        throw new Error(response?.error || 'Native save failed');
+      }
+      savedToDisk = true;
+    } catch (error) {
+      console.warn('SBZR: Native save unavailable, falling back to storage override.', error);
+    }
+  }
+  if (!savedToDisk) {
+    try {
+      await window.SBZRShared.savePackagedDictOverride(tab.sourcePath, content);
+    } catch (error) {
+      console.error('SBZR: Browser storage save failed.', error);
       setSaveButtonFeedback('is-error', 'Save failed', SAVE_ERROR_FEEDBACK_MS);
       return;
     }
   }
 
-  tab.savedContent = editor.value;
+  tab.savedContent = content;
   tab.title = getTabDisplayTitle(tab);
   saveWorkspace();
   renderTabs();
-  setSaveButtonFeedback('is-saved', 'Saved', SAVE_SUCCESS_FEEDBACK_MS);
+  setSaveButtonFeedback('is-saved', savedToDisk ? 'Saved' : 'Saved in browser', SAVE_SUCCESS_FEEDBACK_MS);
 }
 
 async function promptAndSaveFixedEntry(selectedText) {
-  const SBZRShared = await ensureSBZRShared();
-  await SBZRShared.promptAndSaveFixedEntry(selectedText, {
-    nativeHostName: NATIVE_HOST_NAME,
+  await window.SBZRShared.promptAndSaveFixedEntry(selectedText, {
     afterSave: async ({ path, localPath, text }) => {
       syncSourceTabsWithTexts({
         [localPath || path]: text
@@ -1222,11 +1213,11 @@ function syncSourceTabsWithTexts(dictTexts) {
 }
 
 async function broadcastDictionaryReload() {
-  const tabs = await chrome.tabs.query({});
+  const tabs = await editorExtensionApi.tabs.query({});
   await Promise.allSettled(
     tabs
       .filter((tab) => Number.isInteger(tab.id))
-      .map((tab) => chrome.tabs.sendMessage(tab.id, { type: 'sbzr_reload_effective_dict' }))
+      .map((tab) => editorExtensionApi.tabs.sendMessage(tab.id, { type: 'sbzr_reload_effective_dict' }))
   );
 }
 
@@ -1416,9 +1407,9 @@ tabsRoot.addEventListener('dblclick', (event) => {
 });
 
 imeStatusButton.addEventListener('click', async () => {
-  const result = await chrome.storage.local.get([GLOBAL_ENABLED_STORAGE_KEY]);
+  const result = await editorExtensionApi.storage.local.get([GLOBAL_ENABLED_STORAGE_KEY]);
   const currentlyEnabled = result[GLOBAL_ENABLED_STORAGE_KEY] !== false;
-  await chrome.storage.local.set({ [GLOBAL_ENABLED_STORAGE_KEY]: !currentlyEnabled });
+  await editorExtensionApi.storage.local.set({ [GLOBAL_ENABLED_STORAGE_KEY]: !currentlyEnabled });
 });
 
 shortcutsButton.addEventListener('click', () => {
@@ -1439,8 +1430,7 @@ for (const path of EDITABLE_DICT_PATHS) {
       if (openDictDialog.open) openDictDialog.close();
     } catch (error) {
       console.error(`SBZR: Failed to open ${path}.`, error);
-      const SBZRShared = await ensureSBZRShared();
-      SBZRShared.showAppToast(`Unable to open ${getDictFileLabel(path)}.`, { tone: 'error' });
+      window.SBZRShared.showAppToast(`Unable to open ${getDictFileLabel(path)}.`, { tone: 'error' });
     } finally {
       button.disabled = false;
       button.textContent = originalLabel;
@@ -1557,22 +1547,20 @@ window.addEventListener('beforeunload', () => {
   saveWorkspace();
 });
 
-if (chrome.runtime?.onMessage) {
-  chrome.runtime.onMessage.addListener((message) => {
+if (editorExtensionApi.runtime?.onMessage) {
+  editorExtensionApi.runtime.onMessage.addListener((message) => {
     if (message?.type === 'sbzr_add_selection_to_fixed_dict') {
       void promptAndSaveFixedEntry(message.text || '');
       return;
     }
     if (message?.type === 'sbzr_add_current_selection_to_fixed_dict') {
-      void ensureSBZRShared().then((SBZRShared) => {
-        void promptAndSaveFixedEntry(SBZRShared.getActiveSelectedText());
-      });
+      void promptAndSaveFixedEntry(window.SBZRShared.getActiveSelectedText());
     }
   });
 }
 
-if (chrome.storage?.onChanged) {
-  chrome.storage.onChanged.addListener((changes, areaName) => {
+if (editorExtensionApi.storage?.onChanged) {
+  editorExtensionApi.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'local') {
       if (changes[GLOBAL_ENABLED_STORAGE_KEY]) {
         void syncImeStatusButton();
@@ -1611,22 +1599,19 @@ let tabDraggingInstalled = false;
 
 tabsRoot.addEventListener('pointerdown', () => {
   if (tabDraggingInstalled) return;
-  void ensureSBZRShared().then((SBZRShared) => {
-    if (tabDraggingInstalled || !SBZRShared?.installTabDragging) return;
-    SBZRShared.installTabDragging(tabsRoot, {
-      onOrderChange: (elements) => {
-        const newTabs = [];
-        for (const el of elements) {
-          const tabId = el.dataset.id;
-          const tab = workspace.tabs.find((t) => t.id === tabId);
-          if (tab) newTabs.push(tab);
-        }
-        if (newTabs.length === workspace.tabs.length) {
-          workspace.tabs = newTabs;
-          saveWorkspace();
-        }
+  window.SBZRShared.installTabDragging(tabsRoot, {
+    onOrderChange: (elements) => {
+      const newTabs = [];
+      for (const el of elements) {
+        const tabId = el.dataset.id;
+        const tab = workspace.tabs.find((t) => t.id === tabId);
+        if (tab) newTabs.push(tab);
       }
-    });
-    tabDraggingInstalled = true;
+      if (newTabs.length === workspace.tabs.length) {
+        workspace.tabs = newTabs;
+        saveWorkspace();
+      }
+    }
   });
-}, { once: false });
+  tabDraggingInstalled = true;
+});

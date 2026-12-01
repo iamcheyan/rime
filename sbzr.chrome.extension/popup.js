@@ -1,6 +1,8 @@
 const SITE_RULES_STORAGE_KEY = 'sbzr_site_rules';
 const IME_DICT_PATHS_STORAGE_KEY = 'sbzr_ime_dict_paths';
-const NATIVE_HOST_NAME = 'com.sbzr.filehost';
+const { extensionApi, supportsNativeMessaging, sendNativeMessage } = window.SBZRShared;
+const chromeShortcutsAvailable = window.location.protocol === 'chrome-extension:' &&
+  typeof extensionApi.commands?.getAll === 'function';
 
 const globalEnabledInput = document.getElementById('global-enabled');
 const currentUrlEl = document.getElementById('current-url');
@@ -17,6 +19,13 @@ const shortcutHintEl = document.getElementById('shortcut-hint');
 const imeDictListEl = document.getElementById('ime-dict-list');
 const reloadDictsButton = document.getElementById('reload-dicts');
 const syncToRimeButton = document.getElementById('sync-to-rime');
+const nativeMessagingHintEl = document.getElementById('native-messaging-hint');
+
+const nativeMessagingAvailable = supportsNativeMessaging();
+reloadDictsButton.disabled = !nativeMessagingAvailable;
+syncToRimeButton.disabled = !nativeMessagingAvailable;
+nativeMessagingHintEl.hidden = nativeMessagingAvailable;
+openShortcutsButton.hidden = !chromeShortcutsAvailable;
 
 let currentTabUrl = '';
 let siteRules = [];
@@ -87,13 +96,13 @@ function describeImeDict(path) {
     case 'dicts/sbzr.len2.dict.yaml':
       return 'Two-character phrase table.';
     case 'dicts/sbzr.shortcut.dict.yaml':
-      return 'Fast-added shortcuts from Nova Editor.';
+      return 'Shortcuts added through the extension.';
     case 'dicts/sbzr.userdb.dict.yaml':
       return 'Main userdb phrase table.';
     case 'dicts/sbzr.userdb.full.dict.yaml':
       return 'Full-code derived userdb table.';
     case 'dicts/zdy.dict.yaml':
-      return 'Shared custom dictionary for Nova and Rime.';
+      return 'Custom dictionary shared by the extension and Rime.';
     default:
       return 'Packaged IME dictionary.';
   }
@@ -136,21 +145,6 @@ function renderImeDictOptions() {
   });
 }
 
-function buildImeDictConfig(selectedPaths = imeDictPaths) {
-  const selected = new Set(normalizeImeDictPaths(selectedPaths));
-  const tables = IME_DICT_TABLES.filter((table) => selected.has(table.path));
-  return {
-    packagedPaths: tables.filter((table) => !table.prefix).map((table) => table.path),
-    affixSources: tables
-      .filter((table) => table.prefix)
-      .map((table) => ({
-        path: table.path,
-        prefix: table.prefix,
-        dictName: `sb${table.prefix || 'ext'}.extension`
-      }))
-  };
-}
-
 function setActionButtonState(button, state, text) {
   if (!button) return;
   button.classList.remove('is-loading', 'is-success', 'is-error');
@@ -164,11 +158,11 @@ function setActionButtonState(button, state, text) {
 }
 
 async function broadcastDictionaryReload() {
-  const tabs = await chrome.tabs.query({});
+  const tabs = await extensionApi.tabs.query({});
   await Promise.allSettled(
     tabs
       .filter((tab) => Number.isInteger(tab.id))
-      .map((tab) => chrome.tabs.sendMessage(tab.id, { type: 'sbzr_reload_effective_dict' }))
+      .map((tab) => extensionApi.tabs.sendMessage(tab.id, { type: 'sbzr_reload_effective_dict' }))
   );
 }
 
@@ -178,14 +172,20 @@ function renderCandidateFontSize() {
 }
 
 async function readCommands() {
-  if (!chrome.commands?.getAll) {
+  let commands;
+  try {
+    commands = await extensionApi.commands?.getAll?.();
+  } catch (error) {
+    console.warn('Could not read extension shortcuts.', error);
+  }
+  if (!commands) {
+    openShortcutsButton.hidden = true;
     addFixedDictShortcutEl.textContent = 'Unavailable';
-    shortcutHintEl.textContent = 'This Chrome build does not expose shortcut info.';
+    shortcutHintEl.textContent = 'Shortcut information is unavailable in this browser.';
     shortcutHintEl.classList.add('is-warning');
     return;
   }
 
-  const commands = await chrome.commands.getAll();
   const command = commands.find((item) => item.name === ADD_TO_FIXED_DICT_COMMAND);
   const shortcut = command?.shortcut?.trim();
 
@@ -197,18 +197,20 @@ async function readCommands() {
   }
 
   addFixedDictShortcutEl.textContent = 'Not Set';
-  shortcutHintEl.textContent = 'Set it in Chrome shortcuts first, otherwise the command will not fire.';
+  shortcutHintEl.textContent = chromeShortcutsAvailable
+    ? 'Set a shortcut in Chrome’s extension shortcut settings.'
+    : 'If your browser supports extension shortcuts, set one in its extension settings.';
   shortcutHintEl.classList.add('is-warning');
 }
 
 async function readCurrentTabUrl() {
-  const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+  const tabs = await extensionApi.tabs.query({ active: true, currentWindow: true });
   currentTabUrl = tabs[0]?.url || '';
   currentUrlEl.textContent = currentTabUrl || 'Unavailable';
 }
 
 async function readStorage() {
-  const result = await chrome.storage.local.get([
+  const result = await extensionApi.storage.local.get([
     'sbzr_enabled',
     'sbzr_font_size',
     SITE_RULES_STORAGE_KEY,
@@ -220,7 +222,7 @@ async function readStorage() {
   imeDictPaths = normalizeImeDictPaths(result[IME_DICT_PATHS_STORAGE_KEY]);
   const rawPaths = Array.isArray(result[IME_DICT_PATHS_STORAGE_KEY]) ? result[IME_DICT_PATHS_STORAGE_KEY] : [];
   if (JSON.stringify(imeDictPaths) !== JSON.stringify(rawPaths)) {
-    await chrome.storage.local.set({ [IME_DICT_PATHS_STORAGE_KEY]: imeDictPaths });
+    await extensionApi.storage.local.set({ [IME_DICT_PATHS_STORAGE_KEY]: imeDictPaths });
   }
 }
 
@@ -258,7 +260,7 @@ function renderRules() {
     removeBtn.textContent = 'Remove';
     removeBtn.addEventListener('click', async () => {
       siteRules = siteRules.filter((_, i) => i !== index);
-      await chrome.storage.local.set({ [SITE_RULES_STORAGE_KEY]: siteRules });
+      await extensionApi.storage.local.set({ [SITE_RULES_STORAGE_KEY]: siteRules });
       renderStatus();
       renderRules();
       setMessage('Rule removed.');
@@ -288,22 +290,30 @@ async function saveRule(pattern, enabled) {
     return;
   }
   siteRules = [...siteRules, { pattern: normalized, enabled }];
-  await chrome.storage.local.set({ [SITE_RULES_STORAGE_KEY]: siteRules });
+  await extensionApi.storage.local.set({ [SITE_RULES_STORAGE_KEY]: siteRules });
   regexInput.value = '';
   renderStatus();
   renderRules();
   setMessage('Rule saved.');
 }
 
-document.getElementById('enable-here').addEventListener('click', async () => {
-  const url = new URL(currentTabUrl);
-  await saveRule(`^${escapeRegexLiteral(url.origin)}`, true);
-});
+async function saveCurrentSiteRule(enabled) {
+  let url;
+  try {
+    url = new URL(currentTabUrl);
+  } catch {
+    setMessage('The current page address is unavailable.');
+    return;
+  }
+  if (url.origin === 'null') {
+    setMessage('Site rules are unavailable for this page.');
+    return;
+  }
+  await saveRule(`^${escapeRegexLiteral(url.origin)}`, enabled);
+}
 
-document.getElementById('disable-here').addEventListener('click', async () => {
-  const url = new URL(currentTabUrl);
-  await saveRule(`^${escapeRegexLiteral(url.origin)}`, false);
-});
+document.getElementById('enable-here').addEventListener('click', () => saveCurrentSiteRule(true));
+document.getElementById('disable-here').addEventListener('click', () => saveCurrentSiteRule(false));
 
 document.getElementById('save-enabled').addEventListener('click', async () => {
   await saveRule(regexInput.value, true);
@@ -314,14 +324,14 @@ document.getElementById('save-disabled').addEventListener('click', async () => {
 });
 
 globalEnabledInput.addEventListener('change', async () => {
-  await chrome.storage.local.set({ sbzr_enabled: globalEnabledInput.checked });
+  await extensionApi.storage.local.set({ sbzr_enabled: globalEnabledInput.checked });
   setMessage(globalEnabledInput.checked ? 'Globally enabled.' : 'Globally disabled.');
 });
 
 candidateFontSizeInput.addEventListener('input', async () => {
   candidateFontSize = clampCandidateFontSize(candidateFontSizeInput.value);
   renderCandidateFontSize();
-  await chrome.storage.local.set({ sbzr_font_size: candidateFontSize });
+  await extensionApi.storage.local.set({ sbzr_font_size: candidateFontSize });
   setMessage(`Candidate font size set to ${candidateFontSize}px.`);
 });
 
@@ -345,13 +355,14 @@ if (imeDictListEl) {
     }
 
     imeDictPaths = normalizeImeDictPaths([...nextPaths]);
-    await chrome.storage.local.set({ [IME_DICT_PATHS_STORAGE_KEY]: imeDictPaths });
+    await extensionApi.storage.local.set({ [IME_DICT_PATHS_STORAGE_KEY]: imeDictPaths });
     renderImeDictOptions();
     setMessage('Loaded dictionaries updated.');
   });
 }
 
 reloadDictsButton.addEventListener('click', async () => {
+  if (!nativeMessagingAvailable) return;
   const originalText = reloadDictsButton.textContent;
   setActionButtonState(reloadDictsButton, 'is-loading', 'Reloading...');
 
@@ -360,7 +371,7 @@ reloadDictsButton.addEventListener('click', async () => {
 
     for (const path of RELOADABLE_DICT_PATHS) {
       const localPath = window.SBZRShared?.getDictFileLabel?.(path) || path;
-      const response = await chrome.runtime.sendNativeMessage(NATIVE_HOST_NAME, {
+      const response = await sendNativeMessage({
         action: 'read_dict',
         path: localPath
       });
@@ -370,7 +381,7 @@ reloadDictsButton.addEventListener('click', async () => {
       nextOverrides[path] = `${response.content || ''}`;
     }
 
-    await chrome.storage.local.set({
+    await extensionApi.storage.local.set({
       [window.SBZRShared.PACKAGED_DICT_OVERRIDES_STORAGE_KEY]: nextOverrides
     });
     await broadcastDictionaryReload();
@@ -387,18 +398,13 @@ reloadDictsButton.addEventListener('click', async () => {
 });
 
 syncToRimeButton.addEventListener('click', async () => {
+  if (!nativeMessagingAvailable) return;
   const originalText = syncToRimeButton.textContent;
   setActionButtonState(syncToRimeButton, 'is-loading', 'Syncing...');
 
   try {
-    const result = await chrome.storage.local.get(['sbzr_user_history', 'sbzr_user_dict']);
-    const userHistory = result.sbzr_user_history || {};
-    const storedUserText = result.sbzr_user_dict || '';
-    const { packagedPaths, affixSources } = buildImeDictConfig();
-    const baseTexts = await window.SBZRShared.fetchPackagedRimeDictTexts({ paths: packagedPaths });
-    const affixTexts = await window.SBZRShared.fetchPackagedAffixDictTexts({ sources: affixSources });
-    const codeIndex = window.SBZRShared.buildWeightedCodeMapFromTexts([...baseTexts, storedUserText, ...affixTexts]);
-    const res = await window.SBZRShared.syncUserHistoryToRime(userHistory, 'sbzrExtension', codeIndex);
+    const result = await extensionApi.storage.local.get(['sbzr_user_history']);
+    const res = await window.SBZRShared.syncUserHistoryToRime(result.sbzr_user_history);
 
     if (!res?.ok) {
       throw new Error(res?.error || 'Unknown error');
@@ -417,13 +423,14 @@ syncToRimeButton.addEventListener('click', async () => {
 });
 
 openNotepadButton.addEventListener('click', async () => {
-  await chrome.tabs.create({ url: chrome.runtime.getURL('notepad/index.html') });
+  await extensionApi.tabs.create({ url: extensionApi.runtime.getURL('notepad/index.html') });
   window.close();
 });
 
 openShortcutsButton.addEventListener('click', async () => {
+  if (!chromeShortcutsAvailable) return;
   try {
-    await chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+    await extensionApi.tabs.create({ url: 'chrome://extensions/shortcuts' });
     window.close();
   } catch (error) {
     setMessage(`Open shortcuts failed: ${error.message || error}`);

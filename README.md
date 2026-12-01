@@ -1,7 +1,7 @@
-# Rime 声笔自然配置 / Nova Editor
+# Rime 声笔自然配置 / 三语织 · 在线输入法
 
 > 一个以「声笔自然」双拼顶功为核心，支持中日英混输、多端同步的 Rime 输入法配置方案。
-> 配套 Chrome 扩展 Nova Editor，实现词库维护与输入习惯的双端闭环同步。
+> 配套浏览器扩展「三语织 · 在线输入法」，在浏览器本地使用 Rime 词库。
 
 ---
 
@@ -12,7 +12,7 @@
 | **双拼 (sbzr)** | 自然码双拼 + 顶功笔画，字词分离、自动上屏 |
 | **全拼 (sbzr_pinyin)** | 使用同一套词条的普通全拼方案，可与双拼快速切换 |
 | **混输 (sbzr_mix)** | 中文、日语罗马字、英文按输入特征自动路由 |
-| **Nova Editor** | Chrome 扩展词库编辑器，虚拟渲染支持数十万行大文件 |
+| **三语织 · 在线输入法** | 网页输入与词库编辑，使用同一份 WebExtension 源码 |
 | **动态调频** | Lua 脚本 `dynamic_freq.lua` 实现用户习惯权重动态调整 |
 | **多端同步** | Rime 原生同步 + 扩展反馈，形成词频闭环 |
 
@@ -84,7 +84,7 @@
 │   ├── zdy_translator.lua        # 自定义优先级翻译器
 │   └── *_ascii_translator.lua    # 西文/大小写翻译器
 │
-├── sbzr.chrome.extension/        # Nova Editor Chrome 扩展
+├── sbzr.chrome.extension/        # 在线输入法与共享词库
 │   ├── dicts/                    # 词库源文件（与 Rime 共用）
 │   │   ├── sbzr.len1.dict.yaml   # 核心单字
 │   │   ├── sbzr.len2.dict.yaml   # 二字词
@@ -128,9 +128,16 @@
 
 ---
 
-## Nova Editor (Chrome 扩展)
+## 三语织 · 在线输入法
 
-位于 `sbzr.chrome.extension/`，是一个专为词库维护设计的高性能 Web 编辑器。
+从 [GitHub Releases](https://github.com/iamcheyan/rime/releases) 下载构建包。统一源码和共享词库保留在 `sbzr.chrome.extension/`，避免打断现有 Rime 脚本的路径引用。
+
+- **Chrome / Edge**：同一个 ZIP，解压后在 `chrome://extensions` / `edge://extensions` 开启开发者模式，加载解压目录。
+- **Firefox 140+**：未签名测试包。在 `about:debugging#/runtime/this-firefox` 临时载入 ZIP；正式安装需要 Mozilla 签名。
+- **Safari**：ZIP 是 Xcode 转换输入，不是已签名安装包。在 macOS 解压后运行 `xcrun safari-web-extension-converter --macos-only <解压目录>`，用 Xcode 构建并在 Safari 设置启用。Safari 上还需授权目标网站。
+- **本地 Rime 同步**：仅 Chrome / Edge 构建保留本地桥接接口，且必须另行安装并注册 Native Host。Firefox / Safari 的浏览器内操作不依赖该桥接。
+
+本地构建：`python3 scripts/build-webime.py`，输出到 `dist/webime/`，附 `SHA256SUMS`。发布包不包含本地词频、用户历史或调试文件。
 
 ### 核心能力
 
@@ -222,7 +229,7 @@ git clone https://github.com/iamcheyan/rime.git %APPDATA%\Rime
 
 1. **修改位置**：优先在 `sbzr.chrome.extension/dicts/` 下修改对应文件
 2. **新增词库**：在 `sbzr.dict.yaml` 的 `import_tables` 中注册
-3. **快捷添加**：通过 Nova Editor 添加的词组存入 `sbzr.shortcut.dict.yaml`，基准权重 `2000`
+3. **快捷添加**：通过扩展编辑器添加的词组存入 `sbzr.shortcut.dict.yaml`，基准权重 `2000`
 4. **编码标准**：单字两码双拼遵循 `resource/常用字全拼拼音.yaml` 中的最高权重读音
 
 ---

@@ -1,4 +1,8 @@
 (function (global) {
+  // Firefox and Safari expose browser; Chrome MV3 also supports Promise APIs on chrome.
+  const extensionApi = global.browser ?? global.chrome;
+  const NATIVE_HOST_NAME = 'com.sbzr.filehost';
+  const NATIVE_MESSAGING_UNAVAILABLE = 'Native messaging is unavailable in this extension build.';
   const USER_HISTORY_STORAGE_KEY = 'sbzr_user_history';
   const GLOBAL_ENABLED_STORAGE_KEY = 'sbzr_enabled';
   const PUNCTUATION_MODE_STORAGE_KEY = 'sbzr_punctuation_mode';
@@ -52,12 +56,27 @@
     return normalized;
   }
 
-  async function getPackagedDictOverrides(storage = chrome.storage.local) {
+  function supportsNativeMessaging(runtime = extensionApi?.runtime) {
+    return typeof runtime?.sendNativeMessage === 'function' &&
+      runtime.getManifest().permissions?.includes('nativeMessaging') === true;
+  }
+
+  async function sendNativeMessage(message, {
+    runtime = extensionApi?.runtime,
+    nativeHostName = NATIVE_HOST_NAME
+  } = {}) {
+    if (!supportsNativeMessaging(runtime)) {
+      throw new Error(NATIVE_MESSAGING_UNAVAILABLE);
+    }
+    return runtime.sendNativeMessage(nativeHostName, message);
+  }
+
+  async function getPackagedDictOverrides(storage = extensionApi.storage.local) {
     const result = await storage.get([PACKAGED_DICT_OVERRIDES_STORAGE_KEY]);
     return result[PACKAGED_DICT_OVERRIDES_STORAGE_KEY] || {};
   }
 
-  async function readPackagedDictText(path, { runtime = chrome.runtime, storage = chrome.storage.local } = {}) {
+  async function readPackagedDictText(path, { runtime = extensionApi.runtime, storage = extensionApi.storage.local } = {}) {
     const overrides = await getPackagedDictOverrides(storage);
     if (Object.prototype.hasOwnProperty.call(overrides, path)) {
       return `${overrides[path] || ''}`;
@@ -70,7 +89,7 @@
     return await response.text();
   }
 
-  async function savePackagedDictOverride(path, text, storage = chrome.storage.local) {
+  async function savePackagedDictOverride(path, text, storage = extensionApi.storage.local) {
     const overrides = await getPackagedDictOverrides(storage);
     const nextOverrides = {
       ...overrides,
@@ -679,31 +698,33 @@
   }
 
   async function persistFixedDictText(nextText, {
-    runtime = chrome.runtime,
-    storage = chrome.storage.local,
-    nativeHostName = 'com.sbzr.filehost',
+    runtime = extensionApi?.runtime,
+    storage = extensionApi.storage.local,
+    nativeHostName = NATIVE_HOST_NAME,
     logger = console
   } = {}) {
-    try {
-      const response = await runtime.sendNativeMessage(nativeHostName, {
-        action: 'save_dict',
-        path: getDictFileLabel(FIXED_DICT_PATH) || 'fixed.dict.yaml',
-        content: nextText
-      });
-      if (!response?.ok) {
-        throw new Error(response?.error || 'Native save failed');
+    if (supportsNativeMessaging(runtime)) {
+      try {
+        const response = await sendNativeMessage({
+          action: 'save_dict',
+          path: getDictFileLabel(FIXED_DICT_PATH) || 'fixed.dict.yaml',
+          content: nextText
+        }, { runtime, nativeHostName });
+        if (!response?.ok) {
+          throw new Error(response?.error || 'Native save failed');
+        }
+      } catch (error) {
+        logger?.warn?.('SBZR: Native fixed dictionary save unavailable, falling back to storage override.', error);
       }
-    } catch (error) {
-      logger?.warn?.('SBZR: Native fixed dictionary save unavailable, falling back to storage override.', error);
     }
 
     await savePackagedDictOverride(FIXED_DICT_PATH, nextText, storage);
   }
 
   async function promptAndSaveFixedEntry(selectedText, {
-    runtime = chrome.runtime,
-    storage = chrome.storage.local,
-    nativeHostName = 'com.sbzr.filehost',
+    runtime = extensionApi.runtime,
+    storage = extensionApi.storage.local,
+    nativeHostName = NATIVE_HOST_NAME,
     logger = console,
     afterSave,
     document: doc = global.document
@@ -753,7 +774,7 @@
     }
   }
 
-  async function fetchPackagedRimeDictTexts({ runtime = chrome.runtime, paths = DEFAULT_PACKAGED_RIME_DICT_PATHS } = {}) {
+  async function fetchPackagedRimeDictTexts({ runtime = extensionApi?.runtime, paths = DEFAULT_PACKAGED_RIME_DICT_PATHS } = {}) {
     if (!runtime || !runtime.id) return [];
 
     const results = await Promise.all(
@@ -766,7 +787,7 @@
   }
 
   async function fetchPackagedAffixDictTexts({
-    runtime = chrome.runtime,
+    runtime = extensionApi?.runtime,
     sources = DEFAULT_PACKAGED_AFFIX_DICT_SOURCES
   } = {}) {
     if (!runtime || !runtime.id) return [];
@@ -784,7 +805,9 @@
     return results.filter(isMeaningfulDictText);
   }
 
-  async function syncUserHistoryToRime(userHistory, folderName = "sbzrExtension", codeIndex = {}) {
+  async function syncUserHistoryToRime(userHistory, folderName = "sbzrExtension") {
+    if (!supportsNativeMessaging()) return { ok: false, error: NATIVE_MESSAGING_UNAVAILABLE };
+
     const normalizedHistory = normalizeUserHistory(userHistory);
     if (Object.keys(normalizedHistory).length === 0) return { ok: false, error: "No history to sync" };
     
@@ -826,29 +849,17 @@
     const content = lines.join("\n") + "\n";
 
     try {
-      const response = await new Promise((resolve) => {
-        chrome.runtime.sendNativeMessage("com.sbzr.filehost", {
-          action: "sync_userdb",
-          folder: folderName,
-          content: content
-        }, (res) => {
-          if (chrome.runtime.lastError) {
-            resolve({ ok: false, error: `Native messaging error: ${chrome.runtime.lastError.message}` });
-          } else {
-            resolve(res);
-          }
-        });
-      });
-      
+      const response = await sendNativeMessage({ action: 'sync_userdb', folder: folderName, content });
+
       if (!response) {
         return { ok: false, error: "No response from native host. Is it installed correctly?" };
       }
       
       return response;
-    } catch (e) {
-      return { ok: false, error: `Sync execution failed: ${e.message}` };
+    } catch (error) {
+      return { ok: false, error: `Native messaging error: ${error.message || error}` };
     }
-}
+  }
 
 
   function installTabDragging(container, {
@@ -919,6 +930,9 @@
     };
   }
   global.SBZRShared = {
+    extensionApi,
+    supportsNativeMessaging,
+    sendNativeMessage,
     DEFAULT_PACKAGED_RIME_DICT_PATHS,
     DEFAULT_PACKAGED_AFFIX_DICT_SOURCES,
     DEFAULT_RIME_USER_DICT_NAME,

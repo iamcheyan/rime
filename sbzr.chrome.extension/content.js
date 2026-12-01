@@ -3,6 +3,7 @@ let prefixSet = new Set();
 let prefixCandidates = {};
 let prefixCandidateSets = {};
 const SBZRShared = window.SBZRShared;
+const imeExtensionApi = SBZRShared.extensionApi;
 let buffer = '';
 let displayBuffer = '';
 let candidates = [];
@@ -81,10 +82,10 @@ let pagePreparationPromise = null;
 let storageReadyPromise = null;
 
 function attachShadowStyles(shadowRoot) {
-    if (!chrome.runtime?.id) return;
+    if (!imeExtensionApi?.runtime?.id) return;
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = chrome.runtime.getURL('style.css');
+    link.href = imeExtensionApi.runtime.getURL('style.css');
     shadowRoot.appendChild(link);
 }
 
@@ -111,27 +112,25 @@ function mapDirectInputChar(key) {
     return '';
 }
 
+async function persistImeSettings(settings) {
+    try {
+        if (imeExtensionApi?.runtime?.id) {
+            await imeExtensionApi.storage.local.set(settings);
+        }
+    } catch (error) {
+        console.warn('SBZR: Could not save IME settings.', error);
+    }
+}
+
 function togglePunctuationMode() {
     punctuationMode = punctuationMode === 'cn' ? 'en' : 'cn';
-    try {
-        if (chrome.runtime && chrome.runtime.id) {
-            chrome.storage.local.set({ [PUNCTUATION_MODE_STORAGE_KEY]: punctuationMode });
-        }
-    } catch (e) {
-        console.log('SBZR: Punctuation mode save failed (context invalidated).');
-    }
+    void persistImeSettings({ [PUNCTUATION_MODE_STORAGE_KEY]: punctuationMode });
     if (uiVisible) renderUI();
 }
 
 function toggleWidthMode() {
     widthMode = widthMode === 'full' ? 'half' : 'full';
-    try {
-        if (chrome.runtime && chrome.runtime.id) {
-            chrome.storage.local.set({ [WIDTH_MODE_STORAGE_KEY]: widthMode });
-        }
-    } catch (e) {
-        console.log('SBZR: Width mode save failed (context invalidated).');
-    }
+    void persistImeSettings({ [WIDTH_MODE_STORAGE_KEY]: widthMode });
     if (uiVisible) renderUI();
 }
 
@@ -263,7 +262,7 @@ function isImeActive() {
 async function saveSiteRules(nextRules) {
     siteRules = normalizeSiteRules(nextRules);
     evaluateCurrentPageEnabled();
-    await chrome.storage.local.set({ [SITE_RULES_STORAGE_KEY]: siteRules });
+    await imeExtensionApi.storage.local.set({ [SITE_RULES_STORAGE_KEY]: siteRules });
     if (uiVisible) renderUI();
 }
 
@@ -340,8 +339,11 @@ function handleStorageChanged(changes) {
 function installStorageSync() {
     if (storageSyncInstalled) return;
     try {
-        if (!chrome.storage || !chrome.storage.local) return;
-        storageReadyPromise = new Promise((resolve) => chrome.storage.local.get(['sbzr_enabled', 'sbzr_font_size', 'sbzr_ui_pos', SITE_RULES_STORAGE_KEY, PUNCTUATION_MODE_STORAGE_KEY, WIDTH_MODE_STORAGE_KEY], (result) => {
+        if (!imeExtensionApi?.storage?.local) return;
+        storageReadyPromise = imeExtensionApi.storage.local.get([
+            'sbzr_enabled', 'sbzr_font_size', 'sbzr_ui_pos',
+            SITE_RULES_STORAGE_KEY, PUNCTUATION_MODE_STORAGE_KEY, WIDTH_MODE_STORAGE_KEY
+        ]).then((result) => {
             extensionEnabled = result.sbzr_enabled !== false;
             if (result.sbzr_font_size) fontSize = result.sbzr_font_size;
             if (result.sbzr_ui_pos) manualPosition = result.sbzr_ui_pos;
@@ -352,9 +354,10 @@ function installStorageSync() {
             // The dictionary is intentionally not parsed during content-script
             // injection. It is loaded by ensurePageImeReady() on first focus.
             if (uiRoot) updateUIMode();
-            resolve();
-        }));
-        chrome.storage.onChanged.addListener(handleStorageChanged);
+        }).catch((error) => {
+            console.warn('SBZR: Could not read initial IME settings.', error);
+        });
+        imeExtensionApi.storage.onChanged.addListener(handleStorageChanged);
         storageSyncInstalled = true;
     } catch (e) {
         console.log('SBZR: Initial storage sync failed (context invalidated).');
@@ -364,9 +367,7 @@ function installStorageSync() {
 function uninstallStorageSync() {
     if (!storageSyncInstalled) return;
     try {
-        if (chrome.storage?.onChanged) {
-            chrome.storage.onChanged.removeListener(handleStorageChanged);
-        }
+        imeExtensionApi?.storage?.onChanged?.removeListener(handleStorageChanged);
     } catch (e) {
         // Ignore invalidated extension context during teardown.
     }
@@ -426,8 +427,8 @@ function createImeButton(content, title, onClick, className = '') {
 }
 
 function openExtensionNotepad() {
-    if (!chrome.runtime?.id) return;
-    window.open(chrome.runtime.getURL('notepad/index.html'), '_blank', 'noopener,noreferrer');
+    if (!imeExtensionApi?.runtime?.id) return;
+    window.open(imeExtensionApi.runtime.getURL('notepad/index.html'), '_blank', 'noopener,noreferrer');
 }
 
 function renderSiteSettingsPanel() {
@@ -523,13 +524,7 @@ function renderSiteSettingsPanel() {
 
 function toggleMode() {
     extensionEnabled = !extensionEnabled;
-    try {
-        if (chrome.runtime && chrome.runtime.id) {
-            chrome.storage.local.set({ sbzr_enabled: extensionEnabled });
-        }
-    } catch (e) {
-        console.log('SBZR: Extension context invalidated, state not saved.');
-    }
+    void persistImeSettings({ sbzr_enabled: extensionEnabled });
     if (!extensionEnabled && uiVisible) {
         hideUI();
         buffer = '';
@@ -545,13 +540,7 @@ function updateUIMode() {
 function enableIme() {
     if (extensionEnabled) return;
     extensionEnabled = true;
-    try {
-        if (chrome.runtime && chrome.runtime.id) {
-            chrome.storage.local.set({ sbzr_enabled: true });
-        }
-    } catch (e) {
-        console.log('SBZR: Extension context invalidated, state not saved.');
-    }
+    void persistImeSettings({ sbzr_enabled: true });
 }
 
 async function copyNotepadText() {
@@ -646,8 +635,8 @@ function handleRuntimeMessage(msg) {
 function installRuntimeMessageListener() {
     if (messageListenerInstalled) return;
     try {
-        if (!chrome.runtime || !chrome.runtime.onMessage) return;
-        chrome.runtime.onMessage.addListener(handleRuntimeMessage);
+        if (!imeExtensionApi?.runtime?.onMessage) return;
+        imeExtensionApi.runtime.onMessage.addListener(handleRuntimeMessage);
         messageListenerInstalled = true;
     } catch (e) {
         console.log('SBZR: Notepad message listener failed (context invalidated).');
@@ -657,9 +646,7 @@ function installRuntimeMessageListener() {
 function uninstallRuntimeMessageListener() {
     if (!messageListenerInstalled) return;
     try {
-        if (chrome.runtime?.onMessage) {
-            chrome.runtime.onMessage.removeListener(handleRuntimeMessage);
-        }
+        imeExtensionApi?.runtime?.onMessage?.removeListener(handleRuntimeMessage);
     } catch (e) {
         // Ignore invalidated extension context during teardown.
     }
@@ -701,7 +688,7 @@ function injectNotepad() {
 
     const title = document.createElement('div');
     title.className = 'notepad-title';
-    title.textContent = 'Notepad (Esc to copy & close)';
+    title.textContent = '三语织 · 在线输入法 (Esc to copy & close)';
 
     const actions = document.createElement('div');
     actions.className = 'notepad-actions';
@@ -802,7 +789,7 @@ function injectNotepad() {
 
 async function loadDict() {
     try {
-        if (!chrome.runtime || !chrome.runtime.id) return;
+        if (!imeExtensionApi?.runtime?.id) return;
 
         // Check if we already have it from storage (initialized in global sync)
         if (Object.keys(codes).length > 0) return;
@@ -812,7 +799,7 @@ async function loadDict() {
         }
 
         dictLoadPromise = (async () => {
-            const result = await chrome.storage.local.get(['sbzr_custom_dict']);
+            const result = await imeExtensionApi.storage.local.get(['sbzr_custom_dict']);
             await loadEffectiveDict(result.sbzr_custom_dict || '', true);
         })();
         await dictLoadPromise;
@@ -985,7 +972,7 @@ function applyCodeIndex(codeIndex) {
 
 async function fetchPackagedRimeDictTexts() {
     return SBZRShared.fetchPackagedRimeDictTexts({
-        runtime: chrome.runtime,
+        runtime: imeExtensionApi?.runtime,
         paths: runtimePackagedRimeDictPaths
     });
 }
@@ -1003,7 +990,7 @@ function prefixCodeMap(codeMap, prefix) {
 
 async function fetchPackagedAffixDictTexts() {
     return SBZRShared.fetchPackagedAffixDictTexts({
-        runtime: chrome.runtime,
+        runtime: imeExtensionApi?.runtime,
         sources: runtimePackagedAffixDictSources
     });
 }
@@ -1058,7 +1045,7 @@ async function syncImportedUserHistory(userText) {
     const importedHistory = extractUserHistoryFromText(userText);
     if (Object.keys(importedHistory).length === 0) return;
 
-    const result = await chrome.storage.local.get(['sbzr_user_history']);
+    const result = await imeExtensionApi.storage.local.get(['sbzr_user_history']);
     const currentHistory = result.sbzr_user_history || {};
     let changed = false;
     const nextHistory = { ...currentHistory };
@@ -1075,7 +1062,7 @@ async function syncImportedUserHistory(userText) {
 
     if (!changed) return;
     userHistory = nextHistory;
-    await chrome.storage.local.set({ sbzr_user_history: nextHistory });
+    await imeExtensionApi.storage.local.set({ sbzr_user_history: nextHistory });
 }
 
 function parseDictItems(rest) {
@@ -1167,7 +1154,7 @@ function renderRimeDictText(codeMap, dictName = RIME_USER_DICT_NAME) {
 }
 
 async function getCurrentDictText() {
-    const result = await chrome.storage.local.get(['sbzr_custom_dict']);
+    const result = await imeExtensionApi.storage.local.get(['sbzr_custom_dict']);
     if (result.sbzr_custom_dict) {
         return result.sbzr_custom_dict;
     }
@@ -1189,7 +1176,7 @@ async function getOptionalUserDictText() {
 }
 
 async function loadEffectiveDict(baseDictText = '', force = false) {
-    const storageResult = await chrome.storage.local.get(['sbzr_user_dict', 'sbzr_user_history']);
+    const storageResult = await imeExtensionApi.storage.local.get(['sbzr_user_dict', 'sbzr_user_history']);
     const storedUserText = storageResult.sbzr_user_dict || '';
     userHistory = storageResult.sbzr_user_history || {};
     const baseTexts = isMeaningfulDictText(baseDictText)
@@ -1216,7 +1203,7 @@ async function loadEffectiveDict(baseDictText = '', force = false) {
 
 async function reloadEffectiveDictFromStorage() {
     try {
-        const result = await chrome.storage.local.get(['sbzr_custom_dict']);
+        const result = await imeExtensionApi.storage.local.get(['sbzr_custom_dict']);
         await loadEffectiveDict(result.sbzr_custom_dict || '', true);
     } catch (err) {
         console.error('SBZR: Failed to reload effective dictionary', err);
@@ -1236,12 +1223,12 @@ async function promptAndSaveCustomEntry(selectedText) {
     const code = input.trim().toLowerCase();
 
     try {
-        const result = await chrome.storage.local.get(['sbzr_user_dict']);
+        const result = await imeExtensionApi.storage.local.get(['sbzr_user_dict']);
         const nextText = upsertEntryInDictText(result.sbzr_user_dict || '', code, word);
-        await chrome.storage.local.set({
+        await imeExtensionApi.storage.local.set({
             sbzr_user_dict: nextText
         });
-        SBZRShared.showAppToast(`Added to SBZR dictionary: ${word} -> ${code}`, { tone: 'success' });
+        SBZRShared.showAppToast(`Added to dictionary: ${word} -> ${code}`, { tone: 'success' });
     } catch (err) {
         console.error('SBZR: Add custom entry failed', err);
         SBZRShared.showAppToast(`Failed to add: ${err.message}`, { tone: 'error', duration: 3200 });
@@ -1628,8 +1615,7 @@ function commit(text, isSelection = false) {
     // Save history if it was a selection from candidates
     if (isSelection && buffer && buffer.length > 0) {
         recordUserHistorySelection(buffer, text);
-        // Persist to storage
-        chrome.storage.local.set({ sbzr_user_history: userHistory });
+        void persistImeSettings({ sbzr_user_history: userHistory });
     }
 
     if (focusedElement.isContentEditable) {
@@ -1713,13 +1699,7 @@ function applyManualPosition() {
 
 function saveManualPosition() {
     if (!manualPosition) return;
-    try {
-        if (chrome.runtime && chrome.runtime.id) {
-            chrome.storage.local.set({ sbzr_ui_pos: manualPosition });
-        }
-    } catch (e) {
-        console.log('SBZR: Manual position save failed (context invalidated).');
-    }
+    void persistImeSettings({ sbzr_ui_pos: manualPosition });
 }
 
 function startDrag(e) {
