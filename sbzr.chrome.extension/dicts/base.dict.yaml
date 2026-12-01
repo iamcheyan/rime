@@ -37225,7 +37225,7 @@ columns:
 八五八〇	bwbl	2000
 八五八六	bwbl	2000
 八纬北路	bwbl	2000
-边挖边	bwbm	2000
+边挖边	bwbm	500
 八五八七	bwbq	2000
 敝帷不弃	bwbq	2000
 八五八四	bwbs	2000
@@ -344768,7 +344768,6 @@ columns:
 逛商店	gsdm	1102
 各时段	gsdr	1102
 更生动	gsds	1102
-高速堵	gsdu	1102
 高速度	gsdu	1102
 格萨尔	gser	1102
 关税法	gsfa	1102
