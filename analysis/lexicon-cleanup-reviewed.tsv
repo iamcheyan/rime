@@ -1,3 +1,2 @@
-# reviewed term<TAB>reason<TAB>scope
-个中趣	用户点名的异常三字组合；来源为低权重导入，未进入 common-frequency/core-rank	all-generated-views
-改战区	用户点名的异常三字组合；来源为低权重导入，未进入 common-frequency/core-rank	all-generated-views
+# reviewed term	reason	scope
+改战区	用户点名的低可信三字片段；未发现其作为固定词条的可靠词典证据，删除其活动词库视图	active-generated-views
