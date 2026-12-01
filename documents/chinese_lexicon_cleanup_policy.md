@@ -109,6 +109,7 @@
 - “越喝越”是未完的“越……越……”递进结构；高校方言语法研究材料以“白酒越喝越想喝”为完整例句，因此保留继续输入并降低孤立片段排序（[长江大学资料](https://chu.yangtzeu.edu.cn/info/1005/1412.htm)）。
 - “具有多”是未完成的数量搭配；深圳政府问答使用“具有多个证书”，南方科技大学研究报道使用“具有多个手性中心”，所以只降低孤立片段排序并保留连打（[政府问答](https://www.sz.gov.cn/ztfw/zzrd/wyw/ywzsk/content/mpost_9226250.html)，[高校研究报道](https://science.sustech.edu.cn/portal/Article/index?cid=10&id=510&nav_id=95&year=2024)）。
 - “真他妈”属于以粗俗强化语开头的片段；辞典释义及媒体报道均确认“他妈的”为粗俗用语，按同类项保留查询但降到 100（[词条](https://zdic.net/hans/%E4%BB%96%E5%A6%88)，[新闻报道](https://www.chinanews.com/tw/2013/11-27/5551134.shtml)）。
+- “三个屮”只在古文字字形说明中作为描述字符串出现，不是普通词项；当前拼音视图误标作“san ge cao”，而教育部辞典对“屮”标音为 chè。删除该异常短语记录，单字词项仍保留（[教育部辞典](https://dict.revised.moe.edu.tw/dictView.jsp?ID=8288&la=0&powerMode=0)，[字形说明](https://www.jiagumima.cn/html/jiaguwenzidian_434.html)）。
 
 - “吃屎啦”与已降权的“吃屎去”同属粗俗辱骂语，统一保留检索能力并将普通候选权重压至 100。
 
