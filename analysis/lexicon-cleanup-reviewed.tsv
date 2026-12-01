@@ -30,3 +30,5 @@
 长立幼	“废长立幼”语境中的截断式错误词条，缺少“废”后无稳定独立词义；删除活动生成视图	active-generated-views
 云淡风	成语“云淡风轻”的三字截断形式，无稳定独立义；删除活动生成视图	active-generated-views
 两个厶	把字形部件说明当作词组收录，且存在两条异常编码；删除活动生成视图	active-generated-views
+三个秦	字形说明“由三个秦组成”的描述误收作词组，实际对应罕见字䆐；删除该异常短语	active-generated-views+sbzr.extended.duoyin
+三个马	字形说明“三个马组成骉”的描述误收作词组，不是规范计量表达；删除活动生成视图	active-generated-views
