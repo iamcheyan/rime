@@ -190603,7 +190603,7 @@ columns:
 净损失	jyspsi	1102
 精算师	jysrsi	1102
 精梳机	jysuji	1102
-经书面	jysumm	1102
+经书面	jysumm	500
 经叔平	jysupy	1102
 净水厂	jysvch	1102
 净水机	jysvji	1102
@@ -229893,7 +229893,7 @@ columns:
 在培养	zlpzyh	1102
 栽培者	zlpzze	1102
 在配置	zlpzzi	1102
-在悄悄	zlqcqc	1102
+在悄悄	zlqcqc	800
 在悄然	zlqcrj	1102
 在强调	zlqddc	1102
 在强化	zlqdhw	1102
