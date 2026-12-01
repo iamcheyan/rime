@@ -23180,7 +23180,7 @@ columns:
 船头雕饰	crtbdcsi	2000
 穿透电流	crtbdmlq	2000
 穿透辐射	crtbfuse	2000
-穿透明	crtbmy	2000
+穿透明	crtbmy	500
 穿堂入舍	crthruse	2000
 传统表演	crtsbcyj	2000
 传统保守	crtsbksb	2000
@@ -143713,7 +143713,7 @@ columns:
 亿亿吨	yiyidp	2000
 一一对	yiyidv	2000
 一一对应	yiyidvyy	2000
-以一定	yiyidy	2000
+以一定	yiyidy	500
 一一分	yiyiff	2000
 一亿分	yiyiff	2000
 一亿个	yiyige	2000
@@ -149469,7 +149469,7 @@ columns:
 于其子	yuqizi	2000
 于谦祠	yuqmci	2000
 雨前椿芽	yuqmcpya	2000
-于浅海	yuqmhl	2000
+于浅海	yuqmhl	500
 榆钱胡同	yuqmhuts	2000
 余千米	yuqmmi	2000
 榆钱馍	yuqmmo	2000
@@ -167750,7 +167750,7 @@ columns:
 背光源	bzgdyr	1102
 被隔离	bzgeli	1102
 贝格尔	bzgevr	1102
-被各种	bzgezs	1102
+被各种	bzgezs	500
 北港镇	bzghzf	1102
 被感动	bzgjds	1102
 被感染	bzgjrj	1102
