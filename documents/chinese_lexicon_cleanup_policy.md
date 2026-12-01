@@ -18,6 +18,20 @@
 
 “改战区”是一个有限个案，不据此推断所有低频三字串都应删除。类似条目先审来源、上下文和固定词义，再逐项进入 reviewed manifest。
 
+## 反例：频率参考缺席不代表词条错误
+
+固定随机抽查低可信候选时发现，未命中两份外部频率表的词仍可能是合法词：
+
+| 词条 | 查证 | 结论 |
+|---|---|---|
+| `返甬码` | 宁波日报报道该名称用于当地返甬人员行程报备。 | 地域性、时效性专名；不能因通用语料不收录而删。 |
+| `砂浅儿` | 辞书释为“比较浅的沙锅”，属于器物名词。 | 真实但低频的词；保留检索能力。 |
+
+这两例说明 SUBTLEX-CH 与 CppJieba 只能给出通用语域的旁证。复核可用：
+
+- [宁波日报：“返甬码”报道](https://daily.cnnb.com.cn/nbrb/html/2022-08/26/content_1331877.htm?div=-1)
+- [“砂浅儿”词条](https://www.chineseboost.com/cidian/%E7%A0%82%E6%B5%85%E5%84%BF/)
+
 ## 公开参考与限制
 
 - [SUBTLEX-CH 项目页](https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexch)介绍基于电影字幕的中文词/字频率；字幕语域不等于所有输入场景。
@@ -30,8 +44,8 @@
 ## 可复核操作
 
 ```sh
-python3 scripts/audit_lexicon_candidates.py --limit 100
+python3 scripts/audit_lexicon_candidates.py --limit 100 --seed 2471
 python3 scripts/lexicon_cleanup.py --dry-run
 ```
 
-候选审计脚本只读取活动核心词库和已提交的外部对照表，最多打印 100 行；结果是人工审阅队列，不执行写入。清理脚本只删除 `analysis/lexicon-cleanup-reviewed.tsv` 明确列出的词面，并横跨生成词库视图执行；它不会读取用户词库或动态频率数据。
+候选审计脚本读取 `sbzr.dict.yaml` 当前导入的活动词表（包括根目录 `sbzr_common34`、`sbzr_extra`）和已提交的外部对照表，最多打印 100 行固定随机样本；未被 Rime 或扩展默认表加载的 `sbzr.extended.common` 不进入审计。结果是人工审阅队列，不执行写入。清理脚本只删除 `analysis/lexicon-cleanup-reviewed.tsv` 明确列出的词面，并横跨生成词库视图执行；它不会读取用户词库或动态频率数据。

@@ -8,21 +8,32 @@ from __future__ import annotations
 
 import argparse
 import csv
+import random
 from collections import defaultdict
 from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
 DICT_DIR = ROOT / "sbzr.chrome.extension" / "dicts"
-ACTIVE_CORE = (
+ACTIVE_DICTS = (
     "base.dict.yaml",
     "sbzr.full.dict.yaml",
     "sbzr.common-frequency.dict.yaml",
     "sbzr.core-rank.dict.yaml",
     "sbzr.core-twochar.dict.yaml",
-    "sbzr.extended.common.dict.yaml",
+    "sbzr.gap-highfreq.dict.yaml",
+    "sbzr.single.dict.yaml",
+    "sbzr.len1.dict.yaml",
+    "sbzr.len1.full.dict.yaml",
+    "sbzr.extended.diming.dict.yaml",
+    "sbzr.extended.japan.dict.yaml",
+    "sbzr.extended.duoyin.dict.yaml",
+    "sbzr.extended.shici.dict.yaml",
+    "sbzr.extended.wuzhong.dict.yaml",
+    "sbzr.rimeice.1-2字.dict.yaml",
     "chengyu.dict.yaml",
 )
+ACTIVE_ROOT = ("sbzr_common34.dict.yaml", "sbzr_extra.dict.yaml")
 PROTECTED = {
     "sbzr.shortcut.dict.yaml", "sbzr.userdb.dict.yaml",
     "sbzr.userdb.full.dict.yaml", "sbzr.common-frequency.dict.yaml",
@@ -50,16 +61,18 @@ def rows(path: Path):
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=100)
+    parser.add_argument("--seed", type=int, default=2471,
+                        help="fixed random seed for a reproducible review sample")
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit must be positive")
 
     found = defaultdict(list)
     protected = set()
-    for name in ACTIVE_CORE:
-        path = DICT_DIR / name
+    for path in [*(DICT_DIR / name for name in ACTIVE_DICTS), *(ROOT / name for name in ACTIVE_ROOT)]:
         if not path.exists():
             continue
+        name = path.name
         for text, code, weight in rows(path):
             if not re.fullmatch(r"[\u4e00-\u9fff]{3}", text):
                 continue
@@ -82,12 +95,13 @@ def main() -> int:
         if weight <= 2200:
             candidates.append((text, weight, len(entries), ",".join(sorted({e[0] for e in entries}))))
     candidates.sort(key=lambda item: (-item[1], item[0]))
+    sample = random.Random(args.seed).sample(candidates, min(args.limit, len(candidates)))
 
     print("text\tmax_weight\tactive_rows\tactive_sources\tSUBTLEX_rank\tCppJieba_rank")
-    for text, weight, count, sources in candidates[:args.limit]:
+    for text, weight, count, sources in sample:
         refs = evidence.get(text, {})
         print(f"{text}\t{weight}\t{count}\t{sources}\t{refs.get('SUBTLEX-CH', '')}\t{refs.get('CppJieba', '')}")
-    print(f"# candidates={len(candidates)} sample_rows={min(args.limit, len(candidates))}; corpus absence is not a deletion rule")
+    print(f"# candidates={len(candidates)} sample_rows={len(sample)} seed={args.seed}; corpus absence is not a deletion rule")
     return 0
 
 
