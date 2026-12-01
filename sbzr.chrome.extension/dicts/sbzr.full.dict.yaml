@@ -38705,7 +38705,7 @@ columns:
 沟门子镇	gbmfzizf	2000
 狗猛酒酸	gbmgjqsr	2000
 购买地点	gbmldedm	2000
-购买国	gbmlgo	2000
+购买国	gbmlgo	500
 购买过程	gbmlgocg	2000
 购买行动	gbmlhhds	2000
 购买系统	gbmljits	2000
@@ -111830,7 +111830,7 @@ columns:
 唐文粹	thwfcv	2000
 唐文龙	thwfls	2000
 唐文宗	thwfzs	2000
-唐王朱	thwhzu	2000
+唐王朱	thwhzu	500
 塘湾村	thwjcp	2000
 唐武德	thwude	2000
 唐五代	thwudl	2000
