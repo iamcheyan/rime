@@ -13,7 +13,7 @@
         "code": "womf",
         "weight": 1633,
         "line": 508795,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 508777,
         "rank_in_code_before_filters": 1
       }
@@ -36,7 +36,7 @@
         "code": "zege",
         "weight": 1553,
         "line": 300706,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 300688,
         "rank_in_code_before_filters": 2
       },
@@ -45,7 +45,7 @@
         "code": "zzg",
         "weight": 1553,
         "line": 482741,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 482723,
         "rank_in_code_before_filters": 1
       },
@@ -54,7 +54,7 @@
         "code": "zzge",
         "weight": 1013,
         "line": 44665,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 44647,
         "rank_in_code_before_filters": 27
       }
@@ -77,7 +77,7 @@
         "code": "keyi",
         "weight": 50014,
         "line": 43,
-        "source": "sbzr.chrome.extension/dicts/sbzr.single.dict.yaml",
+        "source": "rime-data/dicts/sbzr.single.dict.yaml",
         "record_index": 26,
         "rank_in_code_before_filters": 1
       },
@@ -86,7 +86,7 @@
         "code": "keyi",
         "weight": 1183,
         "line": 217321,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 217303,
         "rank_in_code_before_filters": 4
       },
@@ -95,7 +95,7 @@
         "code": "ky",
         "weight": 0,
         "line": 23,
-        "source": "sbzr.chrome.extension/dicts/zdy.dict.yaml",
+        "source": "rime-data/dicts/zdy.dict.yaml",
         "record_index": 5,
         "rank_in_code_before_filters": null
       },
@@ -104,7 +104,7 @@
         "code": "keyi",
         "weight": 0,
         "line": 24,
-        "source": "sbzr.chrome.extension/dicts/zdy.dict.yaml",
+        "source": "rime-data/dicts/zdy.dict.yaml",
         "record_index": 6,
         "rank_in_code_before_filters": null
       }
@@ -124,7 +124,7 @@
         "code": "xmzl",
         "weight": 1463,
         "line": 154171,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 154153,
         "rank_in_code_before_filters": 32
       }
@@ -144,7 +144,7 @@
         "code": "ynwz",
         "weight": 1753,
         "line": 159658,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 159640,
         "rank_in_code_before_filters": 16
       }
@@ -164,7 +164,7 @@
         "code": "soyi",
         "weight": 1753,
         "line": 397444,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 397426,
         "rank_in_code_before_filters": 3
       }
@@ -184,7 +184,7 @@
         "code": "rugo",
         "weight": 1513,
         "line": 338312,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 338294,
         "rank_in_code_before_filters": 1
       }
@@ -204,7 +204,7 @@
         "code": "yijy",
         "weight": 1233,
         "line": 122052,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 122034,
         "rank_in_code_before_filters": 5
       }
@@ -224,7 +224,7 @@
         "code": "ziji",
         "weight": 1793,
         "line": 21081,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 21063,
         "rank_in_code_before_filters": 1
       }
@@ -247,7 +247,7 @@
         "code": "mzyb",
         "weight": 1413,
         "line": 132463,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 132445,
         "rank_in_code_before_filters": 14
       },
@@ -256,7 +256,7 @@
         "code": "myb",
         "weight": 1413,
         "line": 525080,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 525062,
         "rank_in_code_before_filters": 1
       },
@@ -265,7 +265,7 @@
         "code": "moyb",
         "weight": 1013,
         "line": 447531,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 447513,
         "rank_in_code_before_filters": 2
       }
@@ -285,7 +285,7 @@
         "code": "xuyk",
         "weight": 1353,
         "line": 451134,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 451116,
         "rank_in_code_before_filters": 1
       }
@@ -305,7 +305,7 @@
         "code": "wfti",
         "weight": 1153,
         "line": 450464,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 450446,
         "rank_in_code_before_filters": 2
       }
@@ -325,7 +325,7 @@
         "code": "yygl",
         "weight": 1953,
         "line": 98277,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 98259,
         "rank_in_code_before_filters": 41
       }
@@ -345,7 +345,7 @@
         "code": "sezi",
         "weight": 1463,
         "line": 163951,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 163933,
         "rank_in_code_before_filters": 2
       }
@@ -365,7 +365,7 @@
         "code": "wfjm",
         "weight": 1603,
         "line": 278066,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 278048,
         "rank_in_code_before_filters": 9
       }
@@ -387,7 +387,7 @@
         "code": "zsgo",
         "weight": 1223,
         "line": 192816,
-        "source": "sbzr.chrome.extension/dicts/base.dict.yaml",
+        "source": "rime-data/dicts/base.dict.yaml",
         "record_index": 192798,
         "rank_in_code_before_filters": 20
       },
@@ -396,7 +396,7 @@
         "code": "zsgi",
         "weight": 931,
         "line": 48,
-        "source": "sbzr.chrome.extension/dicts/sbzr.extended.common.dict.yaml",
+        "source": "rime-data/dicts/sbzr.extended.common.dict.yaml",
         "record_index": 30,
         "rank_in_code_before_filters": 1
       }

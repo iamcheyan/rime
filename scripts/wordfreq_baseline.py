@@ -149,7 +149,7 @@ def main() -> None:
     args = parser.parse_args()
 
     root = args.root.resolve()
-    dicts_dir = (args.dicts_dir or root / "sbzr.chrome.extension" / "dicts").resolve()
+    dicts_dir = (args.dicts_dir or root / "rime-data" / "dicts").resolve()
     out_dir = (args.out_dir or root / "analysis" / "wordfreq-baseline").resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -313,8 +313,8 @@ The rank fields in `probes.json` are a static pre-filter approximation: weight d
             "sbzr.schema.yaml",
             "lua/length_priority.lua",
             "lua/dynamic_freq.lua",
-            "sbzr.chrome.extension/shared/dicts.js",
-            "sbzr.chrome.extension/dicts/sbzr.common-frequency.dict.yaml",
+            "rime-data/shared/dicts.js",
+            "rime-data/dicts/sbzr.common-frequency.dict.yaml",
         ],
         "rollback_note": "Prefer git revert of the stage commit; restore only tracked production paths. Do not restore or submit private userdb/dynamic data.",
         "sha256_at_baseline": manifest["input_hashes"],
@@ -368,7 +368,7 @@ The rank fields in `probes.json` are a static pre-filter approximation: weight d
             "",
             "## 安全与回滚",
             "",
-            "- 本次只读 `sbzr.chrome.extension/dicts/*.dict.yaml`、入口/schema/Lua 文件；未读取私人 userdb、LevelDb 或动态频率文件。",
+            "- 本次只读 `rime-data/dicts/*.dict.yaml`、入口/schema/Lua 文件；未读取私人 userdb、LevelDb 或动态频率文件。",
             "- 生产词库与排序入口在生成基线时未修改。",
             "- `same_text_anomalies.tsv.gz` 保留同 text 多 code、多来源、多权重记录；不以 text 静默去重。",
             "- 回滚范围与基线 SHA256 见 `rollback-manifest.json`；后续阶段优先使用对应阶段 commit 的 `git revert`。",

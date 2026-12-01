@@ -4,7 +4,7 @@ local entries
 function M.init(env)
   if entries then return end
   entries = {}
-  local path = rime_api.get_user_data_dir() .. '/sbzr.chrome.extension/dicts.jp/jaroomaji.abbrev.dict.yaml'
+  local path = rime_api.get_user_data_dir() .. '/rime-data/dicts.jp/jaroomaji.abbrev.dict.yaml'
   local file = io.open(path, 'r')
   if not file then return end
   for line in file:lines() do

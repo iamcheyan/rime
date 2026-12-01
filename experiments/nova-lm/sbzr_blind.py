@@ -75,7 +75,7 @@ def main():
         # Adjust exact two-character entries only; leave shortcut/user tables alone.
         changed = 0
         for name in ('sbzr.common-frequency', 'sbzr.core-twochar', 'base'):
-            path = trial / 'sbzr.chrome.extension/dicts' / (name + '.dict.yaml')
+            path = trial / 'rime-data/dicts' / (name + '.dict.yaml')
             if path.is_symlink() or not path.resolve().is_relative_to(trial):
                 p.error(f'{path}: unsafe sandbox path')
             lines = path.read_text(encoding='utf-8').splitlines()

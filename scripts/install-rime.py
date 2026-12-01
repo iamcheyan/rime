@@ -31,20 +31,20 @@ LANGUAGES = {
 MODEL_DIRS = {'sbzr': 'sbzr-nova-local', 'jaroomaji': 'sbzr-japanese-local'}
 MERGEABLE_FILES = {Path('rime.lua')}
 PRIVATE_TABLES = {
-    'sbzr.chrome.extension/dicts/sbzr.shortcut',
-    'sbzr.chrome.extension/dicts/sbzr.userdb',
-    'sbzr.chrome.extension/dicts/sbzr.userdb.full',
-    'sbzr.chrome.extension/dicts/sbzr.full',
-    'sbzr.chrome.extension/dicts/zdy',
-    'sbzr.chrome.extension/dicts.jp/jaroomaji.user',
+    'rime-data/dicts/sbzr.shortcut',
+    'rime-data/dicts/sbzr.userdb',
+    'rime-data/dicts/sbzr.userdb.full',
+    'rime-data/dicts/sbzr.full',
+    'rime-data/dicts/zdy',
+    'rime-data/dicts.jp/jaroomaji.user',
 }
 EXTERNAL_JAPANESE_REV = 'dd225fbf9452f19cc6b51635388f8b563503df75'
 EXTERNAL_JAPANESE = {
-    'sbzr.chrome.extension/dicts.jp/jaroomaji.kana_kigou': 'jaroomaji.kana_kigou.dict.yaml',
-    'sbzr.chrome.extension/dicts.jp/jaroomaji.mozc': 'jaroomaji.mozc.dict.yaml',
-    'sbzr.chrome.extension/dicts.jp/jaroomaji.jmdict': 'jaroomaji.jmdict.dict.yaml',
-    'sbzr.chrome.extension/dicts.jp/jaroomaji.mozcemoji': 'jaroomaji.mozcemoji.dict.yaml',
-    'sbzr.chrome.extension/dicts.jp/jaroomaji.kanjidic2': 'jaroomaji.kanjidic2.dict.yaml',
+    'rime-data/dicts.jp/jaroomaji.kana_kigou': 'jaroomaji.kana_kigou.dict.yaml',
+    'rime-data/dicts.jp/jaroomaji.mozc': 'jaroomaji.mozc.dict.yaml',
+    'rime-data/dicts.jp/jaroomaji.jmdict': 'jaroomaji.jmdict.dict.yaml',
+    'rime-data/dicts.jp/jaroomaji.mozcemoji': 'jaroomaji.mozcemoji.dict.yaml',
+    'rime-data/dicts.jp/jaroomaji.kanjidic2': 'jaroomaji.kanjidic2.dict.yaml',
 }
 MODEL_SHA = {
     'sbzr': 'b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3',

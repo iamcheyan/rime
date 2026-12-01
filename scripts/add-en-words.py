@@ -27,8 +27,8 @@ from pathlib import Path
 
 # Default paths
 RIME_DIR = Path(__file__).parent.parent
-EXTRA_DICT = RIME_DIR / "sbzr.chrome.extension" / "dicts.en" / "easy_en.extra.dict.yaml"
-WORDS_DICT = RIME_DIR / "sbzr.chrome.extension" / "dicts.en" / "easy_en.words.dict.yaml"
+EXTRA_DICT = RIME_DIR / "rime-data" / "dicts.en" / "easy_en.extra.dict.yaml"
+WORDS_DICT = RIME_DIR / "rime-data" / "dicts.en" / "easy_en.words.dict.yaml"
 
 # Default weight for manually added words
 DEFAULT_WEIGHT = 1000000

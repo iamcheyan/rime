@@ -11,5 +11,5 @@ columns:
   - code
   - weight
 import_tables:
-  - sbzr.chrome.extension/dicts/sbzr_pinyin
+  - rime-data/dicts/sbzr_pinyin
 ...

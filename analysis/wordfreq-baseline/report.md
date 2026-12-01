@@ -13,26 +13,26 @@
 
 | 文件 | body 行 | 唯一 text+code | 重复行 | 权重 min/median/p90/max |
 | --- | ---: | ---: | ---: | ---: |
-| `sbzr.chrome.extension/dicts/base.dict.yaml` | 540270 | 540270 | 0 | 1002/1102.0/1103/99999 |
-| `sbzr.chrome.extension/dicts/chengyu.dict.yaml` | 65955 | 65955 | 0 | 1/1000/1000/1000 |
-| `sbzr.chrome.extension/dicts/sbzr.extended.common.dict.yaml` | 661860 | 661860 | 0 | 0/140.0/274/999 |
-| `sbzr.chrome.extension/dicts/sbzr.extended.diming.dict.yaml` | 21075 | 21075 | 0 | 0/1/208/775 |
-| `sbzr.chrome.extension/dicts/sbzr.extended.duoyin.dict.yaml` | 2929 | 2929 | 0 | 1/310/550/4330 |
-| `sbzr.chrome.extension/dicts/sbzr.extended.lianxiang.dict.yaml` | 0 | 0 | 0 | None/None/None/None |
-| `sbzr.chrome.extension/dicts/sbzr.extended.shici.dict.yaml` | 312 | 312 | 0 | 1/16.0/152/377 |
-| `sbzr.chrome.extension/dicts/sbzr.extended.wuzhong.dict.yaml` | 5489 | 5489 | 0 | 0/81/128/708 |
-| `sbzr.chrome.extension/dicts/sbzr.len1.dict.yaml` | 816 | 816 | 0 | 50000/50493.0/50894/50999 |
-| `sbzr.chrome.extension/dicts/sbzr.len1.full.dict.yaml` | 816 | 816 | 0 | 50000/50493.0/50894/50999 |
-| `sbzr.chrome.extension/dicts/sbzr.len2.dict.yaml` | 63925 | 63925 | 0 | 1000/1000/1398/1812 |
-| `sbzr.chrome.extension/dicts/sbzr.rimeice.12字.dict.yaml` | 66247 | 66247 | 0 | 2000/2100/2395/2999 |
-| `sbzr.chrome.extension/dicts/sbzr.rimeice.3字.dict.yaml` | 1134481 | 1134481 | 0 | 2000/2100/2200/2999 |
-| `sbzr.chrome.extension/dicts/sbzr.rimeice.4字.dict.yaml` | 1186995 | 1186995 | 0 | 2000/2100/2100/2999 |
-| `sbzr.chrome.extension/dicts/sbzr.rimeice.5字+.dict.yaml` | 912467 | 912467 | 0 | 2000/2100/2100/2999 |
-| `sbzr.chrome.extension/dicts/sbzr.shortcut.dict.yaml` | 7 | 7 | 0 | 1999/1999/1999/1999 |
-| `sbzr.chrome.extension/dicts/sbzr.single.dict.yaml` | 27 | 27 | 0 | 50000/50014/50014/50014 |
-| `sbzr.chrome.extension/dicts/sbzr.userdb.dict.yaml` | 0 | 0 | 0 | None/None/None/None |
-| `sbzr.chrome.extension/dicts/sbzr.userdb.full.dict.yaml` | 0 | 0 | 0 | None/None/None/None |
-| `sbzr.chrome.extension/dicts/zdy.dict.yaml` | 17 | 17 | 0 | 0/0/0/0 |
+| `rime-data/dicts/base.dict.yaml` | 540270 | 540270 | 0 | 1002/1102.0/1103/99999 |
+| `rime-data/dicts/chengyu.dict.yaml` | 65955 | 65955 | 0 | 1/1000/1000/1000 |
+| `rime-data/dicts/sbzr.extended.common.dict.yaml` | 661860 | 661860 | 0 | 0/140.0/274/999 |
+| `rime-data/dicts/sbzr.extended.diming.dict.yaml` | 21075 | 21075 | 0 | 0/1/208/775 |
+| `rime-data/dicts/sbzr.extended.duoyin.dict.yaml` | 2929 | 2929 | 0 | 1/310/550/4330 |
+| `rime-data/dicts/sbzr.extended.lianxiang.dict.yaml` | 0 | 0 | 0 | None/None/None/None |
+| `rime-data/dicts/sbzr.extended.shici.dict.yaml` | 312 | 312 | 0 | 1/16.0/152/377 |
+| `rime-data/dicts/sbzr.extended.wuzhong.dict.yaml` | 5489 | 5489 | 0 | 0/81/128/708 |
+| `rime-data/dicts/sbzr.len1.dict.yaml` | 816 | 816 | 0 | 50000/50493.0/50894/50999 |
+| `rime-data/dicts/sbzr.len1.full.dict.yaml` | 816 | 816 | 0 | 50000/50493.0/50894/50999 |
+| `rime-data/dicts/sbzr.len2.dict.yaml` | 63925 | 63925 | 0 | 1000/1000/1398/1812 |
+| `rime-data/dicts/sbzr.rimeice.12字.dict.yaml` | 66247 | 66247 | 0 | 2000/2100/2395/2999 |
+| `rime-data/dicts/sbzr.rimeice.3字.dict.yaml` | 1134481 | 1134481 | 0 | 2000/2100/2200/2999 |
+| `rime-data/dicts/sbzr.rimeice.4字.dict.yaml` | 1186995 | 1186995 | 0 | 2000/2100/2100/2999 |
+| `rime-data/dicts/sbzr.rimeice.5字+.dict.yaml` | 912467 | 912467 | 0 | 2000/2100/2100/2999 |
+| `rime-data/dicts/sbzr.shortcut.dict.yaml` | 7 | 7 | 0 | 1999/1999/1999/1999 |
+| `rime-data/dicts/sbzr.single.dict.yaml` | 27 | 27 | 0 | 50000/50014/50014/50014 |
+| `rime-data/dicts/sbzr.userdb.dict.yaml` | 0 | 0 | 0 | None/None/None/None |
+| `rime-data/dicts/sbzr.userdb.full.dict.yaml` | 0 | 0 | 0 | None/None/None/None |
+| `rime-data/dicts/zdy.dict.yaml` | 17 | 17 | 0 | 0/0/0/0 |
 
 ## 常用词探针
 
@@ -57,7 +57,7 @@
 
 ## 安全与回滚
 
-- 本次只读 `sbzr.chrome.extension/dicts/*.dict.yaml`、入口/schema/Lua 文件；未读取私人 userdb、LevelDb 或动态频率文件。
+- 本次只读 `rime-data/dicts/*.dict.yaml`、入口/schema/Lua 文件；未读取私人 userdb、LevelDb 或动态频率文件。
 - 生产词库与排序入口在生成基线时未修改。
 - `same_text_anomalies.tsv.gz` 保留同 text 多 code、多来源、多权重记录；不以 text 静默去重。
 - 回滚范围与基线 SHA256 见 `rollback-manifest.json`；后续阶段优先使用对应阶段 commit 的 `git revert`。

@@ -4,7 +4,7 @@
   "rule_version": "rimeice-dry-run-v1",
   "files": {
     "base": {
-      "path": "/home/tetsuya/rime/sbzr.chrome.extension/dicts/base.dict.yaml",
+      "path": "/home/tetsuya/rime/rime-data/dicts/base.dict.yaml",
       "sha256": "b8ce657e6c267fc741542b4ab8ad1db296cddf858ea7bcdc4efd3bf31cececdc",
       "physical_lines": 540287,
       "body_rows": 540270,
@@ -265,7 +265,7 @@
       }
     },
     "extended.common": {
-      "path": "/home/tetsuya/rime/sbzr.chrome.extension/dicts/sbzr.extended.common.dict.yaml",
+      "path": "/home/tetsuya/rime/rime-data/dicts/sbzr.extended.common.dict.yaml",
       "sha256": "bcbc0f442bb3a9f027e5e934338ed14978f0f5c991c5732be3991cd04f3cfd38",
       "physical_lines": 661877,
       "body_rows": 661860,
@@ -1238,7 +1238,7 @@
       }
     },
     "overlay": {
-      "path": "/home/tetsuya/rime/sbzr.chrome.extension/dicts/sbzr.common-frequency.dict.yaml",
+      "path": "/home/tetsuya/rime/rime-data/dicts/sbzr.common-frequency.dict.yaml",
       "sha256": "eae45711bb8315b2f147064b5ee4f83aa0ede7dfaeca7f28ce734ceafef3cb2e",
       "physical_lines": 1038,
       "body_rows": 1022,
@@ -1295,7 +1295,7 @@
       }
     },
     "sbzr.rimeice.12字.dict.yaml": {
-      "path": "/home/tetsuya/rime/sbzr.chrome.extension/dicts/sbzr.rimeice.12字.dict.yaml",
+      "path": "/home/tetsuya/rime/rime-data/dicts/sbzr.rimeice.12字.dict.yaml",
       "sha256": "53620c4ea61ce5c4a8acb825c8885e2568b4e2ce36940c01b244f2dc7c1928b3",
       "physical_lines": 66260,
       "body_rows": 66247,
@@ -2309,7 +2309,7 @@
       }
     },
     "sbzr.rimeice.3字.dict.yaml": {
-      "path": "/home/tetsuya/rime/sbzr.chrome.extension/dicts/sbzr.rimeice.3字.dict.yaml",
+      "path": "/home/tetsuya/rime/rime-data/dicts/sbzr.rimeice.3字.dict.yaml",
       "sha256": "e5d0119150a7a551e21744d4d4a30edeaee7e7687d16104dc449b7db034a24d1",
       "physical_lines": 1134494,
       "body_rows": 1134481,
@@ -3276,7 +3276,7 @@
       }
     },
     "sbzr.rimeice.4字.dict.yaml": {
-      "path": "/home/tetsuya/rime/sbzr.chrome.extension/dicts/sbzr.rimeice.4字.dict.yaml",
+      "path": "/home/tetsuya/rime/rime-data/dicts/sbzr.rimeice.4字.dict.yaml",
       "sha256": "b9cd0312c3b339aa3a77ec2c3b5eb22218bb7e7fe5cdf73b400a849722b0486d",
       "physical_lines": 1187008,
       "body_rows": 1186995,
@@ -4201,7 +4201,7 @@
       }
     },
     "sbzr.rimeice.5字+.dict.yaml": {
-      "path": "/home/tetsuya/rime/sbzr.chrome.extension/dicts/sbzr.rimeice.5字+.dict.yaml",
+      "path": "/home/tetsuya/rime/rime-data/dicts/sbzr.rimeice.5字+.dict.yaml",
       "sha256": "24d3b99e7dd207f3facd7c5155706dddf471ad31b38baf72a51572a34471a9b5",
       "physical_lines": 912480,
       "body_rows": 912467,
@@ -9583,9 +9583,9 @@
     }
   },
   "source_hashes": {
-    "sbzr.chrome.extension/dicts/base.dict.yaml": "b8ce657e6c267fc741542b4ab8ad1db296cddf858ea7bcdc4efd3bf31cececdc",
-    "sbzr.chrome.extension/dicts/sbzr.extended.common.dict.yaml": "bcbc0f442bb3a9f027e5e934338ed14978f0f5c991c5732be3991cd04f3cfd38",
-    "sbzr.chrome.extension/dicts/sbzr.common-frequency.dict.yaml": "eae45711bb8315b2f147064b5ee4f83aa0ede7dfaeca7f28ce734ceafef3cb2e",
+    "rime-data/dicts/base.dict.yaml": "b8ce657e6c267fc741542b4ab8ad1db296cddf858ea7bcdc4efd3bf31cececdc",
+    "rime-data/dicts/sbzr.extended.common.dict.yaml": "bcbc0f442bb3a9f027e5e934338ed14978f0f5c991c5732be3991cd04f3cfd38",
+    "rime-data/dicts/sbzr.common-frequency.dict.yaml": "eae45711bb8315b2f147064b5ee4f83aa0ede7dfaeca7f28ce734ceafef3cb2e",
     "sbzr.rimeice.12字.dict.yaml": "53620c4ea61ce5c4a8acb825c8885e2568b4e2ce36940c01b244f2dc7c1928b3",
     "sbzr.rimeice.3字.dict.yaml": "e5d0119150a7a551e21744d4d4a30edeaee7e7687d16104dc449b7db034a24d1",
     "sbzr.rimeice.4字.dict.yaml": "b9cd0312c3b339aa3a77ec2c3b5eb22218bb7e7fe5cdf73b400a849722b0486d",

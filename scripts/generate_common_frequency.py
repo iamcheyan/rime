@@ -221,7 +221,7 @@ def main() -> None:
     args = parser.parse_args()
 
     root = args.root.resolve()
-    dicts_dir = root / "sbzr.chrome.extension" / "dicts"
+    dicts_dir = root / "rime-data" / "dicts"
     out_dir = (args.out_dir or dicts_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     base_path = dicts_dir / "base.dict.yaml"
@@ -276,10 +276,10 @@ def main() -> None:
             for source in pair_sources:
                 source_counter[source] += 1
     output_rows.sort(key=lambda row: (-row["weight"], -row["source_weight"], row["text"], row["code"]))
-    output_path.write_text(render(output_rows, "sbzr.chrome.extension/dicts/sbzr.common-frequency"), encoding="utf-8")
+    output_path.write_text(render(output_rows, "rime-data/dicts/sbzr.common-frequency"), encoding="utf-8")
     entrypoint_hashes = {
         "sbzr.dict.yaml": sha256_file(root / "sbzr.dict.yaml"),
-        "sbzr.chrome.extension/shared/dicts.js": sha256_file(root / "sbzr.chrome.extension" / "shared" / "dicts.js"),
+        "rime-data/shared/dicts.js": sha256_file(root / "rime-data" / "shared" / "dicts.js"),
     }
 
     probes: dict[str, dict] = {}
@@ -332,9 +332,9 @@ def main() -> None:
             "selected_texts_with_multiple_sources": sum(1 for group in selected_groups if len(group["sources"]) > 1),
         },
         "source_hashes": {
-            "sbzr.chrome.extension/dicts/base.dict.yaml": sha256_file(base_path),
-            "sbzr.chrome.extension/dicts/sbzr.extended.common.dict.yaml": sha256_file(common_path),
-            "sbzr.chrome.extension/dicts/zdy.dict.yaml": sha256_file(zdy_path),
+            "rime-data/dicts/base.dict.yaml": sha256_file(base_path),
+            "rime-data/dicts/sbzr.extended.common.dict.yaml": sha256_file(common_path),
+            "rime-data/dicts/zdy.dict.yaml": sha256_file(zdy_path),
             "resource/常用字双拼拼音.db": sha256_file(canonical_path),
             "resource/banned_words.txt": sha256_file(banned_path),
         },
@@ -357,7 +357,7 @@ def main() -> None:
         "restore_command": "git revert <stage2-commit>",
         "entrypoints_to_change_after_report": [
             "sbzr.dict.yaml (import_tables)",
-            "sbzr.chrome.extension/shared/dicts.js (TABLES)",
+            "rime-data/shared/dicts.js (TABLES)",
         ],
         "source_hashes": manifest["source_hashes"],
         "note": "This manifest is produced before the Rime/Chrome entrypoints are edited. Original dictionaries remain untouched.",
@@ -373,7 +373,7 @@ def main() -> None:
         f"- 生成 git commit：`{manifest['git_commit']}`",
         f"- 输出：`{manifest['output']}`",
         f"- 覆盖层 SHA256：`{manifest['output_sha256']}`",
-        f"- 生产入口修改前 SHA256：`{manifest['entrypoint_hashes_before_change']['sbzr.dict.yaml']}`（`sbzr.dict.yaml`），`{manifest['entrypoint_hashes_before_change']['sbzr.chrome.extension/shared/dicts.js']}`（扩展 `dicts.js`）",
+        f"- 生产入口修改前 SHA256：`{manifest['entrypoint_hashes_before_change']['sbzr.dict.yaml']}`（`sbzr.dict.yaml`），`{manifest['entrypoint_hashes_before_change']['rime-data/shared/dicts.js']}`（扩展 `dicts.js`）",
         f"- 选中文本数：`{manifest['selected_text_count']}`",
         f"- 输出 text+code 行数：`{manifest['row_count']}`（硬约束 {MIN_ROWS}～{MAX_ROWS}）",
         f"- 输出权重范围：`{COMMON_WEIGHT_MIN}`～`{COMMON_WEIGHT_MAX}`；来源权重范围：`{minimum_source_weight}`～`{maximum_source_weight}`",

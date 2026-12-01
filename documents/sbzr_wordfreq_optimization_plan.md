@@ -5,7 +5,7 @@
 
 ## 当前基线（2026-08-26）
 - 主方案：`sbzr.schema.yaml`，词典入口：`sbzr.dict.yaml`。
-- 词库主要分布在 `sbzr.chrome.extension/dicts/`。
+- 词库主要分布在 `rime-data/dicts/`。
 - 重要规模：`base` 约 54 万条；`extended.common` 约 66 万条；rimeice 3/4/5+ 字合计约 320 万条。
 - rimeice 词库大量词条集中在权重 2100；extended.common 大多低于 1000；不同来源权重区间没有统一标尺。
 - `lua/length_priority.lua` 当前优先按词长排序，再保持原候选顺序；这可能压过真实词频。
@@ -37,7 +37,7 @@
 - 模拟结果满意后再修改 `lua/length_priority.lua`，保留旧版本备份，并在 Linux 本机用 Rime 可用的最小检查验证。
 
 ## 阶段 2：建立静态频率分层（不直接改巨型词库）
-产物：`sbzr.chrome.extension/dicts/sbzr.common-frequency.dict.yaml` 和生成脚本/来源说明。
+产物：`rime-data/dicts/sbzr.common-frequency.dict.yaml` 和生成脚本/来源说明。
 - 从仓库现有可靠来源中抽取高频候选，先做 500～2000 词的小层，不凭感觉全量重标。
 - 对同一 text 的多个合法 code 保留，但以编码规则和主音规则标记 canonical code；不能静默删除多音编码。
 - 设计独立权重区间，例如：个人动态层最高；common-frequency 次之；base/普通扩展层再次；地名/物种/诗词/长句较低。

@@ -62,7 +62,7 @@ len1/len2 > base > extended.common > rimeice.* > 其他。保护文件（用户�
   孤儿 = 0（`zdy.dict.yaml` 为 lua/zdy_translator.lua 直读通道，非孤儿；
   `dicts.jp/*` 为 jaroomaji install 脚本按需下载，单独标注）。
 - name 一致性修正 4 处（name → 与文件路径一致）：
-  base(`xxsb`→`sbzr.chrome.extension/dicts/base`)、chengyu、sbzr.len2、
+  base(`xxsb`→`rime-data/dicts/base`)、chengyu、sbzr.len2、
   sbzr.userdb(`sbzr`→路径名)。`sbzr.shortcut` 头部由扩展
   sbzr-core.js `FIXED_DICT_NAME` 重写，保持现状（豁免）。
 - 校验器 `review/scripts/optimize_import_check.py` 当前输出全绿，可长期复用。

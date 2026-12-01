@@ -84,7 +84,7 @@ def prepare_learning_sandbox(acceptance_json, shared, rime_include, rime_library
             shutil.copy2(src, user / name)
 
     # Copy subdirectories
-    for subdir in ('lua', 'opencc', 'sbzr.chrome.extension'):
+    for subdir in ('lua', 'opencc', 'rime-data'):
         src = stage1_user / subdir
         if src.exists():
             shutil.copytree(src, user / subdir, dirs_exist_ok=True)

@@ -14,7 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DICTS_DIR = ROOT / "sbzr.chrome.extension" / "dicts"
+DICTS_DIR = ROOT / "rime-data" / "dicts"
 OUT_DICT = DICTS_DIR / "sbzr.full.dict.yaml"
 CHAR_DB = ROOT / "resource" / "常用字双拼拼音.db"
 
@@ -88,7 +88,7 @@ def generate_full_dict() -> int:
         "# sbzr.full.dict.yaml — 全双拼 (3~4 字基础成词) 兼容词典",
         "# 包含 3 字词 (6码) 与 4 字词 (8码) 的完整双拼编码",
         "---",
-        "name: sbzr.chrome.extension/dicts/sbzr.full",
+        "name: rime-data/dicts/sbzr.full",
         'version: "2.0"',
         "sort: by_weight",
         "use_preset_vocabulary: false",

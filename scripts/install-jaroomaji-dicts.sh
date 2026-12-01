@@ -10,7 +10,7 @@ NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 RIME_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-JP_DICT_DIR="$RIME_DIR/sbzr.chrome.extension/dicts.jp"
+JP_DICT_DIR="$RIME_DIR/rime-data/dicts.jp"
 # Tested upstream dictionary snapshot; existing local files are never overwritten.
 UPSTREAM_REV="dd225fbf9452f19cc6b51635388f8b563503df75"
 RAW_BASE_URL="https://raw.githubusercontent.com/lazyfoxchan/rime-jaroomaji/$UPSTREAM_REV"
@@ -85,14 +85,14 @@ ensure_jp_dicts() {
   for file in "${JP_DICT_FILES[@]}"; do
     local dest="$JP_DICT_DIR/$file"
     if [ -f "$dest" ]; then
-      log "$GREEN" "Already present: sbzr.chrome.extension/dicts.jp/$file"
+      log "$GREEN" "Already present: rime-data/dicts.jp/$file"
       continue
     fi
 
     missing=$((missing + 1))
     log "$CYAN" "Downloading dictionary: $file"
     if download_file "$RAW_BASE_URL/$file" "$dest"; then
-      log "$GREEN" "Download complete: sbzr.chrome.extension/dicts.jp/$file"
+      log "$GREEN" "Download complete: rime-data/dicts.jp/$file"
     else
       fail "Download failed: $file"
     fi

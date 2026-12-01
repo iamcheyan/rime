@@ -50,7 +50,7 @@
    - **结果**：扩展中积累的词频被反馈回系统 Rime 数据库。
 
 ### 核心物理路径
-- **习惯源**：`sbzr.chrome.extension/dicts/sbzr.txt` (由 Rime 同步生成)
+- **习惯源**：`rime-data/dicts/sbzr.txt` (由 Rime 同步生成)
 - **习惯反馈**：`sync/sbzrExtension/sbzr.txt` (由扩展手动触发导出)
 - **多设备动态调频快照**：`sync/<DeviceName>/dynamic_freq.txt`（由 Git Hooks / `scripts/export-dynamic-freq.py` 自动分发合并，详见 `documents/sbzr_dynamic_wordfreq_sync.md`）
 

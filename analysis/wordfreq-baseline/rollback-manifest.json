@@ -5,8 +5,8 @@
     "sbzr.schema.yaml",
     "lua/length_priority.lua",
     "lua/dynamic_freq.lua",
-    "sbzr.chrome.extension/shared/dicts.js",
-    "sbzr.chrome.extension/dicts/sbzr.common-frequency.dict.yaml"
+    "rime-data/shared/dicts.js",
+    "rime-data/dicts/sbzr.common-frequency.dict.yaml"
   ],
   "rollback_note": "Prefer git revert of the stage commit; restore only tracked production paths. Do not restore or submit private userdb/dynamic data.",
   "sha256_at_baseline": {

@@ -26,8 +26,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CN_SHORTCUT_DICT = ROOT / "sbzr.chrome.extension" / "dicts" / "sbzr.shortcut.dict.yaml"
-JP_USER_DICT = ROOT / "sbzr.chrome.extension" / "dicts.jp" / "jaroomaji.user.dict.yaml"
+CN_SHORTCUT_DICT = ROOT / "rime-data" / "dicts" / "sbzr.shortcut.dict.yaml"
+JP_USER_DICT = ROOT / "rime-data" / "dicts.jp" / "jaroomaji.user.dict.yaml"
 CHAR_DB = ROOT / "resource" / "常用字双拼拼音.db"
 
 DEFAULT_CN_WEIGHT = 2000

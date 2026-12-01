@@ -233,7 +233,7 @@ link_themes() {
 check_jaroomaji_files() {
     local jaroomaji_enabled=false
     local missing_files=0
-    local dict_subdir="sbzr.chrome.extension/dicts.jp"
+    local dict_subdir="rime-data/dicts.jp"
     
     # 检查是否在 default.custom.yaml 或 default.yaml 中启用了 jaroomaji
     if [ -f "$RIME_DIR/default.custom.yaml" ]; then
@@ -545,7 +545,7 @@ elif [ "$OS_TYPE" = "Linux" ]; then
     
     # 检查并安装 Sarasa Mono SC 字体（如果未安装）
     if ! fc-list | grep -qi "sarasa mono sc"; then
-        local_font_file="$RIME_DIR/sbzr.chrome.extension/fonts/SarasaMonoSC-Regular.ttf"
+        local_font_file="$RIME_DIR/rime-data/fonts/SarasaMonoSC-Regular.ttf"
         if [ -f "$local_font_file" ]; then
             echo -e "${YELLOW}Sarasa Mono SC font not detected, installing...${NC}"
             mkdir -p "$HOME/.local/share/fonts"

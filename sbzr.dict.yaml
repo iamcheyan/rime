@@ -28,25 +28,25 @@ columns:
 import_tables:
   - sbzr_common34
   - sbzr_extra
-  - sbzr.chrome.extension/dicts/sbzr.shortcut
-  - sbzr.chrome.extension/dicts/sbzr.userdb
-  - sbzr.chrome.extension/dicts/sbzr.userdb.full
-  - sbzr.chrome.extension/dicts/sbzr.core-rank
-  - sbzr.chrome.extension/dicts/sbzr.gap-highfreq
-  - sbzr.chrome.extension/dicts/sbzr.full
-  - sbzr.chrome.extension/dicts/sbzr.common-frequency
-  - sbzr.chrome.extension/dicts/sbzr.core-twochar
-  - sbzr.chrome.extension/dicts/sbzr.single
-  - sbzr.chrome.extension/dicts/base
-  - sbzr.chrome.extension/dicts/sbzr.len1
-  - sbzr.chrome.extension/dicts/sbzr.len1.full
-  - sbzr.chrome.extension/dicts/sbzr.extended.diming
-  - sbzr.chrome.extension/dicts/sbzr.extended.japan
-  - sbzr.chrome.extension/dicts/sbzr.extended.duoyin
-  - sbzr.chrome.extension/dicts/sbzr.extended.lianxiang
-  - sbzr.chrome.extension/dicts/sbzr.extended.shici
-  - sbzr.chrome.extension/dicts/sbzr.extended.wuzhong
-  - sbzr.chrome.extension/dicts/chengyu
-  - sbzr.chrome.extension/dicts/sbzr.rimeice.1-2字
+  - rime-data/dicts/sbzr.shortcut
+  - rime-data/dicts/sbzr.userdb
+  - rime-data/dicts/sbzr.userdb.full
+  - rime-data/dicts/sbzr.core-rank
+  - rime-data/dicts/sbzr.gap-highfreq
+  - rime-data/dicts/sbzr.full
+  - rime-data/dicts/sbzr.common-frequency
+  - rime-data/dicts/sbzr.core-twochar
+  - rime-data/dicts/sbzr.single
+  - rime-data/dicts/base
+  - rime-data/dicts/sbzr.len1
+  - rime-data/dicts/sbzr.len1.full
+  - rime-data/dicts/sbzr.extended.diming
+  - rime-data/dicts/sbzr.extended.japan
+  - rime-data/dicts/sbzr.extended.duoyin
+  - rime-data/dicts/sbzr.extended.lianxiang
+  - rime-data/dicts/sbzr.extended.shici
+  - rime-data/dicts/sbzr.extended.wuzhong
+  - rime-data/dicts/chengyu
+  - rime-data/dicts/sbzr.rimeice.1-2字
 
 ...

@@ -19,7 +19,7 @@ from gen_sbzr_dict import word_to_code
 
 FREEZE = 'efa83df510a04719526e55b9c8bf061346f91518'
 ANALYSIS = 'analysis/lexicon-quality'
-EXT = 'sbzr.chrome.extension'
+EXT = 'rime-data'
 DICT = EXT + '/dicts/'
 CORE = DICT + 'sbzr.core-rank.dict.yaml'
 GAP = DICT + 'sbzr.gap-highfreq.dict.yaml'

@@ -20,7 +20,7 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DICTS_DIR = ROOT / "sbzr.chrome.extension" / "dicts"
+DICTS_DIR = ROOT / "rime-data" / "dicts"
 COMMON_DICT = DICTS_DIR / "sbzr.common-frequency.dict.yaml"
 LEN2_DICT = DICTS_DIR / "sbzr.len2.dict.yaml"
 BASE_DICT = DICTS_DIR / "base.dict.yaml"
@@ -151,7 +151,7 @@ def recalibrate_common_frequency() -> int:
         "# sbzr.common-frequency.dict.yaml — 现代汉语全网高频核心词库 (校准版)",
         "# 结合 SUBTLEX-CH、CppJieba 与 Rime-ice 多源语料生成",
         "---",
-        "name: sbzr.chrome.extension/dicts/sbzr.common-frequency",
+        "name: rime-data/dicts/sbzr.common-frequency",
         'version: "2.0"',
         "sort: by_weight",
         "use_preset_vocabulary: false",

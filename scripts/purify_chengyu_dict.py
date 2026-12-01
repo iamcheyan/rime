@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CHENGYU_DICT = ROOT / "sbzr.chrome.extension" / "dicts" / "chengyu.dict.yaml"
+CHENGYU_DICT = ROOT / "rime-data" / "dicts" / "chengyu.dict.yaml"
 ICE_DIR = ROOT / "resource" / "rime_ice_dicts"
 JIEBA_FILE = ROOT / "resource" / "jieba.dict.utf8"
 

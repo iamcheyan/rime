@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from gen_sbzr_dict import word_to_code
 PIN = '927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6'
 TABLES = ('base.dict.yaml', 'ext.dict.yaml', '8105.dict.yaml')
-OUT = ROOT / 'sbzr.chrome.extension/dicts/sbzr_pinyin.dict.yaml'
+OUT = ROOT / 'rime-data/dicts/sbzr_pinyin.dict.yaml'
 HAN = re.compile(r'^[\u3400-\u4dbf\u4e00-\u9fff]+$')
 PINYIN = re.compile(r'^[a-z]+(?: [a-z]+)*$')
 
@@ -42,7 +42,7 @@ def public_lexicon():
     block = imports.read_text(encoding='utf-8').split('import_tables:', 1)[1].split('\n...', 1)[0]
     weights: dict[str, int] = defaultdict(int)
     abbreviations: dict[tuple[str, str], int] = {}
-    directory = ROOT / 'sbzr.chrome.extension/dicts'
+    directory = ROOT / 'rime-data/dicts'
     for rel in re.findall(r'^  - (.+)$', block, re.M):
         table = rel.rsplit('/', 1)[-1]
         if table.endswith(('.userdb', '.userdb.full')):

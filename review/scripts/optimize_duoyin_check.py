@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-DICTS = REPO / "sbzr.chrome.extension" / "dicts"
+DICTS = REPO / "rime-data" / "dicts"
 DUOYIN = DICTS / "sbzr.extended.duoyin.dict.yaml"
 BASE = DICTS / "base.dict.yaml"
 DB = REPO / "resource" / "常用字双拼拼音.db"
