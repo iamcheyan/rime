@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ベイケン</title>
+  <title>三语织 · 在线输入法</title>
   <link rel="icon" href="./logo.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -19,10 +19,10 @@
           aria-label="New tab">+</button>
         <div class="title-block">
           <div class="veikin-logo">
-            <img src="./logo.png" alt="Veikin Logo" width="22" height="22">
+            <img src="./logo.png" alt="" width="22" height="22">
           </div>
           <div class="title-text">
-            <h1>Veikin</h1>
+            <h1 lang="zh-Hans">三语织 · 在线输入法</h1>
             <p>Editor</p>
           </div>
         </div>
@@ -98,10 +98,10 @@
     </header>
 
     <section class="tabs-shell" aria-label="Tabs">
-      <div id="tabs" class="tabs" role="tablist" aria-label="Veikin tabs"></div>
+      <div id="tabs" class="tabs" role="tablist" aria-label="Editor tabs"></div>
     </section>
 
-    <section class="editor-shell" aria-label="Veikin editor">
+    <section class="editor-shell" aria-label="Text editor">
       <div id="line-numbers" class="line-numbers" aria-hidden="true">1</div>
       <div class="editor-pane">
         <div id="current-line-highlight" class="current-line-highlight" aria-hidden="true"></div>
@@ -171,7 +171,7 @@
         <div class="setting-item">
           <div class="setting-info">
             <strong>Built-in Input Method</strong>
-            <p>Enable XSB IME inside this editor.</p>
+            <p>Use the built-in input method inside this editor.</p>
           </div>
           <label class="switch-control">
             <input type="checkbox" id="setting-feature-ime">
@@ -233,6 +233,7 @@
   </dialog>
 
   <script src="../shared/dicts.js"></script>
+  <script src="../shared/sbzr-core.js"></script>
   <script src="./script.js"></script>
 </body>
 

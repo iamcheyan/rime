@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SBZR Settings</title>
+  <title>三语织 · 在线输入法</title>
   <link rel="stylesheet" href="./popup.css">
 </head>
 <body>
   <main class="popup-shell">
     <header class="popup-header">
-      <h1>SBZR</h1>
+      <h1 lang="zh-Hans">三语织 · 在线输入法</h1>
       <label class="toggle-row">
         <span>Enabled</span>
         <input id="global-enabled" type="checkbox">
@@ -52,7 +52,7 @@
         value="13"
       >
       <div class="button-row">
-        <button id="open-notepad" type="button">Open Veikin Editor</button>
+        <button id="open-notepad" type="button">Open Editor</button>
       </div>
     </section>
 
@@ -61,14 +61,17 @@
       <div class="setting-block">
         <div class="setting-block-header">
           <span>Loaded Dictionaries</span>
-          <span class="setting-block-note">Choose which tables the built-in IME mounts in Notepad.</span>
+          <span class="setting-block-note">Choose which dictionaries the built-in IME uses in the editor.</span>
         </div>
         <div id="ime-dict-list" class="ime-dict-list"></div>
       </div>
       <div class="button-row">
-        <button id="reload-dicts" type="button">Reload Dictionaries</button>
-        <button id="sync-to-rime" type="button">Sync to Rime</button>
+        <button id="reload-dicts" type="button" disabled>Reload Dictionaries</button>
+        <button id="sync-to-rime" type="button" disabled>Sync to Rime</button>
       </div>
+      <p id="native-messaging-hint" class="status-text" hidden>
+        Reloading from disk and syncing to Rime require native messaging. Dictionary edits are saved in this browser.
+      </p>
     </section>
 
     <section class="panel">
@@ -79,7 +82,7 @@
       </div>
       <div id="shortcut-hint" class="status-text"></div>
       <div class="button-row">
-        <button id="open-shortcuts" type="button">Open Shortcuts</button>
+        <button id="open-shortcuts" type="button" hidden>Open Shortcuts</button>
       </div>
     </section>
 
