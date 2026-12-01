@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply reviewed removals and weight caps across active generated views.
+"""Apply reviewed removals and weight caps across active dictionary views.
 
 Only explicit manifest entries are changed. Heuristic candidates are never
 deleted or reweighted automatically. Inactive source tables are left intact.
@@ -17,6 +17,7 @@ ACTIVE_FILES = (
     DICT_DIR / "base.dict.yaml",
     DICT_DIR / "sbzr.full.dict.yaml",
     DICT_DIR / "sbzr_pinyin.dict.yaml",
+    DICT_DIR / "sbzr.extended.duoyin.dict.yaml",
 )
 
 
