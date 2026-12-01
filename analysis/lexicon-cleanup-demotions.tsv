@@ -291,3 +291,4 @@
 一个忙	500	对外汉语语法材料把“帮一个忙”分析为离合词“帮忙”的插入式扩展；当前三字依赖前置动词，保留续打但降低孤立排序（https://www.tufs.ac.jp/ts/personal/kazama/shigen/9/Bai.pdf#page=1；https://en.nia.gov.cn/n147428/n147503/n147805/c159592/content.html）
 倒变成	500	公开句例用“倒变成了最简单的事”“坏事倒变成了好事”，当前形式停在结果动词前，后续仍需补足变化结果；保留续打并降低孤立排序（https://edu.people.com.cn/n/2014/0606/c1053-25112157.html；https://www.scribd.com/document/1034198417/SA-CH-VU-VU-NG-HSK-NEW）
 诸家之	500	古籍用例为“诸家之书”，此三字是书面文言修饰结构，仍需接中心名词；保留古籍检索并降低日常排序（https://www.shidianguji.com/ens/book/SBCK218/chapter/SBCK218_3220）
+由于长	500	教育部材料使用“由于长期伏案工作、长时间站立讲课”，北京市政府材料使用“由于长时间不安全地使用”；当前形式是原因连词加未完修饰成分，保留续打并降低孤立排序（https://www.moe.gov.cn/jyb_xwfb/xw_zt/moe_357/s3580/moe_2390/moe_2234/tnull_38723.html；https://www.bjxch.gov.cn/zt/kpzc/xxxq/pnidpv963331.html）
