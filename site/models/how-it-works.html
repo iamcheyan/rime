@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="三语织的方案、词库和文件路径，以及双拼/全拼共用的 Nova 和仅用于日语的 Zenzai 离线重排模型。">
+  <meta name="theme-color" content="#fafafa">
+  <link rel="canonical" href="https://rime.iamcheyan.com/models/how-it-works.html">
+  <link rel="icon" href="../mark.svg?v=7" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css?v=14">
+  <link rel="stylesheet" href="./guide.css?v=10">
+  <link rel="stylesheet" href="./specifications.css?v=3">
+  <script src="../custom-scrollbars.js?v=1" defer></script>
+  <script src="../nav.js?v=3" defer></script>
+  <script type="module" src="./specifications.js?v=1"></script>
+  <title>模型工作原理与文件结构 · 三语织</title>
+</head>
+<body id="top" data-title-zh="模型工作原理与文件结构 · 三语织" data-title-en="How models work · Triweave" data-title-ja="モデルの仕組み · 三語織" data-desc-zh="三语织的方案、词库、模型与得分器分层，以及安装路径和候选评分流程。" data-desc-en="How Triweave layers schemas, dictionaries, models, and scorers, with install paths and the candidate pipeline." data-desc-ja="三語織の方式・辞書・モデル・採点器の階層、導入先、候補採点の流れ。">
+  <a class="skip" href="#main"><span data-locale="zh">跳到正文</span><span data-locale="en" hidden>Skip to content</span><span data-locale="ja" hidden>本文へ移動</span></a>
+  <header class="shell header site-header">
+    <a class="brand" href="../"><img src="../mark.svg?v=7" alt="" width="34" height="34"><span class="brand-name">三语织</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="菜单">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="站点导航">
+      <a href="../"><span data-locale="zh">首页</span><span data-locale="en" hidden>Home</span><span data-locale="ja" hidden>ホーム</span></a>
+      <a href="./chinese.html"><span data-locale="zh">中文</span><span data-locale="en" hidden>Chinese</span><span data-locale="ja" hidden>中国語</span></a>
+      <a href="./japanese.html"><span data-locale="zh">日语</span><span data-locale="en" hidden>Japanese</span><span data-locale="ja" hidden>日本語</span></a>
+      <a href="./how-it-works.html" aria-current="page"><span data-locale="zh">工作原理</span><span data-locale="en" hidden>How it works</span><span data-locale="ja" hidden>仕組み</span></a>
+      <a href="./usage.html"><span data-locale="zh">安装与用法</span><span data-locale="en" hidden>Setup & usage</span><span data-locale="ja" hidden>導入と使い方</span></a>
+      <a href="./specifications.html"><span data-locale="zh">模型规格</span><span data-locale="en" hidden>Specifications</span><span data-locale="ja" hidden>仕様</span></a>
+      <a href="./model-science.html"><span data-locale="zh">模型科普</span><span data-locale="en" hidden>Model science</span><span data-locale="ja" hidden>モデル科学</span></a>
+      <a href="./testing.html"><span data-locale="zh">交互测试</span><span data-locale="en" hidden>Interactive test</span><span data-locale="ja" hidden>対話テスト</span></a>
+    </nav>
+    <div class="header-tools" hidden>
+      <div class="language-picker" id="language" role="group" aria-label="网站语言">
+        <button class="lang-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z"/></svg>
+          <span class="lang-code">ZH</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-menu">
+          <button class="control" type="button" data-language="zh" aria-pressed="true" lang="zh-CN">中文</button>
+          <button class="control" type="button" data-language="ja" aria-pressed="false" lang="ja">日本語</button>
+          <button class="control" type="button" data-language="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+        </div>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色模式">
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.6 8.6 0 0 1 8.5 4 8.6 8.6 0 1 0 20 15.5Z"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="guide shell model-specs" id="main">
+    <header class="guide-lead">
+      <p class="index"><span data-locale="zh">系统架构 / 模型工作原理</span><span data-locale="en" hidden>ARCHITECTURE / HOW MODELS WORK</span><span data-locale="ja" hidden>システム構成 / モデルの仕組み</span></p>
+      <h1><span data-locale="zh">模型工作原理与文件结构</span><span data-locale="en" hidden>How models work and system layout</span><span data-locale="ja" hidden>モデルの仕組みとファイル構成</span></h1>
+      <p class="guide-muted"><span data-locale="zh">方案和词库负责基本输入，模型只做可选的离线候选重排：Nova 用于中文双拼 <code>sbzr</code> 和全拼 <code>sbzr_pinyin</code>，Zenzai 仅用于日语 <code>jaroomaji</code>。混输和英文不接入模型。</span><span data-locale="en" hidden>Schemas and dictionaries handle input. The optional offline models only rerank candidates: Nova in the Chinese schemas <code>sbzr</code> (double pinyin) and <code>sbzr_pinyin</code> (full pinyin), and Zenzai in <code>jaroomaji</code> (Japanese). Mixed mode and English use neither model.</span><span data-locale="ja" hidden>入力の基本は入力方式と辞書が担います。任意のオフラインモデルは候補の並べ替え専用で、Nova は <code>sbzr</code>（双拼）と <code>sbzr_pinyin</code>（全拼）、Zenzai は <code>jaroomaji</code>（日本語）で動作します。混輸・英語ではモデルを使いません。</span></p>
+    </header>
+
+    <nav class="guide-toc" aria-label="本页目录">
+      <strong><span data-locale="zh">本页目录</span><span data-locale="en" hidden>On this page</span><span data-locale="ja" hidden>このページ</span></strong>
+      <ul>
+        <li><a href="#layers"><span data-locale="zh">系统分层：方案、词库、模型</span><span data-locale="en" hidden>System layers: schemas, dictionaries, models</span><span data-locale="ja" hidden>レイヤー構造：入力方式、辞書、モデル</span></a></li>
+        <li><a href="#file-layout"><span data-locale="zh">文件结构与安装位置</span><span data-locale="en" hidden>File layout and installation</span><span data-locale="ja" hidden>ファイル構成と導入先</span></a></li>
+        <li><a href="#platforms"><span data-locale="zh">按前端安装模型</span><span data-locale="en" hidden>Model setup by frontend</span><span data-locale="ja" hidden>フロントエンド別のモデル導入</span></a></li>
+        <li><a href="#model-runtime"><span data-locale="zh">模型如何运行</span><span data-locale="en" hidden>How models score candidates</span><span data-locale="ja" hidden>モデルがどう動作するか</span></a></li>
+        <li><a href="#context-examples"><span data-locale="zh">中文前文如何改变后续选词</span><span data-locale="en" hidden>How Chinese context changes later choices</span><span data-locale="ja" hidden>中国語の文脈で後続候補がどう変わるか</span></a></li>
+        <li><a href="#japanese-only"><span data-locale="zh">只装日语方案</span><span data-locale="en" hidden>Japanese-only setup</span><span data-locale="ja" hidden>日本語だけを導入</span></a></li>
+        <li><a href="#chinese-only"><span data-locale="zh">只装中文方案</span><span data-locale="en" hidden>Chinese-only setup</span><span data-locale="ja" hidden>中国語だけを導入</span></a></li>
+        <li><a href="#no-models"><span data-locale="zh">只要方案，不要模型</span><span data-locale="en" hidden>Schema only, skip models</span><span data-locale="ja" hidden>入力方式のみ、モデルは不要</span></a></li>
+      </ul>
+    </nav>
+
+    <section id="layers" class="guide-section spec-section" aria-labelledby="layers-title">
+      <h2 id="layers-title"><span data-locale="zh">系统分层：方案、词库、模型、得分器</span><span data-locale="en" hidden>System layers: schemas, dictionaries, models, and scorers</span><span data-locale="ja" hidden>システムのレイヤー：入力方式、辞書、モデル、採点器</span></h2>
+      <p class="guide-muted"><span data-locale="zh">Rime 输入法本身负责键盘、切分、词库查询和候选提示。三语织在它的基础上加了四个独立的部分：</span><span data-locale="en" hidden>Rime itself handles keyboard input, segmentation, dictionary lookup, and candidate display. Triweave adds four independent components:</span><span data-locale="ja" hidden>Rime 本体がキーボード入力、文字分割、辞書検索、候補表示を管理します。三語織はこれに独立した4つの機能を追加：</span></p>
+      <dl class="spec-table">
+        <div>
+          <dt><span data-locale="zh">第 1 层：方案（Schema）</span><span data-locale="en" hidden>Layer 1: Input Schema</span><span data-locale="ja" hidden>レイヤー1：入力方式（Schema）</span></dt>
+          <dd>
+            <span data-locale="zh">定义键盘映射和输入规则。五个方案：<code>sbzr</code> 双拼、<code>sbzr_pinyin</code> 全拼、<code>sbzr_mix</code> 混输、<code>jaroomaji</code> 日语、<code>easy_en</code> 英文。混输在同一候选窗中提供双拼、日语罗马字和英文候选，同一码可能匹配多种语言；不包含全拼。</span><span data-locale="en" hidden>Defines key mappings and input rules. The five schemas are <code>sbzr</code> (double pinyin), <code>sbzr_pinyin</code> (full pinyin), <code>sbzr_mix</code> (mixed), <code>jaroomaji</code> (Japanese), and <code>easy_en</code> (English). Mixed mode offers double-pinyin, Japanese romaji, and English candidates in one menu. A spelling can match more than one language; full pinyin is not part of mixed mode.</span><span data-locale="ja" hidden>キー割り当てと入力ルールを定義します。入力方式は <code>sbzr</code>（双拼）、<code>sbzr_pinyin</code>（全拼）、<code>sbzr_mix</code>（混輸）、<code>jaroomaji</code>（日本語）、<code>easy_en</code>（英語）の5つです。混輸は双拼・日本語ローマ字・英語の候補を一つの候補欄に表示します。同じ入力が複数の言語に一致することがあり、全拼には対応しません。</span>
+          </dd>
+        </div>
+        <div>
+          <dt><span data-locale="zh">第 2 层：词库（Dictionary）</span><span data-locale="en" hidden>Layer 2: Dictionary</span><span data-locale="ja" hidden>レイヤー2：辞書</span></dt>
+          <dd>
+            <span data-locale="zh">存储词条、编码或读音，以及初始权重。双拼和全拼共享词条来源，但分别查询 <code>sbzr</code> 和 <code>sbzr_pinyin</code> 两套编码表。日语使用罗马字查询 <code>jaroomaji</code>。</span><span data-locale="en" hidden>Stores entries, codes or readings, and initial weights. Double and full pinyin share source vocabulary but query separate code tables: <code>sbzr</code> and <code>sbzr_pinyin</code>. Japanese uses romaji to look up <code>jaroomaji</code>.</span><span data-locale="ja" hidden>語彙、入力コードや読み、初期の重みを収録します。双拼と全拼は元の語彙を共有しますが、それぞれ <code>sbzr</code> と <code>sbzr_pinyin</code> の別のコード表を検索します。日本語はローマ字で <code>jaroomaji</code> を検索します。</span>
+          </dd>
+        </div>
+        <div>
+          <dt><span data-locale="zh">第 3 层：模型（Language Model）</span><span data-locale="en" hidden>Layer 3: Language Model</span><span data-locale="ja" hidden>レイヤー3：言語モデル</span></dt>
+          <dd>
+            <span data-locale="zh">GPT‑2 或 Zenzai 等神经网络。中文 Nova v1 与日文 Zenzai v3.2 都会结合最近已上屏前文、当前输入和词库候选评分，让相同读音或编码在不同上下文中出现不同首选。关闭模型仍可正常使用词库和 Rime 学习；本地用户词频与模型上下文评分是两套机制。</span><span data-locale="en" hidden>Neural networks such as GPT‑2 and Zenzai. Chinese Nova v1 and Japanese Zenzai v3.2 score dictionary candidates using recently committed context and current input, so the same reading or code can have different top candidates in different contexts. Dictionary lookup and Rime learning still work when models are off; local frequency learning and neural context scoring are separate.</span><span data-locale="ja" hidden>GPT‑2 や Zenzai などのニューラルネット。中国語 Nova v1 と日本語 Zenzai v3.2 は、最近確定した文脈、現在の入力、辞書候補を使って採点します。同じ読みやコードでも、文脈に応じて第一候補が変わります。モデルを無効にしても辞書検索と Rime の学習は利用できます。ローカル頻度学習とニューラル文脈採点は別の仕組みです。</span>
+          </dd>
+        </div>
+        <div>
+          <dt><span data-locale="zh">第 4 层：得分器（Scorer）</span><span data-locale="en" hidden>Layer 4: Scorer Module</span><span data-locale="ja" hidden>レイヤー4：採点モジュール</span></dt>
+          <dd>
+            <span data-locale="zh">Lua 接入调用原生库，在本机加载 GGUF 权重并为候选打分。安装可能需要联网下载；评分时不会把输入发送到外部服务。这不影响 Rime 自己保存本地学习数据。</span><span data-locale="en" hidden>The Lua integration calls a native library to load GGUF weights and score candidates locally. Installation may require downloads, but scoring does not send input to an external service. Rime can still save its own local learning data.</span><span data-locale="ja" hidden>Lua の連携コードがネイティブライブラリを呼び出し、端末内で GGUF の重みを読み込んで候補を採点します。導入時にはダウンロードが必要な場合がありますが、採点時に入力を外部サービスへ送りません。Rime 自体の学習データは引き続き端末内に保存できます。</span>
+          </dd>
+        </div>
+      </dl>
+      <p class="spec-note"><span data-locale="zh">安装器按语言添加方案及静态依赖。只有 <code>--language all</code> 会把混输加入菜单。在支持的前端上，安装器也会为所选的双拼和日语安装模型，除非加上 <code>--skip-model</code>。安装了模型文件并不会让其他方案使用模型。</span><span data-locale="en" hidden>The installer adds the selected schemas and their static dependencies. Only <code>--language all</code> adds mixed mode to the menu. On supported frontends it also installs models for selected double-pinyin and Japanese schemas unless you pass <code>--skip-model</code>. Installing model files does not enable reranking in other schemas.</span><span data-locale="ja" hidden>インストーラーは選んだ入力方式と必要な静的ファイルを追加します。混輸がメニューに加わるのは <code>--language all</code> の場合だけです。対応フロントエンドでは、双拼・日本語を選ぶと対応モデルも導入されます。不要なら <code>--skip-model</code> を付けます。モデルを導入しても、ほかの入力方式では使われません。</span></p>
+    </section>
+
+    <section id="file-layout" class="guide-section spec-section" aria-labelledby="file-layout-title">
+      <h2 id="file-layout-title"><span data-locale="zh">文件结构与安装位置</span><span data-locale="en" hidden>File layout and installation paths</span><span data-locale="ja" hidden>ファイル構成と導入先</span></h2>
+      <p class="guide-muted"><span data-locale="zh">以下是通用安装器的默认 Rime 用户目录。可用 <code>--rime-dir PATH</code> 覆盖。</span><span data-locale="en" hidden>These are the generic installer’s default Rime user directories. Override them with <code>--rime-dir PATH</code>.</span><span data-locale="ja" hidden>共通インストーラーの既定の Rime ユーザーディレクトリです。<code>--rime-dir PATH</code> で変更できます。</span></p>
+      <dl class="spec-table">
+        <div><dt>Linux · Fcitx5</dt><dd><code>~/.local/share/fcitx5/rime</code></dd></div>
+        <div><dt>Linux · IBus</dt><dd><code>~/.local/share/ibus/rime</code></dd></div>
+        <div><dt>macOS · Fcitx5</dt><dd><code>~/.local/share/fcitx5/rime</code></dd></div>
+        <div><dt>macOS · Squirrel</dt><dd><code>~/Library/Rime</code></dd></div>
+        <div><dt>Windows · Weasel</dt><dd><code>%APPDATA%\Rime</code></dd></div>
+      </dl>
+      <p class="spec-note"><span data-locale="zh">Linux 若设置了 <code>XDG_DATA_HOME</code>，安装器用它替代 <code>~/.local/share</code>。若 IBus 实际使用旧路径 <code>~/.config/ibus/rime</code>，请用 <code>--rime-dir</code> 显式指定。</span><span data-locale="en" hidden">On Linux, <code>XDG_DATA_HOME</code> replaces <code>~/.local/share</code> when set. If IBus actually uses the older <code>~/.config/ibus/rime</code> location, pass it explicitly using <code>--rime-dir</code>.</span><span data-locale="ja" hidden>Linux では <code>XDG_DATA_HOME</code> を設定すると <code>~/.local/share</code> の代わりに使われます。IBus が旧パス <code>~/.config/ibus/rime</code> を使っている場合は、<code>--rime-dir</code> で明示してください。</span></p>
+
+      <h3><span data-locale="zh">方案文件（.schema.yaml）</span><span data-locale="en" hidden>Schema files (.schema.yaml)</span><span data-locale="ja" hidden>入力方式ファイル（.schema.yaml）</span></h3>
+      <p class="spec-note"><span data-locale="zh">定义了方案的名字、按键、依赖和译码规则。方案自己不含词条。</span><span data-locale="en" hidden>Defines the schema's name, keys, dependencies, and transliteration rules. Schemas themselves don't contain word entries.</span><span data-locale="ja" hidden>方式の名前、キー割り当て、依存関係、変換ルールを定義。方式自体は単語を含みません。</span></p>
+      <ul>
+        <li><code>sbzr.schema.yaml</code> — <span data-locale="zh">双拼</span><span data-locale="en" hidden>Double pinyin</span><span data-locale="ja" hidden>双拼</span></li>
+        <li><code>sbzr_pinyin.schema.yaml</code> — <span data-locale="zh">全拼</span><span data-locale="en" hidden>Full pinyin</span><span data-locale="ja" hidden>全拼</span></li>
+        <li><code>sbzr_mix.schema.yaml</code> — <span data-locale="zh">混输（双拼、日语罗马字和英文）</span><span data-locale="en" hidden>Mixed (double pinyin, Japanese romaji, and English)</span><span data-locale="ja" hidden>混輸（双拼・日本語ローマ字・英語）</span></li>
+        <li><code>jaroomaji.schema.yaml</code> — <span data-locale="zh">日语</span><span data-locale="en" hidden>Japanese</span><span data-locale="ja" hidden>日本語</span></li>
+        <li><code>easy_en.schema.yaml</code> — <span data-locale="zh">英文</span><span data-locale="en" hidden>English</span><span data-locale="ja" hidden>英語</span></li>
+      </ul>
+
+      <h3><span data-locale="zh">词库文件（.dict.yaml）</span><span data-locale="en" hidden>Dictionary files (.dict.yaml)</span><span data-locale="ja" hidden>辞書ファイル（.dict.yaml）</span></h3>
+      <ul>
+        <li><code>sbzr.dict.yaml</code> — <span data-locale="zh">双拼词库入口，也供混输使用</span><span data-locale="en" hidden>Double-pinyin dictionary entry point, also used by mixed mode</span><span data-locale="ja" hidden>双拼辞書の入口。混輸でも使用</span></li>
+        <li><code>sbzr_pinyin.dict.yaml</code> — <span data-locale="zh">全拼词库入口，导入 <code>sbzr.chrome.extension/dicts/sbzr_pinyin.dict.yaml</code></span><span data-locale="en" hidden>Full-pinyin dictionary entry point; imports <code>sbzr.chrome.extension/dicts/sbzr_pinyin.dict.yaml</code></span><span data-locale="ja" hidden>全拼辞書の入口。<code>sbzr.chrome.extension/dicts/sbzr_pinyin.dict.yaml</code> を読み込む</span></li>
+        <li><code>jaroomaji.dict.yaml</code> — <span data-locale="zh">日文词库</span><span data-locale="en" hidden>Japanese dictionary</span><span data-locale="ja" hidden>日本語辞書</span></li>
+        <li><code>easy_en.dict.yaml</code> — <span data-locale="zh">英文词库</span><span data-locale="en" hidden>English dictionary</span><span data-locale="ja" hidden>英語辞書</span></li>
+      </ul>
+
+      <h3><span data-locale="zh">模型文件（GGUF）和得分器</span><span data-locale="en" hidden>Model files (GGUF) and scorers</span><span data-locale="ja" hidden>モデルファイル（GGUF）と採点器</span></h3>
+      <ul>
+        <li><code>sbzr-nova-local/gpt2.gguf</code> — <span data-locale="zh">Nova v1 权重</span><span data-locale="en" hidden>Nova v1 weights</span><span data-locale="ja" hidden>Nova v1 の重み</span></li>
+        <li><code>sbzr-japanese-local/model.gguf</code> — <span data-locale="zh">Zenzai v3.2 权重；Small 和 XSmall 使用相同的安装文件名</span><span data-locale="en" hidden>Zenzai v3.2 weights; Small and XSmall use the same installed filename</span><span data-locale="ja" hidden>Zenzai v3.2 の重み。Small と XSmall の導入先ファイル名は同じ</span></li>
+      </ul>
+      <p class="spec-note"><span data-locale="zh">两个模型的原生库都与各自的 GGUF 文件在同一子目录。Nova 的库名以 <code>sbzr_nova_native-</code> 开头，Zenzai 以 <code>sbzr_japanese_native-</code> 开头；各自的 <code>runtime.txt</code> 记录实际库文件名及前端运行库路径。原生库不能跨平台通用，也须匹配前端的 Lua ABI。</span><span data-locale="en" hidden>Each model’s native library sits beside its GGUF file. Nova’s library name starts with <code>sbzr_nova_native-</code>, Zenzai’s with <code>sbzr_japanese_native-</code>. Each <code>runtime.txt</code> records the actual library filename and the frontend runtime library path. Native libraries are platform-specific and must match the frontend’s Lua ABI.</span><span data-locale="ja" hidden>各モデルのネイティブライブラリは GGUF と同じサブディレクトリに入ります。名前の先頭は Nova が <code>sbzr_nova_native-</code>、Zenzai が <code>sbzr_japanese_native-</code> です。各 <code>runtime.txt</code> には実際のファイル名とフロントエンド側のランタイムライブラリのパスが記録されます。ネイティブライブラリはプラットフォームごとに異なり、フロントエンドの Lua ABI とも一致する必要があります。</span></p>
+
+      <h3><span data-locale="zh">Lua 脚本和辅助文件</span><span data-locale="en" hidden>Lua scripts and support files</span><span data-locale="ja" hidden>Lua スクリプトとサポートファイル</span></h3>
+      <ul>
+        <li><code>rime.lua</code> — <span data-locale="zh">项目的 Lua 组件注册入口</span><span data-locale="en" hidden>Project Lua registration entry point</span><span data-locale="ja" hidden>プロジェクトの Lua 登録ファイル</span></li>
+        <li><code>lua/</code> — <span data-locale="zh">Lua 模块目录，例如 <code>lua/sbxlm/</code></span><span data-locale="en" hidden>Lua modules, including those under <code>lua/sbxlm/</code></span><span data-locale="ja" hidden>Lua モジュールのディレクトリ。例：<code>lua/sbxlm/</code></span></li>
+      </ul>
+    </section>
+
+    <section id="platforms" class="guide-section spec-section" aria-labelledby="platforms-title">
+      <h2 id="platforms-title"><span data-locale="zh">按前端安装模型</span><span data-locale="en" hidden>Model setup by frontend</span><span data-locale="ja" hidden>フロントエンド別のモデル導入</span></h2>
+      <dl class="spec-table">
+        <div><dt>Linux · Fcitx5 / IBus</dt><dd><span data-locale="zh">通用安装器可安装两个模型。指定 <code>--frontend fcitx5</code> 或 <code>--frontend ibus</code>，不加 <code>--skip-model</code>。</span><span data-locale="en" hidden>The generic installer can install either model. Select <code>--frontend fcitx5</code> or <code>--frontend ibus</code> and omit <code>--skip-model</code>.</span><span data-locale="ja" hidden>共通インストーラーは両モデルに対応します。<code>--frontend fcitx5</code> または <code>--frontend ibus</code> を指定し、<code>--skip-model</code> を外します。</span></dd></div>
+        <div><dt>macOS · Fcitx5</dt><dd><span data-locale="zh">通用安装器可安装两个模型。指定 <code>--frontend fcitx5</code>，不加 <code>--skip-model</code>。</span><span data-locale="en" hidden>The generic installer can install either model. Use <code>--frontend fcitx5</code> and omit <code>--skip-model</code>.</span><span data-locale="ja" hidden>共通インストーラーは両モデルに対応します。<code>--frontend fcitx5</code> を指定し、<code>--skip-model</code> を外します。</span></dd></div>
+        <div><dt>macOS · Squirrel</dt><dd><span data-locale="zh">先用 <code>--frontend squirrel --skip-model</code> 安装方案。Nova 可单独安装：<code>python3 scripts/install-nova-model.py --frontend squirrel --no-reload</code>。Zenzai 的 macOS 安装器仅支持 Fcitx5，不能用于鼠须管。</span><span data-locale="en" hidden>Install schemas with <code>--frontend squirrel --skip-model</code>. For Nova, run <code>python3 scripts/install-nova-model.py --frontend squirrel --no-reload</code> separately. The macOS Zenzai installer supports Fcitx5 only, not Squirrel.</span><span data-locale="ja" hidden>入力方式は <code>--frontend squirrel --skip-model</code> で導入します。Nova は別途 <code>python3 scripts/install-nova-model.py --frontend squirrel --no-reload</code> で導入できます。macOS の Zenzai インストーラーは Fcitx5 専用で、Squirrel には対応しません。</span></dd></div>
+        <div><dt>Windows · Weasel</dt><dd><span data-locale="zh">通用安装器请加 <code>--frontend weasel --skip-model</code>。模型另见 <a href="./specifications.html#windows">x64 PowerShell 安装与兼容性说明</a>；预检通过不等于模型可用。</span><span data-locale="en" hidden>Use <code>--frontend weasel --skip-model</code> with the generic installer. For optional models, see the separate <a href="./specifications.html#windows">x64 PowerShell instructions and compatibility limits</a>. A passing preflight does not prove the model works.</span><span data-locale="ja" hidden>共通インストーラーでは <code>--frontend weasel --skip-model</code> を付けます。モデルは別途 <a href="./specifications.html#windows">x64 向け PowerShell 手順と互換性の注意事項</a>を参照してください。事前確認に通っても動作保証にはなりません。</span></dd></div>
+      </dl>
+      <p class="spec-note"><span data-locale="zh">单独运行日语脚本 <code>scripts/install-japanese-gpt2.py</code> 时，请用 <code>--rime-dir</code> 指向实际的 Rime 用户目录。安装完从前端重新部署；原生库能否加载，要用实际前端试打确认。</span><span data-locale="en" hidden>If you run <code>scripts/install-japanese-gpt2.py</code> directly, pass <code>--rime-dir</code> with your actual Rime user directory. Redeploy after installing, then test in your frontend to confirm that the native library loads.</span><span data-locale="ja" hidden><code>scripts/install-japanese-gpt2.py</code> を単独で実行する場合は、<code>--rime-dir</code> に実際の Rime ユーザーディレクトリを指定します。導入後は再デプロイし、実際のフロントエンドで入力してライブラリの動作を確認してください。</span></p>
+    </section>
+
+    <section id="model-runtime" class="guide-section spec-section" aria-labelledby="model-runtime-title">
+      <h2 id="model-runtime-title"><span data-locale="zh">模型如何运行：候选打分流程</span><span data-locale="en" hidden>How models score candidates: the pipeline</span><span data-locale="ja" hidden>モデルの実行方法：候補採点のパイプライン</span></h2>
+      <p class="guide-muted"><span data-locale="zh">当你输入并停在候选窗时，Rime 会经历这样的流程：</span><span data-locale="en" hidden>When you type and stop at the candidate menu, Rime follows this pipeline:</span><span data-locale="ja" hidden>入力して候補メニューで止まったとき、Rime はこのパイプラインを通ります：</span></p>
+
+      <ol style="line-height: 1.8; margin-bottom: 2em;">
+        <li>
+          <strong><span data-locale="zh">词库查询</span><span data-locale="en" hidden>Dictionary lookup</span><span data-locale="ja" hidden>辞書検索</span></strong><br>
+          <span data-locale="zh">Rime 按方案的编码规则查词，例如 <code>sbzr</code> 用双拼加笔画，<code>jaroomaji</code> 用罗马字。候选先按 Rime 的常规规则排序，包括词库权重和用户学习。这一步<strong>不需要模型</strong>。</span><span data-locale="en" hidden>Rime looks up entries according to the schema’s rules: double pinyin with stroke codes for <code>sbzr</code>, or romaji for <code>jaroomaji</code>. Rime ranks the results using its usual rules, including dictionary weights and user learning. This step <strong>needs no model</strong>.</span><span data-locale="ja" hidden>Rime は方式のルールで辞書を検索します。<code>sbzr</code> は双拼と筆画コード、<code>jaroomaji</code> はローマ字です。候補は辞書の重みやユーザー学習を含む Rime の通常のルールで並びます。この処理に<strong>モデルは不要</strong>です。</span>
+        </li>
+
+        <li>
+          <strong><span data-locale="zh">（可选）模型得分</span><span data-locale="en" hidden>(Optional) Model scoring</span><span data-locale="ja" hidden>（オプション）モデル採点</span></strong><br>
+          <span data-locale="zh">中文 Nova 和日文 Zenzai 都在本机评分。日文评分收到已上屏日文、当前读音和候选；中文评分收到最近已上屏中文、当前编码和候选。确认一个中文候选后，接入会更新短期上下文，供下一次候选评分使用；输入不会发送到模型服务。</span><span data-locale="en" hidden>Model interfaces differ. Japanese Zenzai receives committed Japanese context, the current reading, and candidates. Chinese Nova receives recent committed Chinese, the current code, and candidates. Each confirmed Chinese candidate updates a short local context for the next ranking. Inference runs locally; typing is not sent to a model service.</span><span data-locale="ja" hidden>中文 Nova と日本語 Zenzai はどちらも端末上で候補を採点します。日本語は確定済み日本語、現在の読み、候補を受け取り、中国語は最近確定した中国語、現在のコード、候補を受け取ります。中国語では候補を確定するたび短期文脈を更新し、次の候補表示で利用します。入力をモデルサービスへ送信しません。</span>
+          <ul style="margin-top: 0.5em;">
+            <li><span data-locale="zh"><strong>中文：</strong>双拼和全拼共用 Nova；它只调整 Rime 为当前编码返回的候选，不生成缺失词条。全拼不搜索额外组句切分。确认一个词后，接入会记入最近前文，下一段编码的候选会按“前文 + 候选”评分。没有近期前文时最多比较 12 个完整编码候选；有前文时最多 4 个，并使用约 12 个汉字以内的近期上下文。长期个人词频由独立学习机制处理。</span><span data-locale="en" hidden><strong>Chinese:</strong> Double and full pinyin share Nova. It only reorders candidates Rime returned for the current code and does not generate missing entries; full pinyin does not search extra sentence segmentations. Each confirmed word updates recent context for the next candidate ranking. Without recent context it compares up to twelve full-code candidates; with context it caps at four and uses about twelve recent Han characters. Long-term personal word frequency is learned separately.</span><span data-locale="ja" hidden><strong>中国語：</strong>双拼と全拼は同じ Nova を使います。Rime が現在のコードに対して返す候補だけを並べ替え、辞書にない語は生成しません。全拼は追加の文分割候補を検索しません。確定した語を最近の文脈に追加し、次の候補を採点します。最近の文脈がない場合は全コード候補を最大12件、文脈がある場合は最大4件を、最近の漢字約12字とともに順位付けします。長期的な個人頻度学習は別の仕組みです。</span></li>
+            <li><span data-locale="zh"><strong>日文</strong>：Zenzai は既に上屏された日文に基づいて同音語を選択します。例えば「川にかかる」の後に「はし」と入力した場合、文脈から「橋」を選ぶ可能性が高くなります。</span><span data-locale="en" hidden><strong>Japanese:</strong> Zenzai uses committed Japanese text to pick homophones. For example, after typing "川にかかる", typing "はし" is more likely to suggest 橋 than other readings.</span><span data-locale="ja" hidden><strong>日本語：</strong>Zenzai が確定済みの日本語を見て同音語を選択。例えば「川にかかる」の後に「はし」と入力すれば、「橋」を選ぶ可能性が高い。</span></li>
+          </ul>
+        </li>
+
+        <li>
+          <strong><span data-locale="zh">候选显示</span><span data-locale="en" hidden>Candidate display</span><span data-locale="ja" hidden>候補表示</span></strong><br>
+          <span data-locale="zh">Rime 显示最终排序。按方案配置的选词键确认候选，例如用空格确认首选。</span><span data-locale="en" hidden>Rime displays the final ranking. Commit a candidate with the schema’s selection keys, such as Space for the first candidate.</span><span data-locale="ja" hidden>Rime が最終順位を表示します。先頭候補に対するスペースキーなど、入力方式の選択キーで候補を確定します。</span>
+        </li>
+      </ol>
+
+      <p class="spec-note">
+        <strong><span data-locale="zh">重要限制：</span><span data-locale="en" hidden>Important limitation:</span><span data-locale="ja" hidden>重要な制限：</span></strong><br>
+        <span data-locale="zh">模型只对现有候选重排，不会生成词库没有的词，也不会替你补写句子。</span><span data-locale="en" hidden>The models only rerank existing candidates. They do not invent missing dictionary entries or complete your sentences.</span><span data-locale="ja" hidden>モデルは既存の候補を並べ替えるだけで、辞書にない語を作ったり、文の続きを書いたりはしません。</span>
+      </p>
+    </section>
+
+    <section id="context-examples" class="guide-section spec-section" aria-labelledby="context-examples-title">
+      <h2 id="context-examples-title"><span data-locale="zh">中文前文如何改变后续选词</span><span data-locale="en" hidden>How Chinese context changes later choices</span><span data-locale="ja" hidden>中国語の文脈で後続候補がどう変わるか</span></h2>
+      <p class="guide-muted"><span data-locale="zh">每组先输入并确认前文，再用同一码输入候选。Nova 开启时，前文参与后续排序；关闭时，隔离基线把“失业”排在首位。</span><span data-locale="en" hidden>Type and commit the prefix, then type the same code. With Nova on, context changes the next ranking; the isolated baseline put 失业 first.</span><span data-locale="ja" hidden>前文を入力・確定してから同じコードを入力します。Nova 有効時は文脈が後続順位に反映され、基準では「失业」が第一候補でした。</span></p>
+      <dl class="spec-table"><div><dt>她毕业后开始自己的 → siye</dt><dd>失业 → <strong>事业</strong></dd></div><div><dt>登上山顶可以开阔 → siye</dt><dd>失业 → <strong>视野</strong></dd></div></dl>
+      <p class="spec-note"><span data-locale="zh">两组隔离回放各重复 6 次，Nova 开启时目标均 6/6 首选。模型不改词库权重，只重排当前候选；词库没有的词也不会凭空出现。当前保留最近约 12 个汉字；有前文时最多重排 4 个候选，否则最多比较 12 个。本轮 Debian i5-1155G7 回放的候选键延迟 P95 约 36 ms，约 8.5% 键超过 20 ms；首次加载更慢，图形界面和其他设备需单独验收。</span><span data-locale="en" hidden>Both examples were replayed six times in isolation; Nova selected the target 6/6 times. It reorders current candidates without changing dictionary weights and cannot add missing words. It keeps about twelve recent Han characters and compares up to four candidates when context exists, otherwise up to twelve. This Debian i5-1155G7 run measured about 36 ms key-latency P95, with about 8.5% of keys over 20 ms; first loading was slower.</span><span data-locale="ja" hidden>両例を隔離環境で各6回再生し、Nova 有効時は目標が6/6回第一候補でした。辞書の重みは変更せず、現在の候補を並べ替えます。最近約12漢字を保持し、文脈がある場合は最大4候補、ない場合は最大12候補を比較します。</span></p>
+    </section>
+
+    <section id="japanese-only" class="guide-section spec-section" aria-labelledby="japanese-only-title">
+      <h2 id="japanese-only-title"><span data-locale="zh">场景一：只要日语</span><span data-locale="en" hidden>Scenario 1: Japanese only</span><span data-locale="ja" hidden>ケース1：日本語のみ</span></h2>
+      <p class="guide-muted"><span data-locale="zh"><code>--language japanese</code> 只把 <code>jaroomaji</code> 加入菜单。会安装所需的 <code>easy_en</code> 静态依赖，但不会把英文方案加入菜单。Zenzai 可按前端选装。</span><span data-locale="en" hidden><code>--language japanese</code> adds only <code>jaroomaji</code> to the menu. It installs the required <code>easy_en</code> dependency files without adding the English schema to the menu. Zenzai is optional and frontend-dependent.</span><span data-locale="ja" hidden><code>--language japanese</code> は <code>jaroomaji</code> だけをメニューに追加します。依存する <code>easy_en</code> の静的ファイルは導入しますが、英語の入力方式はメニューに追加しません。Zenzai は対応フロントエンドでのみ任意で導入できます。</span></p>
+
+      <h3><span data-locale="zh">安装命令</span><span data-locale="en" hidden>Installation command</span><span data-locale="ja" hidden>導入コマンド</span></h3>
+      <p class="setup-command">
+        <code>git clone https://github.com/iamcheyan/rime.git</code><br>
+        <code>cd rime</code><br>
+        <code>python3 scripts/install-rime.py --frontend fcitx5 --language japanese --skip-model</code>
+      </p>
+      <p><span data-locale="zh">从前端重新部署，再按 <kbd>F4</kbd> 选「日语」。若已安装 Zenzai，在此方案用 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> 开关。比如先确认「川にかかる」，再输入 <code>hashi</code>，比较「橋」的排序。</span><span data-locale="en" hidden>Redeploy in your frontend, then press <kbd>F4</kbd> and choose 日语 (Japanese). If Zenzai is installed, toggle it here with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>. Try committing 川にかかる, then typing <code>hashi</code> and comparing the rank of 橋.</span><span data-locale="ja" hidden>フロントエンドで再デプロイし、<kbd>F4</kbd> から「日语」（日本語）を選びます。Zenzai を導入済みなら、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> で切り替えます。「川にかかる」を確定してから <code>hashi</code> と入力し、「橋」の順位を比べてください。</span></p>
+    </section>
+
+    <section id="chinese-only" class="guide-section spec-section" aria-labelledby="chinese-only-title">
+      <h2 id="chinese-only-title"><span data-locale="zh">场景二：只要中文</span><span data-locale="en" hidden>Scenario 2: Chinese only</span><span data-locale="ja" hidden>ケース2：中国語のみ</span></h2>
+      <p class="guide-muted"><span data-locale="zh"><code>--language chinese</code> 把双拼 <code>sbzr</code> 与全拼 <code>sbzr_pinyin</code> 加入菜单，不添加混输、日语或英文。Nova 可选，双拼和全拼都会使用，但全拼只重排覆盖整段输入的候选。</span><span data-locale="en" hidden><code>--language chinese</code> adds double pinyin (<code>sbzr</code>) and full pinyin (<code>sbzr_pinyin</code>) to the menu, not mixed mode, Japanese, or English. Nova is optional and serves both Chinese schemas; full pinyin only reranks candidates covering the whole input.</span><span data-locale="ja" hidden><code>--language chinese</code> は双拼 <code>sbzr</code> と全拼 <code>sbzr_pinyin</code> をメニューに追加します。混輸・日本語・英語は追加しません。Nova は任意で、双拼と全拼の両方で使えます。全拼は入力全体を覆う候補だけを並べ替えます。</span></p>
+
+      <h3><span data-locale="zh">安装命令</span><span data-locale="en" hidden>Installation command</span><span data-locale="ja" hidden>導入コマンド</span></h3>
+      <p class="setup-command">
+        <code>git clone https://github.com/iamcheyan/rime.git</code><br>
+        <code>cd rime</code><br>
+        <code>python3 scripts/install-rime.py --frontend fcitx5 --language chinese --skip-model</code>
+      </p>
+      <p><span data-locale="zh">重新部署后按 <kbd>F4</kbd> 选「双拼」或「全拼」，用 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> 互相切换。若已安装 Nova，在双拼或全拼中按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F8</kbd> 开关，可用<a href="#context-examples">上面的前文示例</a>试打。</span><span data-locale="en" hidden>After redeploying, press <kbd>F4</kbd> and choose 双拼 (double pinyin) or 全拼 (full pinyin). Switch between them with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>. If you installed Nova, toggle it in either Chinese schema with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F8</kbd> and try the <a href="#context-examples">context examples above</a>.</span><span data-locale="ja" hidden>再デプロイしてから <kbd>F4</kbd> で「双拼」か「全拼」を選び、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> で切り替えます。Nova を導入済みなら双拼・全拼のどちらでも <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F8</kbd> で切り替え、<a href="#context-examples">上の文脈例</a>を試せます。</span></p>
+    </section>
+
+    <section id="no-models" class="guide-section spec-section" aria-labelledby="no-models-title">
+      <h2 id="no-models-title"><span data-locale="zh">场景三：只装方案和词库</span><span data-locale="en" hidden>Scenario 3: Install schemas without models</span><span data-locale="ja" hidden>ケース3：モデルなしで入力方式を導入</span></h2>
+      <p class="guide-muted"><span data-locale="zh"><code>--language all --skip-model</code> 安装全部五个方案（含混输）和词库，不下载模型或编译原生评分库。Rime 的常规排序和用户学习仍可使用，只是没有模型推理及其额外延迟。</span><span data-locale="en" hidden><code>--language all --skip-model</code> installs all five schemas (including mixed mode) and their dictionaries without downloading models or building native scoring libraries. Rime’s normal ranking and user learning still work, without the extra latency of model inference.</span><span data-locale="ja" hidden><code>--language all --skip-model</code> は混輸を含む5つの入力方式と辞書を導入します。モデルのダウンロードもネイティブライブラリのビルドも行いません。Rime の通常の順位付けやユーザー学習はそのまま使え、モデル推論による追加の遅延はありません。</span></p>
+
+      <h3><span data-locale="zh">安装命令</span><span data-locale="en" hidden>Installation command</span><span data-locale="ja" hidden>導入コマンド</span></h3>
+      <p class="setup-command">
+        <code>git clone https://github.com/iamcheyan/rime.git</code><br>
+        <code>cd rime</code><br>
+        <code>python3 scripts/install-rime.py --frontend fcitx5 --language all --skip-model</code>
+      </p>
+      <p><span data-locale="zh">以上三个命令均以 Fcitx5 为例。其他前端的命令和重新部署步骤见<a href="./usage.html">安装与用法</a>。</span><span data-locale="en" hidden>These three examples use Fcitx5. See <a href="./usage.html#quick-start">Setup &amp; usage</a> for other frontend commands and redeployment steps.</span><span data-locale="ja" hidden>上の3例は Fcitx5 向けです。ほかのフロントエンドのコマンドと再デプロイの手順は<a href="./usage.html#quick-start-ja">導入と使い方</a>を参照してください。</span></p>
+    </section>
+
+    <section class="guide-section spec-sources" aria-labelledby="sources-title">
+      <h2 id="sources-title"><span data-locale="zh">更多资料</span><span data-locale="en" hidden>More information</span><span data-locale="ja" hidden>詳しい情報</span></h2>
+      <ul>
+        <li><a href="https://github.com/iamcheyan/rime/blob/main/README.md" target="_blank" rel="noopener noreferrer"><span data-locale="zh">项目 README ↗</span><span data-locale="en" hidden>Project README ↗</span><span data-locale="ja" hidden>プロジェクト README ↗</span></a></li>
+        <li><a href="./specifications.html"><span data-locale="zh">模型规格 ↗</span><span data-locale="en" hidden>Model specifications ↗</span><span data-locale="ja" hidden>モデル仕様 ↗</span></a></li>
+        <li><a href="https://github.com/iamcheyan/rime/blob/main/scripts/install-rime.py" target="_blank" rel="noopener noreferrer"><span data-locale="zh">安装脚本源代码 ↗</span><span data-locale="en" hidden>Installer script (source) ↗</span><span data-locale="ja" hidden>インストーラースクリプト（ソースコード） ↗</span></a></li>
+      </ul>
+    </section>
+
+  </main>
+</body>
+</html>

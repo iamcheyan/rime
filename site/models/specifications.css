@@ -1,0 +1,36 @@
+/* Technical model cards: facts first, provenance close to each claim. */
+.model-specs { max-width: 850px; }
+.spec-section > .index { margin-bottom: .3rem; }
+.spec-section > h2 { margin-bottom: .65rem; font: 650 clamp(1.55rem, 3.7vw, 2.1rem)/1.3 var(--serif); }
+.spec-table { display: grid; margin: 1rem 0 0; border-top: 1px solid var(--line); }
+.spec-table > div { display: grid; grid-template-columns: minmax(9rem, .38fr) minmax(0, 1fr); gap: .75rem 1.1rem; padding: .62rem .15rem; border-bottom: 1px solid var(--line); }
+.spec-table dt { color: var(--quiet); font-size: .82rem; }
+.spec-table dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: .9rem; }
+.spec-table code { font-size: .82em; }
+.spec-table .hash { overflow-wrap: anywhere; word-break: break-all; }
+.spec-links { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+.spec-links .button { min-height: 44px; }
+.spec-note { margin-top: .85rem; padding: .65rem .8rem; border-inline-start: 2px solid var(--grid); background: var(--sheet); color: var(--quiet); font-size: .82rem; line-height: 1.7; overflow-wrap: anywhere; }
+.zenz-variants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.15rem; }
+.zenz-variant { min-width: 0; padding: .9rem 1rem 1rem; border: 1px solid var(--line); background: var(--sheet); }
+.zenz-variant h3 { margin: .3rem 0 .45rem; font: 650 1.25rem/1.4 var(--serif); }
+.zenz-variant .index { color: var(--quiet); font-size: .68rem; }
+.zenz-variant .spec-table { margin-top: .6rem; border-top-color: var(--grid); }
+.zenz-variant .spec-table > div { grid-template-columns: minmax(0, 1fr); gap: .05rem; padding-block: .48rem; }
+.zenz-variant .spec-table dd { font-size: .83rem; }
+.zenz-variant > .button { display: inline-flex; margin-top: .9rem; }
+.spec-sources ul { padding-inline-start: 1.25rem; }
+.spec-sources li + li { margin-top: .3rem; }
+.spec-sources a { overflow-wrap: anywhere; }
+.model-spec-action { margin-top: 1rem; }
+.windows-setup h3 { margin: 1.25rem 0 .35rem; font: 650 1.1rem/1.4 var(--serif); }
+.windows-setup .setup-command { margin: .65rem 0; padding: .65rem .8rem; border-inline-start: 2px solid var(--grid); background: var(--sheet); overflow-wrap: anywhere; line-height: 1.9; }
+.windows-setup ul { padding-inline-start: 1.25rem; }
+.windows-setup li + li { margin-top: .45rem; }
+@media (max-width: 600px) {
+  .zenz-variants { grid-template-columns: 1fr; }
+  .spec-table > div { grid-template-columns: minmax(7rem, .34fr) minmax(0, 1fr); gap: .45rem .75rem; }
+}
+@media (max-width: 390px) {
+  .spec-table > div { grid-template-columns: 1fr; gap: .05rem; }
+}

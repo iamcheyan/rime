@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="三语织最终方案安装与使用说明：中文双拼/全拼切换、三语混输、日语罗马字、英文输入，以及 Nova 与 Zenzai 离线模型。">
+  <meta name="theme-color" content="#fafafa">
+  <link rel="canonical" href="https://rime.iamcheyan.com/models/usage.html">
+  <link rel="icon" href="../mark.svg?v=7" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css?v=14">
+  <link rel="stylesheet" href="./guide.css?v=14">
+  <link rel="stylesheet" href="./specifications.css?v=4">
+  <script src="../custom-scrollbars.js?v=1" defer></script>
+  <script src="../nav.js?v=3" defer></script>
+  <script type="module" src="./specifications.js?v=1"></script>
+  <title>安装与用法 · 三语织</title>
+</head>
+<body id="top" data-title-zh="安装与用法 · 三语织" data-title-en="Setup and usage · Triweave" data-title-ja="導入と使い方 · 三語織" data-desc-zh="三语织五方案安装与用法：双拼、全拼、混输、日语、英文。" data-desc-en="Install and use Triweave: double pinyin, full pinyin, mixed input, Japanese, and English." data-desc-ja="三語織の五方式（双拼・全拼・混輸・日本語・英語）の導入と使い方。">
+  <a class="skip" href="#main"><span data-locale="zh">跳到正文</span><span data-locale="en" hidden>Skip to content</span><span data-locale="ja" hidden>本文へ移動</span></a>
+  <header class="shell header site-header">
+    <a class="brand" href="../"><img src="../mark.svg?v=7" alt="" width="34" height="34"><span class="brand-name">三语织</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="菜单">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="站点导航">
+      <a href="../"><span data-locale="zh">首页</span><span data-locale="en" hidden>Home</span><span data-locale="ja" hidden>ホーム</span></a>
+      <a href="./chinese.html"><span data-locale="zh">中文</span><span data-locale="en" hidden>Chinese</span><span data-locale="ja" hidden>中国語</span></a>
+      <a href="./japanese.html"><span data-locale="zh">日语</span><span data-locale="en" hidden>Japanese</span><span data-locale="ja" hidden>日本語</span></a>
+      <a href="./how-it-works.html"><span data-locale="zh">工作原理</span><span data-locale="en" hidden>How it works</span><span data-locale="ja" hidden>仕組み</span></a>
+      <a href="./usage.html" aria-current="page"><span data-locale="zh">安装与用法</span><span data-locale="en" hidden>Setup & usage</span><span data-locale="ja" hidden>導入と使い方</span></a>
+      <a href="./specifications.html"><span data-locale="zh">模型规格</span><span data-locale="en" hidden>Specifications</span><span data-locale="ja" hidden>仕様</span></a>
+      <a href="./model-science.html"><span data-locale="zh">模型科普</span><span data-locale="en" hidden>Model science</span><span data-locale="ja" hidden>モデル科学</span></a>
+      <a href="./testing.html"><span data-locale="zh">交互测试</span><span data-locale="en" hidden>Interactive test</span><span data-locale="ja" hidden>対話テスト</span></a>
+    </nav>
+    <div class="header-tools" hidden>
+      <div class="language-picker" id="language" role="group" aria-label="网站语言">
+        <button class="lang-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z"/></svg>
+          <span class="lang-code">ZH</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-menu">
+          <button class="control" type="button" data-language="zh" aria-pressed="true" lang="zh-CN">中文</button>
+          <button class="control" type="button" data-language="ja" aria-pressed="false" lang="ja">日本語</button>
+          <button class="control" type="button" data-language="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+        </div>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色模式">
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.6 8.6 0 0 1 8.5 4 8.6 8.6 0 1 0 20 15.5Z"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="guide shell model-specs" id="main">
+    <header class="guide-lead">
+      <p class="index"><span data-locale="zh">指南 / 安装与日常使用</span><span data-locale="en" hidden>Guide / Setup and everyday use</span><span data-locale="ja" hidden>ガイド / 導入と日常の使い方</span></p>
+      <h1><span data-locale="zh">安装与用法</span><span data-locale="en" hidden>Setup &amp; usage</span><span data-locale="ja" hidden>導入と使い方</span></h1>
+      <p class="guide-muted" data-locale="zh">三语织提供双拼、全拼、混输、日语和英文五个方案。中文双拼与全拼共享词条来源，可用 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> 互相切换。混输是独立方案，使用双拼编码、日语罗马字和英文，不包含全拼。旧的 <code>sbzz</code> 已移除。</p>
+      <p class="guide-muted" data-locale="en" hidden>The quick start is in English. The detailed guide below it is available in Simplified Chinese only.</p>
+      <p class="guide-muted" data-locale="ja" hidden>以下のクイックスタートは日本語です。その下の詳しい使い方は簡体字中国語のみです。</p>
+    </header>
+
+    <section id="quick-start" class="guide-section spec-section" aria-labelledby="quick-start-title" data-locale="en" lang="en" hidden>
+      <h2 id="quick-start-title">Quick start</h2>
+      <ol class="guide-setup">
+        <li>Install Git, Python 3, and a Rime frontend with Lua support: Fcitx5 with Rime or IBus with Rime on Linux, Fcitx5 with Rime or Squirrel on macOS, or Weasel on Windows.</li>
+        <li>Run these commands from a regular folder, not from your Rime user directory. The last line is an example for Fcitx5 on Linux or macOS:</li>
+      </ol>
+      <p class="setup-command"><code>git clone https://github.com/iamcheyan/rime.git</code><br><code>cd rime</code><br><code>python3 scripts/install-rime.py --frontend fcitx5 --language all --skip-model</code></p>
+      <p>Use <code>--frontend ibus</code> for Linux IBus or <code>--frontend squirrel</code> for macOS Squirrel. On Windows, use <code>py -3 scripts/install-rime.py --frontend weasel --language all --skip-model</code>. Replace <code>all</code> with <code>chinese</code> for double and full pinyin, <code>japanese</code> for Japanese, or <code>english</code> for English. Only <code>all</code> adds mixed mode to the menu. Use <code>--dry-run</code> to check the plan without changing files, or <code>--rime-dir PATH</code> if your frontend uses a custom directory.</p>
+      <p>Redeploy from your frontend, then open Rime’s schema menu with <kbd>F4</kbd> (or your configured shortcut). Try <code>siye</code> in 双拼 (double pinyin), <code>nihao</code> in 全拼 (full pinyin), or <code>konnichiha</code> in 日语 (Japanese). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> switches between the two Chinese schemas. 混输 (mixed) uses double-pinyin codes, Japanese romaji and English; matching candidates can overlap.</p>
+      <p>Models are optional: Nova reranks in both Chinese schemas (<code>sbzr</code> and <code>sbzr_pinyin</code>), but full pinyin only reorders candidate groups covering the whole input; Zenzai reranks <code>jaroomaji</code> (Japanese). See <a href="./how-it-works.html#platforms">model setup by frontend</a> or the separate <a href="./specifications.html#windows">Windows PowerShell instructions</a>.</p>
+    </section>
+
+    <section id="quick-start-ja" class="guide-section spec-section" aria-labelledby="quick-start-title-ja" data-locale="ja" lang="ja" hidden>
+      <h2 id="quick-start-title-ja">クイックスタート</h2>
+      <ol class="guide-setup">
+        <li>Git、Python 3、Lua が使える Rime フロントエンドを導入します。Linux は Fcitx5 または IBus（それぞれ Rime 対応版）、macOS は Fcitx5（Rime 対応版）または Squirrel（鼠須管）、Windows は Weasel（小狼毫）を使います。</li>
+        <li>Rime のユーザーディレクトリではなく、通常のフォルダーで次のコマンドを実行します。最後の行は Linux／macOS の Fcitx5 向けです。</li>
+      </ol>
+      <p class="setup-command"><code>git clone https://github.com/iamcheyan/rime.git</code><br><code>cd rime</code><br><code>python3 scripts/install-rime.py --frontend fcitx5 --language all --skip-model</code></p>
+      <p>Linux の IBus では <code>--frontend ibus</code>、macOS の Squirrel では <code>--frontend squirrel</code> を指定します。Windows では <code>py -3 scripts/install-rime.py --frontend weasel --language all --skip-model</code> を実行します。<code>all</code> を <code>chinese</code>（双拼と全拼）、<code>japanese</code>（日本語）、<code>english</code>（英語）に置き換えると、必要な入力方式だけを導入できます。混輸がメニューに加わるのは <code>all</code> の場合だけです。<code>--dry-run</code> で変更せずに内容を確認でき、既定以外の導入先は <code>--rime-dir PATH</code> で指定できます。</p>
+      <p>フロントエンドで再デプロイし、<kbd>F4</kbd>（または設定済みのショートカット）で方式メニューを開きます。「双拼」で <code>siye</code>、「全拼」で <code>nihao</code>、「日语」で <code>konnichiha</code> を試せます。<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> で双拼と全拼を切り替えます。「混输」は双拼コード、日本語のローマ字、英語を扱い、複数の言語の候補が同時に出ることがあります。</p>
+      <p>モデルは任意です。Nova は中国語の <code>sbzr</code>（双拼）と <code>sbzr_pinyin</code>（全拼）で候補を並べ替えます。全拼は入力全体を覆う候補だけが対象です。Zenzai は <code>jaroomaji</code>（日本語）で動作します。必要な場合は<a href="./how-it-works.html#platforms">フロントエンド別のモデル導入</a>、または<a href="./specifications.html#windows">Windows 用の PowerShell 手順</a>を参照してください。</p>
+    </section>
+
+    <div lang="zh-CN">
+    <nav class="guide-toc" aria-label="本页目录">
+      <strong>本页目录</strong>
+      <ul>
+        <li><a href="#schemas">最终方案一览</a></li>
+        <li><a href="#install">安装</a></li>
+        <li><a href="#deploy">首次部署与检查</a></li>
+        <li><a href="#switch">切换输入方式</a></li>
+        <li><a href="#double">中文双拼怎么打</a></li>
+        <li><a href="#full">中文全拼怎么打</a></li>
+        <li><a href="#models">中文与日语模型</a></li>
+        <li><a href="#ja-en">混输、日语与英文</a></li>
+        <li><a href="#migrate">从旧版本迁移</a></li>
+        <li><a href="#limits">已知限制</a></li>
+      </ul>
+    </nav>
+
+    <section id="schemas" class="guide-section spec-section" aria-labelledby="schemas-title">
+      <h2 id="schemas-title">最终方案一览</h2>
+      <p class="guide-muted">五个方案，按需安装；中文双拼与全拼共享词条来源与权重，但使用不同编码入口。</p>
+      <div class="zenz-variants">
+        <article class="zenz-variant">
+          <span class="index">SBZR</span>
+          <h3>双拼</h3>
+          <dl class="spec-table">
+            <div><dt>用途</dt><dd>自然码双拼 + 顶功笔画，字词分离</dd></div>
+            <div><dt>词库</dt><dd><code>sbzr.dict.yaml</code></dd></div>
+            <div><dt>可选模型</dt><dd>Nova v1（中文）</dd></div>
+          </dl>
+        </article>
+        <article class="zenz-variant">
+          <span class="index">SBZR_PINYIN</span>
+          <h3>全拼</h3>
+          <dl class="spec-table">
+            <div><dt>用途</dt><dd>普通全拼，共用声笔自然词条</dd></div>
+            <div><dt>词库</dt><dd><code>sbzr_pinyin.dict.yaml</code></dd></div>
+            <div><dt>可选模型</dt><dd>Nova v1（中文，含全拼）</dd></div>
+          </dl>
+        </article>
+        <article class="zenz-variant">
+          <span class="index">SBZR_MIX</span>
+          <h3>混输</h3>
+          <dl class="spec-table">
+            <div><dt>用途</dt><dd>同一方案内提供中文双拼、日语罗马字和英文候选；同一输入可匹配多种语言</dd></div>
+            <div><dt>词库</dt><dd><code>sbzr</code> + <code>jaroomaji</code> + <code>easy_en</code></dd></div>
+            <div><dt>可选模型</dt><dd>无（模型各自属于独立方案）</dd></div>
+          </dl>
+        </article>
+        <article class="zenz-variant">
+          <span class="index">JAROOMAJI</span>
+          <h3>日语</h3>
+          <dl class="spec-table">
+            <div><dt>用途</dt><dd>日语罗马字转假名／汉字</dd></div>
+            <div><dt>词库</dt><dd><code>jaroomaji.dict.yaml</code></dd></div>
+            <div><dt>可选模型</dt><dd>Zenzai v3.2（日语）</dd></div>
+          </dl>
+        </article>
+        <article class="zenz-variant">
+          <span class="index">EASY_EN</span>
+          <h3>英文</h3>
+          <dl class="spec-table">
+            <div><dt>用途</dt><dd>英文单词与词组</dd></div>
+            <div><dt>词库</dt><dd><code>easy_en.dict.yaml</code></dd></div>
+            <div><dt>可选模型</dt><dd>无</dd></div>
+          </dl>
+        </article>
+      </div>
+      <p class="spec-note">四字及以上词语的缩写（首三字声母 + 末字声母）在双拼和全拼两边通用，例如 <code>xbls</code> 在两种方式下都能打出「下班路上」。模型不是打字必需项。</p>
+    </section>
+
+    <section id="install" class="guide-section spec-section" aria-labelledby="install-title">
+      <h2 id="install-title">安装</h2>
+      <p>先安装 Git、Python 3 和带 Lua 支持的 Rime 前端：Linux 用 Fcitx5 或 IBus，macOS 用鼠须管或 Fcitx5，Windows 用小狼毫。用 <code>git clone https://github.com/iamcheyan/rime.git</code> 获取输入法仓库，然后 <code>cd rime</code>。安装器会添加所选方案和所需的静态依赖；已有其他方案、设置和用户词库不会被清除。</p>
+      <h3>按语言选择</h3>
+      <p class="setup-command">
+        <code># 只要中文：同时安装双拼与全拼</code><br>
+        <code>python3 scripts/install-rime.py --frontend fcitx5 --language chinese --skip-model</code><br><br>
+        <code># 只要日语</code><br>
+        <code>python3 scripts/install-rime.py --frontend fcitx5 --language japanese --skip-model</code><br><br>
+        <code># 只要英文</code><br>
+        <code>python3 scripts/install-rime.py --frontend fcitx5 --language english --skip-model</code><br><br>
+        <code># 三语全部（五个方案，含混输）</code><br>
+        <code>python3 scripts/install-rime.py --frontend fcitx5 --language all --skip-model</code>
+      </p>
+      <p>以上以 Fcitx5 为例，只装方案与词库。Linux 的 IBus 改用 <code>--frontend ibus</code>，macOS 鼠须管改用 <code>--frontend squirrel</code>。Windows 用 <code>py -3 scripts/install-rime.py --frontend weasel --language all --skip-model</code>，也可改为单个语言选项。单语言安装可能带上依赖文件，不会因此把其他语言方案加入菜单。</p>
+      <h3>常用选项</h3>
+      <dl class="spec-table">
+        <div><dt><code>--frontend fcitx5|ibus|squirrel|weasel</code></dt><dd>指定前端，决定<a href="./how-it-works.html#file-layout">默认 Rime 用户目录</a></dd></div>
+        <div><dt><code>--rime-dir PATH</code></dt><dd>指定非默认的 Rime 用户目录</dd></div>
+        <div><dt><code>--skip-model</code></dt><dd>只装方案与词库，不下载、不编译模型</dd></div>
+        <div><dt><code>--no-deploy</code></dt><dd>只写文件，部署留给你手动执行</dd></div>
+        <div><dt><code>--dry-run</code></dt><dd>只打印计划，不写入任何文件</dd></div>
+      </dl>
+      <p class="spec-note">Windows 小狼毫用通用安装器安装方案时请保留 <code>--skip-model</code>；如需模型，请参阅<a href="./specifications.html#windows">单独的 PowerShell 流程及兼容性限制</a>。macOS 鼠须管不能通过通用安装器安装 Zenzai，安装日语或全部方案时也请保留 <code>--skip-model</code>。</p>
+    </section>
+
+    <section id="deploy" class="guide-section spec-section" aria-labelledby="deploy-title">
+      <h2 id="deploy-title">首次部署与检查</h2>
+      <ol class="guide-setup">
+        <li>安装完成后，从所用前端的 Rime 菜单重新部署。</li>
+        <li>按 <kbd>F4</kbd> 或自定义热键打开方案菜单，确认出现所选方案；选择 <code>all</code> 才会添加「双拼」「全拼」「混输」「日语」「英文」五项。</li>
+        <li>如果安装了中文，选「双拼」并输入 <code>siye</code>，应出现「失业／视野／实业／事业」等候选；按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> 应切到「全拼」。</li>
+        <li>在全拼下输入 <code>nihao</code> 应出现「你好」；输入 <code>xbls</code> 应出现「下班路上」。</li>
+      </ol>
+      <p class="spec-note">部署成功不等于界面验收完成。请在你实际使用的电脑和输入法前端上试打几句再决定是否长期使用。</p>
+    </section>
+
+    <section id="switch" class="guide-section spec-section" aria-labelledby="switch-title">
+      <h2 id="switch-title">切换输入方式</h2>
+      <dl class="spec-table">
+        <div><dt><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></dt><dd>在「双拼」与「全拼」之间来回切换（在混输里按下则进入全拼）</dd></div>
+        <div><dt><kbd>F4</kbd>（或你配置的方案选单热键）</dt><dd>打开方案列表，选择任意方案，包括混输</dd></div>
+        <div><dt><kbd>Ctrl</kbd>+<kbd>,</kbd></dt><dd>切到中文双拼</dd></div>
+        <div><dt><kbd>Ctrl</kbd>+<kbd>.</kbd></dt><dd>切到日语</dd></div>
+      </dl>
+      <p>切换的是整个输入方案，不是把两种编码混在同一张码表里。因此全拼状态不会出现双拼码，双拼状态也不会混入整串拼音；混输是另一个独立方案，不会把两种中文编码同时塞进同一个候选窗。</p>
+    </section>
+
+    <section id="double" class="guide-section spec-section" aria-labelledby="double-title">
+      <h2 id="double-title">中文双拼怎么打</h2>
+      <p>声笔自然是自然码双拼加顶功笔画。单字先打声母与韵母两键，需要区分同音字时再补首笔、次笔。</p>
+      <div class="code-notes">
+        <div><h3>单字</h3><p>声母 + 韵母（+ 首笔、次笔）：水 <code>sv</code> → <code>svia</code>；就 <code>jqoe</code>。</p></div>
+        <div><h3>二字词</h3><p>两字各自的声母 + 韵母：关系 <code>grxi</code>。</p></div>
+        <div><h3>三字词</h3><p>前两字声母 + 末字声母、韵母：示范区 <code>sfqu</code>。</p></div>
+        <div><h3>四字及以上</h3><p>前三字声母 + 末字声母：下班路上 <code>xbls</code>。</p></div>
+      </div>
+      <p class="spec-note">声母平翘合并（<code>z</code>=z/zh，<code>c</code>=c/ch，<code>s</code>=s/sh），零声母用 <code>v</code>。笔画键位为 <code>a</code> 折、<code>e</code> 横、<code>u</code> 撇、<code>i</code> 竖、<code>o</code> 点。完整规则见仓库 <code>documents/sbzr_encoding_rules.md</code>。</p>
+    </section>
+
+    <section id="full" class="guide-section spec-section" aria-labelledby="full-title">
+      <h2 id="full-title">中文全拼怎么打</h2>
+      <p>全拼方案使用同一套词条，输入完整拼音即可。词库中的多字词保留音节分隔，输入时可以不写空格；同音歧义多时用分隔符 <code>'</code> 断音。</p>
+      <dl class="spec-table">
+        <div><dt><code>nihao</code></dt><dd>你好（连续音节）</dd></div>
+        <div><dt><code>zhongguo</code></dt><dd>中国（连续音节）</dd></div>
+        <div><dt><code>xiabanlushang</code></dt><dd>下班路上（完整拼音长词）</dd></div>
+        <div><dt><code>xbls</code></dt><dd>下班路上（与双拼共用的四字缩写）</dd></div>
+      </dl>
+      <p class="spec-note">全拼方案只覆盖词库中已有可靠注音的词条；没有可信读音的词不会被逐字猜音硬编码。四字及以上缩写仍然可用。</p>
+    </section>
+
+    <section id="models" class="guide-section spec-section" aria-labelledby="models-title">
+      <h2 id="models-title">中文与日语模型</h2>
+      <p>模型在本机重排 Rime 提供的候选，不生成新词。Nova v1 接入双拼 <code>sbzr</code> 和全拼 <code>sbzr_pinyin</code>，但全拼只重排覆盖整段输入的候选组，不会生成额外组句候选；Zenzai v3.2 只接入日语 <code>jaroomaji</code>；混输和英文不使用模型。关闭模型不影响词库查询和 Rime 的用户学习。</p>
+      <h3>安装</h3>
+      <p>Linux 的 Fcitx5／IBus 和 macOS Fcitx5 可以在安装所选方案时去掉 <code>--skip-model</code>，一并安装对应模型。已有方案、使用 macOS 鼠须管或 Windows 小狼毫的读者，请按<a href="./how-it-works.html#platforms">前端选择单独的模型安装路径</a>，不要使用其他前端的命令。</p>
+      <h3>开关</h3>
+      <dl class="spec-table">
+        <div><dt>中文 Nova（双拼／全拼）</dt><dd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F8</kbd></dd></div>
+        <div><dt>日语 Zenzai</dt><dd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd></dd></div>
+      </dl>
+      <h3>中文：靠前文改变后续候选</h3>
+      <p>确认一个中文词后，Nova 会把它记入最近的短期上下文；输入下一段编码时，用「最近前文 + 当前候选」评分。下面两组都输入 <code>siye</code>，但前文不同，首选因此不同：</p>
+      <ol class="exercise-list">
+        <li class="exercise" data-kind="pair">
+          <dl>
+            <div><dt>先输入并确认</dt><dd>她毕业后开始自己的</dd></div>
+            <div><dt>再输入 <code>siye</code></dt><dd>Nova 关：失业<br>Nova 开：<strong>事业</strong></dd></div>
+          </dl>
+        </li>
+        <li class="exercise" data-kind="pair">
+          <dl>
+            <div><dt>先输入并确认</dt><dd>登上山顶可以开阔</dd></div>
+            <div><dt>再输入 <code>siye</code></dt><dd>Nova 关：失业<br>Nova 开：<strong>视野</strong></dd></div>
+          </dl>
+        </li>
+      </ol>
+      <p class="spec-note">短期上下文最多约 12 个汉字；句末标点、关闭模型、切换方案或约 4 秒没有新的上屏会清空。没有前文时最多比较 12 个完整编码候选，有前文时最多 4 个；所以它不是“修改动态词频”，也不会把很久以前的整段文档一直带进新句。个人词频学习仍由 Rime 独立处理。</p>
+      <h3>全拼：同一前文，同样改变候选</h3>
+      <p>全拼使用同一个 Nova 和同一段短期前文。例如先输入并确认 <code>dengshangshandingkeyikaikuo</code>（登上山顶可以开阔），再输入 <code>shiye</code>：模型关闭时「事业」在前，开启时「视野」被提到首位。没有前文时，两字候选组不评分，避免普通词因模型开着而乱序。</p>
+      <p class="spec-note">全拼当前不会像双拼那样搜索额外组句切分；它只重排 Rime 已返回、覆盖整段输入的候选。若某串拼音只有一个完整候选，模型开关不会改变结果。隔离回放中，有前文的 `shiye` 目标键常见约 20–38 ms，机器负载升高时出现过 0.7–2.2 s 的尖峰；空格提交本身约 0.1–0.3 ms。模型按需映射权重，进程最大 RSS 增量约 0–15 MB，不能当作固定常驻内存承诺。</p>
+      <h3>日语：同一读音，换个前文</h3>
+      <p>先输入并确认「川にかかる」，再输入 <code>hashi</code>，Zenzai 会结合前文把「橋」排到前面；换成「食卓に並べた」再输入 <code>hashi</code>，更可能先出「箸」。</p>
+      <p class="spec-note">模型会增加按键延迟，首次加载尤其明显。以隔离回放为例，中文上下文重排的普通候选键 P95 约数十毫秒，部分按键会超过 20 ms；不同设备差异很大。手感变差时可直接关闭模型。</p>
+    </section>
+
+    <section id="ja-en" class="guide-section spec-section" aria-labelledby="ja-en-title">
+      <h2 id="ja-en-title">混输、日语与英文</h2>
+      <p><b>日语：</b>选「日语」，按罗马字输入。例如 <code>konnichiha</code> → こんにちは，<code>kawanikakaru</code> → 川にかかる。Shift 输入可强制片假名，<code>-</code> 或 <code>L</code> 可作长音符。</p>
+      <p><b>英文：</b>选「英文」，直接输入单词或词组，例如 <code>hello</code>、<code>draft</code>。英文方案不使用语言模型。</p>
+      <p><b>混输：</b><code>sbzr_mix</code> 在同一方案内用双拼词库、日语罗马字词库和英文词库匹配输入。同一串字母可能同时匹配多种语言，不能保证自动识别语言或把想要的候选排首位；日语、英文候选可看「〔日〕」「〔英〕」标记。混输不使用全拼或离线模型。若候选冲突，可从方案菜单切回对应的独立方案。</p>
+      <p>安装器只在选择 <code>--language all</code> 时把「混输」加入菜单；只选中文、日语或英文时不会加入混输。</p>
+    </section>
+
+    <section id="migrate" class="guide-section spec-section" aria-labelledby="migrate-title">
+      <h2 id="migrate-title">从旧版本迁移</h2>
+      <p>旧版本里的 <code>sbzz</code>（声笔自整）已经移除；<code>sbzr_mix</code> 保留下来并更名为「混输」。新版本不再引用 <code>sbzz</code>，但它可能还留在你的 Rime 用户目录里。</p>
+      <ol class="guide-setup">
+        <li>先备份 Rime 用户目录。</li>
+        <li>更新配置后重新部署，确认方案菜单出现本次选装的方案；若安装了全部，应出现双拼、全拼、混输、日语和英文。</li>
+        <li>若菜单仍显示 <code>sbzz</code>，检查 <code>default.custom.yaml</code> 的 <code>schema_list</code> 是否还列着它，删掉那一行。</li>
+        <li>确认不再使用后，可删除 <code>sbzz*.yaml</code> 与 <code>sbzz.*.dict.yaml</code>。不要删除 <code>sbzr_mix*</code>（它是现在的混输）、<code>*.userdb</code>、自定义短语或同步目录。</li>
+      </ol>
+      <p class="spec-note">不要为了清理旧方案而清空整个用户目录或删除用户词库。旧方案文件留着也不会被新方案加载。</p>
+    </section>
+
+    <section id="limits" class="guide-section spec-section" aria-labelledby="limits-title">
+      <h2 id="limits-title">已知限制与验收状态</h2>
+      <ul>
+        <li>隔离沙箱中已用 <code>rime_deployer</code> 编译五个方案。Debian 本机也完成了重新部署和命令行回放，验证了双拼与全拼的双向切换，以及 <code>siye</code>、<code>xbls</code>、<code>xiabanlushang</code> 和 <code>konnichiha</code> 等候选。</li>
+        <li>能编译或通过命令行回放，不等于图形界面和日常输入已验收。混输的候选质量、macOS Fcitx5、鼠须管和 Windows 小狼毫仍需在实际前端验证，模型原生库的兼容性也需单独确认。</li>
+        <li>中文上下文模型已经实现并验证选词效果，但延迟还未优化到所有设备都无感；默认可以关闭模型使用。</li>
+        <li>全拼词典由固定版本的雾凇注音生成，未覆盖的词条不会伪造读音；四字以上缩写仍可作入口。</li>
+      </ul>
+    </section>
+    </div>
+  </main>
+</body>
+</html>
