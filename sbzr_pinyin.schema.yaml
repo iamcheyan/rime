@@ -66,8 +66,13 @@ speller:
 translator:
   dictionary: sbzr_pinyin
   enable_user_dict: true
-  enable_sentence: false
+  enable_sentence: true
   enable_completion: false
+  sentence_over_completion: true
+  enable_encoder: true
+  encode_commit_history: true
+  encode_whole_phrase: true
+  max_phrase_length: 32
   user_dict: sbzr_pinyin
   db_class: tabledb
   initial_quality: 1000

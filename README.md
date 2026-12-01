@@ -53,7 +53,7 @@
 
 #### 记住自造词
 
-在 `sbzr` 或 `sbzr_pinyin` 中，分别输入并上屏词语里的单字（例如先选「分」，再选「桶」），Rime 会把最近连续上屏的汉字组合记为该方案的本地用户词。之后输入这些字的连续编码（双拼 `ffuots`、全拼 `fentong`），会优先显示「分桶」。快捷键仍可在双拼与全拼之间切换；每个方案按自己的输入编码检索。学习记录保存在 Rime 用户目录的 `sbzr_user_phrases.userdb`，不写入仓库静态词库。
+在 `sbzr` 或 `sbzr_pinyin` 中，一次上屏整段自造词，或连续上屏其中的字，都会记入该方案的本地用户词。例如一次打出「分桶」，或先上屏「分」再上屏「桶」，之后输入连续编码（双拼 `ffuots`、全拼 `fentong`）会优先显示「分桶」。全拼与双拼一样会把提交过的整词写入各自的用户词库。快捷键仍可在双拼与全拼之间切换；每个方案按自己的输入编码检索。学习记录保存在 Rime 用户目录的 `sbzr_user_phrases.userdb`，不写入仓库静态词库。
 
 ### 混输 (sbzr_mix)
 
@@ -187,7 +187,7 @@ git push origin main
 ```
 
 - 中文选项安装 `sbzr` 双拼与 `sbzr_pinyin` 全拼；日语选项安装 `jaroomaji`；英文选项安装独立的 `easy_en`；方案列表不再包含旧的 `sbzz` 或 `sbzr_mix`。
-- 中文和日文模型默认安装；`--skip-model` 只装方案和词库。Windows 的 Weasel 目前没有可用的 Zenz 原生模型安装器；在 Windows 选择日语或全部时，脚本会在写入前说明，并要求显式使用 `--skip-model`。
+- 中文和日文模型默认安装；`--skip-model` 只装方案和词库。Windows 不在本机编译：安装器把仓库里已固定的 x64 小狼毫模块（`windows/artifacts/`）连同 `libc++.dll`、`libunwind.dll` 写入用户目录，并下载对应的 GGUF 权重。需要 Lua 5.4 的 x64 小狼毫。
 - 安装前先核对要写入的 Rime 用户目录。可用 `--frontend fcitx5|ibus|squirrel|weasel` 和 `--rime-dir PATH` 指定前端和目标；`--dry-run` 只列计划，不创建目录、不下载模型或更改文件。
 - `default.custom.yaml` 若已有内容，只向 `patch.schema_list` 追加选中的方案 ID。已有其他选项、热键与方案顺序不变；默认方案不会切换。已有同名但内容不同的方案/词库文件会让安装中止，不会覆盖。
 - 不复制仓库的用户库、快捷词、自定义词、学习数据或设备同步内容。日语会带上自身所需的静态词库，以及 Rime schema 声明的英文依赖；独立 `easy_en` 方案仍只在选择英文或全部时加入菜单。

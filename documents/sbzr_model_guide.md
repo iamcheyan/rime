@@ -62,16 +62,48 @@
 - `rgnsdycivjzdkeyicjkksomy` → 如果你是第一次安装可以参考说明，关模型则首选「如果你说第一次安装可以参考说明」。
 - 与上一个版本相比：原有 12 条样本的首选正确数从 5 条降到 4 条（安装说明句回退）；另 8 条样本从 6 条增到 7 条。两批合计不变。本次样本最慢单键约 103 ms，不代表一般延迟；如感觉卡手，可先关 Nova。
 
+## 自造词怎么被记住
+
+双拼 `sbzr` 和全拼 `sbzr_pinyin` 都会记用户刚打过的词，这件事不靠 Nova 改参数。
+
+- 一次上屏一整段汉字（最多 32 个字），或连续几次上屏，都会写入本机 `sbzr_user_phrases.userdb`。下次用同一方案的连续编码可以优先看到 `〔自造词〕`。双拼和全拼各自记自己的编码，互不串码。
+- 上屏时输入框里的编码会被清掉。学习器保留的是清空前最后一串小写编码，所以整词一次上屏也能对上码。标点、英文或非汉字会打断拼接。
+- 全拼和双拼都打开了码表整句与用户词库编码（`enable_sentence`、`encode_commit_history`、`encode_whole_phrase`，最长 32 字）。词库里已有的字词可以拼成句子，选中后进入该方案自己的用户词库（双拼 `sbzr`，全拼 `sbzr_pinyin`）。
+- 这些记录只在本机用户目录，不写回仓库里的静态词表。
+
+## 两个模型各自能用到哪一步
+
+两个模型都是本地重排，不联网，不上传输入，也不把一次选择写进模型权重。词库或本轮候选里没有的字，模型补不出来。混输 `sbzr_mix` 和英文不接模型。
+
+| | 中文 Nova | 日语 Zenzai |
+|---|---|---|
+| 方案 | `sbzr`、`sbzr_pinyin` | `jaroomaji` |
+| 开关 | `Ctrl+Shift+F8` | `Ctrl+Shift+J` |
+| 已经在做的事 | 给盖住整段编码的汉字候选打分；有前文时按前文重排，标记 `〔GPT-2〕` | 给同一读音下的多个候选打分，标记 `〔Zenz〕` |
+| 前文 | 最近约 12 个汉字；句末标点、关模型、切方案或约 4 秒无输入就清空 | 最近约 96 字节；句末标点或约 4 秒无输入清空；未组字时按回车或 Esc 也清空 |
+| 组句 | 只在双拼：偶数码且至少 8 键时，按 2/4/6/8 码从词库里搜有限几条，标记 `〔组句〕`。全拼只重排 `script_translator` 已经返回的候选，最多 4 条 | 不另做组句。只在同一分段里已经有至少两个候选时重排，最多看 16 条 |
+| 做不到 | 自由生成缺词；改公共词频；给全拼按音节重新切句 | 续写整句；补词库没有的专名 |
+
+日常可以这样用，这就是当前接线上的全部能力：
+
+1. 中文先打出并上屏半句，马上打下一个同码词。Nova 用那半句在已有候选里挑，例如前文不同时 `siye` 可以偏向「事业」或「视野」。候选上的 `〔GPT-2〕` 表示这次首选是模型提前的。
+2. 双拼把一整句连着打（偶数码、至少 8 键）。词库路径够得到时会出现 `〔组句〕`。全拼用普通拼音把句子打出来即可，模型只在已切好的整段候选里挑选。
+3. 自造词用上面的用户词库，不要等模型“学会”。下次仍用当时的双拼或全拼编码去打。
+4. 日语先上屏前文，再打容易撞车的读音（`hashi`、`kisha`、`ame`）。同一读音换前文，首选应跟着变。练习表在 [日语使用指南](jaroomaji_usage_guide.md)。
+5. 觉得慢，就关掉对应开关。词库、用户词和自造词还在。
+
+`sbzr_nova/profile: chat_trial` 会加线程、多留几条组句，没有作为默认。默认仍是较少的候选，避免每键都把整句搜索做满。
+
 ## 换机安装模型
 
-先把本分支配置放到输入法的 Rime 用户目录，再运行 `./rebuild`（Windows 用 Git Bash）。macOS/Linux 会在原有重建流程前准备模型，失败时仍继续重建 Rime；如不想安装模型，可运行 `RIME_SKIP_NOVA=1 ./rebuild`。Windows 由安装脚本调用小狼毫重新部署。
+先把本分支配置放到输入法的 Rime 用户目录，再运行 `./rebuild`（Windows 用 Git Bash）。macOS/Linux 会在原有重建流程前准备模型，失败时仍继续重建 Rime；如不想安装模型，可运行 `RIME_SKIP_NOVA=1 ./rebuild`。
 
 也可以单独运行模型安装脚本：
 
 - macOS（Fcitx5 或 Squirrel）：`python3 scripts/install-nova-model.py`。需要 Git、CMake 和 Xcode Command Line Tools。两个前端同时存在时可用 `--frontend squirrel` 或 `--frontend fcitx5` 指定。
-- Windows（小狼毫、Lua 5.4）：`py -3 scripts/install-nova-model.py`。需要 Git、CMake、Visual Studio C++ Build Tools；ARM64 原生版还需 ClangCL。脚本按小狼毫 `rime.dll` 的架构编译，而不是按 Windows 的系统架构猜测。
 - Linux（Fcitx5）：`python3 scripts/install-nova-model.py`。需要 Git、CMake、C/C++ 编译器、`rime_deployer` 和带 Lua 的 librime；IBus 用 `--frontend ibus`。自定义共享数据路径用 `--shared-data-dir`。
+- Windows（x64 小狼毫、Lua 5.4）：`py -3 scripts/install-rime.py --frontend weasel --language all --no-deploy`。安装器把仓库里的 `windows/artifacts/sbzr_nova_native.dll`、`sbzr_japanese_native.dll`、`libc++.dll`、`libunwind.dll` 写入用户目录，并下载 GGUF。不在这台机器上编译。装完后从小狼毫托盘菜单重新部署。只要方案、不要模型时加 `--skip-model`。仍可用 `py -3 scripts/install-nova-model.py` 在本机从源码编译，那需要 Git、CMake 和 Visual Studio C++ Build Tools。
 
-三端共用同一份 Nova v1 `gpt2.gguf`（116 MB，校验 SHA‑256），只有原生评分库按平台编译。脚本把权重、评分库和本机加载配置写进 Rime 用户目录的 `sbzr-nova-local/`（不进 Git），不改现有 YAML 和用户词库。已有手工指定的 `sbzr_nova/library` / `sbzr_nova/model` 优先。可用 `--rime-dir` 指定非默认目录，用 `--no-reload` 只安装不重载。Linux 若已打开的会话还未重新加载，在 Rime 菜单点「重新部署」。
+权重不进 Git：Nova v1 `gpt2.gguf` 116 MB，Zenzai Small 另下一份 GGUF。脚本把权重、评分库和 `runtime.txt` 写进 `sbzr-nova-local/` 或 `sbzr-japanese-local/`。已有手工指定的 `sbzr_nova/library` / `sbzr_nova/model` 优先。可用 `--rime-dir` 指定非默认目录，用 `--no-reload` 只安装不重载。Linux 若已打开的会话还未重新加载，在 Rime 菜单点「重新部署」。没有模型或库加载失败时，方案仍可用，但不会重排。
 
-换机后运行一次 `./rebuild` 或安装脚本。Git 本身不传输模型；如果已启用同步后调用 `./rebuild` 的 Git hook，拉取触发该 hook 时也会准备模型。没有模型或库加载失败时，方案仍可用，但不会重排。手工实验编译与独立回放见 [Nova 实验说明](../experiments/nova-lm/README.md)。
+换机后运行一次 `./rebuild` 或安装脚本。如果已启用同步后调用 `./rebuild` 的 Git hook，拉取触发该 hook 时也会准备模型。手工实验编译与独立回放见 [Nova 实验说明](../experiments/nova-lm/README.md)。

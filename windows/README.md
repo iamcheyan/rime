@@ -20,10 +20,10 @@ Clone this branch, then open PowerShell in the repository directory. Python 3 an
 ```powershell
 git clone --branch feature/windows-user-models https://github.com/iamcheyan/rime.git
 cd rime
-py -3 scripts/install-rime.py --frontend weasel --language all --skip-model --no-deploy
+py -3 scripts/install-rime.py --frontend weasel --language all --no-deploy
 ```
 
-This installs the schemas and dictionaries but skips model downloads. In the Weasel tray menu, choose **Deploy**. Choose `jaroomaji` for Japanese input. If PowerShell blocks a locally cloned script, a process-scoped policy can be used for this PowerShell window only:
+This installs the schemas, dictionaries, and the bundled x64 Nova/Zenz modules, then downloads each selected model's GGUF into the user directory. In the Weasel tray menu, choose **Deploy**. Use `--skip-model` to install schemas only. Choose `jaroomaji` for Japanese input. If PowerShell blocks a locally cloned script, a process-scoped policy can be used for this PowerShell window only:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass

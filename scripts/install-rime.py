@@ -50,6 +50,19 @@ MODEL_SHA = {
     'sbzr': 'b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3',
     'jaroomaji': '29c223d4c23327b80fd13ebb5ab2555057a46317997d5da391584ffbef0db673',
 }
+MODEL_WEIGHT = {'sbzr': 'gpt2.gguf', 'jaroomaji': 'model.gguf'}
+WINDOWS_MODELS = {
+    'sbzr': {
+        'module': 'sbzr_nova_native.dll',
+        'module_sha': '0146c371e9eb877c49a8403a0094583aad63d5e25e3a9f1d1dceec5a9220a1b6',
+        'url': 'https://github.com/nova-ime/nova-model/releases/download/v1/gpt2.gguf',
+    },
+    'jaroomaji': {
+        'module': 'sbzr_japanese_native.dll',
+        'module_sha': '5a4d755cc192ee6365a2d0804811b8c0780cc29ed5615ada5115907678d27b83',
+        'url': 'https://huggingface.co/Miwa-Keita/zenz-v3.2-small-gguf/resolve/ef3e66e3665fe6a19598e6578e9b88a994b647fd/ggml-model-Q5_K_M.gguf',
+    },
+}
 FILE_NAME = re.compile(r'^[^/\\\0]+$')
 
 
@@ -327,6 +340,48 @@ def merge_schema_list(original, schemas):
     return ''.join(lines)
 
 
+def download_verified(url, dest, expected):
+    if dest.is_file() and sha256(dest) == expected:
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    print(f'Downloading {dest.name}…', flush=True)
+    request = urllib.request.Request(url, headers={'User-Agent': 'Triweave-Rime-Installer/1'})
+    with tempfile.TemporaryDirectory(dir=dest.parent) as staging:
+        tmp = Path(staging) / dest.name
+        with urllib.request.urlopen(request, timeout=120) as response, tmp.open('wb') as out:
+            shutil.copyfileobj(response, out, 1024 * 1024)
+        if sha256(tmp) != expected:
+            raise ValueError(f'SHA-256 mismatch for {dest.name}; existing file left untouched')
+        tmp.replace(dest)
+
+
+def install_windows_model(kind, stage, cache):
+    """Copy the repo's prebuilt x64 module into the user config and fetch its weights.
+
+    Weasel cannot load a module compiled for another frontend. The DLLs under
+    windows/artifacts are the build already pinned for x64 Weasel Lua 5.4.
+    """
+    spec = WINDOWS_MODELS[kind]
+    package = ROOT / 'windows' / 'artifacts'
+    module = package / spec['module']
+    if not module.is_file() or sha256(module) != spec['module_sha']:
+        raise ValueError(f'Bundled Windows module is missing or does not match its pin: {module}')
+    runtime = stage / MODEL_DIRS[kind]
+    runtime.mkdir(parents=True, exist_ok=True)
+    weight = cache / spec['module'].replace('.dll', '') / MODEL_WEIGHT[kind]
+    download_verified(spec['url'], weight, MODEL_SHA[kind])
+    digest = sha256(module)[:16]
+    name = f'{module.stem}-{digest}{module.suffix}'
+    (runtime / name).write_bytes(module.read_bytes())
+    (runtime / MODEL_WEIGHT[kind]).write_bytes(weight.read_bytes())
+    for extra in ('libc++.dll', 'libunwind.dll'):
+        source = package / extra
+        if not source.is_file():
+            raise ValueError(f'Bundled Windows runtime is missing: {source}')
+        (runtime / extra).write_bytes(source.read_bytes())
+    (runtime / 'runtime.txt').write_text(f'{name}\n\n', encoding='ascii')
+
+
 def run_model(script, args, stage, cache):
     command = [sys.executable, ROOT / 'scripts' / script, '--rime-dir', stage, '--no-reload']
     if script == 'install-nova-model.py':
@@ -349,9 +404,10 @@ def model_valid(directory, kind):
         lines = (directory / 'runtime.txt').read_text(encoding='utf-8').splitlines()
         if len(lines) < 2 or not FILE_NAME.fullmatch(lines[0]):
             return False
-        if not (directory / lines[0]).is_file() or not (directory / 'model.gguf').is_file():
+        weight = directory / MODEL_WEIGHT[kind]
+        if not (directory / lines[0]).is_file() or not weight.is_file():
             return False
-        return sha256(directory / 'model.gguf') == MODEL_SHA[kind]
+        return sha256(weight) == MODEL_SHA[kind]
     except (OSError, UnicodeError):
         return False
 
@@ -548,8 +604,6 @@ def main():
 
         selected_models = [name for name in ('sbzr','jaroomaji') if name in schemas]
         needed_models = [] if args.skip_model else [name for name in selected_models if not model_valid(target / MODEL_DIRS[name], name)]
-        if platform.system() == 'Windows' and needed_models:
-            raise ValueError('Offline models are not yet supported by the Weasel installer. No files were changed; rerun with --skip-model.')
         if platform.system() == 'Darwin' and 'jaroomaji' in needed_models and frontend != 'fcitx5':
             raise ValueError('The Japanese model installer currently requires macOS Fcitx5. No files were changed; rerun with --skip-model.')
         model_dir_names = {MODEL_DIRS[name] for name in needed_models}
@@ -576,8 +630,14 @@ def main():
             for rel,data in bundle.items():
                 out=stage/rel; out.parent.mkdir(parents=True,exist_ok=True); out.write_bytes(data)
             if needed_models:
-                cache=Path(os.getenv('XDG_CACHE_HOME') or Path.home()/'.cache')/'triweave-rime'
+                if platform.system() == 'Windows':
+                    cache = Path(os.getenv('LOCALAPPDATA') or Path.home()) / 'Triweave' / 'RimeModels'
+                else:
+                    cache = Path(os.getenv('XDG_CACHE_HOME') or Path.home()/'.cache') / 'triweave-rime'
                 for name in needed_models:
+                    if platform.system() == 'Windows':
+                        install_windows_model(name, stage, cache)
+                        continue
                     script='install-nova-model.py' if name=='sbzr' else 'install-japanese-gpt2.py'
                     command=[sys.executable,ROOT/'scripts'/script,'--rime-dir',stage,'--no-reload','--cache-dir',cache/name]
                     if frontend in ('fcitx5','ibus'): command += ['--frontend',frontend]
