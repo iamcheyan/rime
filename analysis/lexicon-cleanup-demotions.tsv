@@ -225,3 +225,4 @@
 脱亚入	500	高校和学术资料使用完整历史概念“脱亚入欧”；当前三字项是其未完成前缀，不作为独立词义，保留续打并降低独立候选排序（https://iqh.ruc.edu.cn/old/qdshsyj/sh_xsqy/xrjj2/b6b9fd21907d4feea5e4411fca2a7b61.htm；https://xbzs.ecnu.edu.cn/CN/article/downloadArticleFile.do?attachType=PDF&id=8685#page=2）
 三个隹	500	汉字构形资料把三个“隹”叠成“雥”作为字形说明；“三个隹”是构字讲解中的描述性短语，未见稳定独立词义，保留续打并降低独立排序（https://wxrlx.snnu.edu.cn/__local/0/01/77/EB14499EDFCD29CD06C3CA7DA73_5710EC8E_ABC66D.pdf#page=51；https://hjw.hqu.edu.cn/info/1027/9881.htm）
 荷泽市	500	现行规范地名为“菏泽市”，教育部行政区划资料与菏泽市政府网站均作“菏”；活动词库已含同码规范词“菏泽市”，因此仅降低“荷泽市”这一非规范异写的排序，不删除以保留检索兼容（https://hudong.moe.gov.cn/srcsite/A16/s3342/201203/W020220704498224866735.pdf#page=172；https://www.heze.gov.cn/0530/2c908088819842f701819a1d7dd7000e/1881218280623058944.html）
+县党政	500	公开正式用语将其用于“县党政正职”等完整组织称谓；该四字条目缺少限定成分，作为孤立词项易截断表达，保留续打但降低单独排序（https://hbxfw.gov.cn/Item/15871.aspx；https://news.sina.com.cn/c/2006-01-26/22228089642s.shtml）
