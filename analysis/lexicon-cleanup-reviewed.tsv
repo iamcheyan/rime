@@ -33,6 +33,7 @@
 三个秦	字形说明“由三个秦组成”的描述误收作词组，实际对应罕见字䆐；删除该异常短语	active-generated-views+sbzr.extended.duoyin
 三个马	字形说明“三个马组成骉”的描述误收作词组，不是规范计量表达；删除活动生成视图	active-generated-views
 和爱爱	没有稳定独立词义或可靠词典用例；更可能是句子中错误切分出的片段，删除活动生成视图	active-generated-views
+一重要	数词“一”直接接形容词且缺少量词或中心语，不构成独立固定词；疑为更长句子截断，删除活动生成视图	active-generated-views
 蒙彼利	法国城市“蒙彼利埃”的截断转写，完整地名已保留；删除该不完整变体	active-generated-views
 何而来	固定表达“从何而来”的缺前置成分片段；完整表达另有收录，删除活动生成视图	active-generated-views
 与本站	网页语料中的介词短语残片，需后接动作或关系成分；删除活动生成视图	active-generated-views
