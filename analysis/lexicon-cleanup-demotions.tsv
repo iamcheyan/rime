@@ -101,6 +101,7 @@
 山不容	500	教育部辞典收录的固定谚语为“一山不容二虎”；当前形式截去谚语首字及末尾成分，保留续打但降低孤立排序（https://dict.revised.moe.edu.tw/dictView.jsp?ID=149709&la=0&powerMode=0）
 爱陪烘	500	可查证为芜湖本地甜品店品牌名，见银联商户活动资料及店铺目录；属于地域性商业专名而非常用通词，保留检索并降低默认排序（https://static.95516.com/static/page/erweima/files/%E5%AE%89%E5%BE%BD%E5%88%86%E5%85%AC%E5%8F%B8%E4%BA%8C%E7%BB%B4%E7%A0%81%E4%BD%93%E9%AA%8C%E5%AD%A3%E5%95%86%E6%88%B7.pdf）
 把日本	500	“把”字结构还需接动作谓语，如语法研究例句“我们把日本看作第二故乡”；当前三字是未完句中片段，保留连打并降低孤立排序（https://en.apu.ac.jp/rcaps/uploads/fckeditor/publications/polyglossia/Polyglossia_V19_ZHANG.pdf）
+向企业	500	政府服务材料中的完整结构为“向企业提供……服务”；介词短语单独缺少谓语，保留连打并降低孤立排序（https://www.ssme.sh.gov.cn/public/product%21serviceDetail.do?productId=2c91c28c749b9d380174a06f32ea1064）
 华州华	500	历史地理资料中的完整称谓为“华州华阴郡”，此项是连续地名串的截断前缀；保留检索并降低孤立首选
 以非法	500	“以非法”通常引出手段或行为内容（如“以非法手段”），单独作为候选是未完成的介词结构；保留连打并降低孤立排序
 阴虚内	500	中医完整证候为“阴虚内热”，此项缺少后续核心成分，属于被截断的术语片段；保留连打并降低孤立排序
