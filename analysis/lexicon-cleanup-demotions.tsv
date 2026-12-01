@@ -19,6 +19,7 @@
 喵喵锤	1000	漫威锤子等语境中的口语昵称，确有使用但偏流行文化；保留检索并降权
 三十的	500	数词加结构助词的上下文短语片段，保留组合输入但避免作为无上下文首选
 诸吕之	500	“诸吕之乱”等历史表达中的修饰片段，保留专名检索并降低无上下文排序
+四两句	500	古诗鉴赏中常见完整说法为“三四两句”，教育教学资料中以此指诗的第三、四句；当前词条疑为该并列序数结构的右侧截片，保留续打并降低孤立排序（https://hwjyyjy.hqu.edu.cn/virtual_attach_file.vsb?afc=uLR7U8L8-ao7lannmM2M7-Znz9YozCSbn7VVM8CioRGanNL0gihFp2hmCIa0n1yaLSyYMYysUNWRUzGaMz7anzlaUzQRozLDU4NZLz9iMzTFLmVRL7MfM4rFLz9aLzLPgjfNQmOeMRGsoRlsM2CxLznTM188MmvZgzNPM4vxLDWAMznAC4rNQRv4gjfNQmOeqd6%2F_IbT6YhXptQ0g47aLzl0Lz-DLYbw62z8c&e=.pdf&nid=1263&oid=1484476379&tid=1015#page=77）
 一停产	500	“一停产就……”等条件句中的未完片段；保留组合输入并降低无上下文首选权重
 肏你娘	500	有词典记录的强烈粗俗詈语，非普通日常候选；保留必要检索但降低默认排序
 老鳖一	500	有真实用例的淮阳方言贬义词，地域性强且容易误触；保留方言检索并降低默认排序
