@@ -242529,7 +242529,7 @@ columns:
 三个省	san ge sheng	2000
 三个市	san ge shi	2000
 三个田	san ge tian	2000
-三个小	san ge xiao	2000
+三个小	san ge xiao	500
 三个校区	san ge xiao qu	2000
 三个心愿	san ge xin yuan	2000
 三个学校	san ge xue xiao	2000
@@ -467874,7 +467874,7 @@ columns:
 被同化	bei tong hua	1102
 被偷了	bei tou le	1102
 被投诉	bei tou su	1102
-被突然	bei tu ran	1102
+被突然	bei tu ran	500
 被推迟	bei tui chi	1102
 被推翻	bei tui fan	1102
 被退回	bei tui hui	1102
