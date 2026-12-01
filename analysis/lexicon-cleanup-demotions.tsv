@@ -109,3 +109,4 @@
 按可比	500	国家统计局资料使用完整搭配“按可比价格计算”，“可比价格”为完整指标术语；此项是截断介词短语，保留连打并降权（https://www.stats.gov.cn/zs/tjws/tjbk/202301/t20230101_1912941.html）
 氧化碳	500	规范化学名称为“二氧化碳”，完整词已在活动词库中高权重收录；本项是截去数词的残片，保留检索并降权（https://www.edb.gov.hk/attachment/en/curriculum-development/kla/science-edu/ref-and-resources/glossary_chem2007.pdf）
 被一炮	500	“被”字结构在此仅接施事数量短语，尚缺动作或结果成分；类比完整句式“被一辆车撞了”，保留输入并降低孤立首选（https://files.acadsoc.com.cn/uploads/subdocument/official/20210831/31318fbe-d70c-429a-bc6d-c648f2a92808.pdf）
+股抵债	500	法院案例及金融文件使用完整法律表达“以股抵债”；本项缺少介词“以”，是句中截片，保留检索并降权（https://www.jsfy.gov.cn/article/90547.html）
