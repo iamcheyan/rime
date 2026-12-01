@@ -153,4 +153,5 @@
 多吃含	500	该串是建议性动宾结构后接“含”字的未完片段；中国疾控中心完整用例为“多吃含钾的食物”，保留连打并降低孤立排序（https://www.chinacdc.cn/jkkp/yyjk/swyy/202408/t20240825_295590.html）
 天之娇	500	高校语言规范手册把“天之娇子”列为“天之骄子”的错字；保留误输入查询兼容，但降低错误前缀的普通排序（https://yywz.stiei.edu.cn/_upload/article/files/67/7b/7b4e141f4d06b25a8119d9a327f5/dfedacd2-5064-4438-91b8-f696f7b8a72f.pdf）
 开淫趴	100	辞书将“淫趴”释为性爱派对，属于粗俗性俚语；沿用粗俗词统一规则，保留查询兼容并将普通候选权重降至100（https://en.wiktionary.org/wiki/淫趴；https://www.chineseboost.com/cidian/%E6%B7%AB%E8%B6%B4/）
-报记者	500	新闻署名惯用完整形式“本报记者”或“某某报记者”；当前词条缺少报纸/媒体限定成分，作为截断称谓保留连打并降低孤立排序（https://www.xizang.gov.cn/xwzx_406/bmkx/202411/t20241108_446080.html；https://www.peihua.edu.cn/__local/4/5E/C3/AE5014C48B6098705071892CF50_02B67F95_9FC533.pdf）
+记者	500	新闻署名惯用完整形式“本报记者”或“某某报记者”；当前词条缺少报纸/媒体限定成分，作为截断称谓保留连打并降低孤立排序（https://www.xizang.gov.cn/xwzx_406/bmkx/202411/t20241108_446080.html；https://www.peihua.edu.cn/__local/4/5E/C3/AE5014C48B6098705071892CF50_02B67F95_9FC533.pdf）
+越喝越	500	“越……越……”递进结构尚缺第二个谓语/结果成分；高校方言语法资料列举“白酒越喝越想喝”，保留连打并降低未完结构的孤立排序（https://chu.yangtzeu.edu.cn/info/1005/1412.htm）
