@@ -136,5 +136,5 @@ sequenceDiagram
 
 ## 6. 相关专项文档
 
-* 🇯🇵 **日语罗马字输入专项指南**：[`documents/jaroomaji_usage_guide.md`](file:///Users/tetsuya/chezmoi/dot_local/share/rime/documents/jaroomaji_usage_guide.md)
-* 🔄 **多设备动态调频同步机制**：[`documents/sbzr_dynamic_wordfreq_sync.md`](file:///Users/tetsuya/chezmoi/dot_local/share/rime/documents/sbzr_dynamic_wordfreq_sync.md)
+* 🇯🇵 **日语罗马字输入专项指南**：[`documents/jaroomaji_usage_guide.md`](jaroomaji_usage_guide.md)
+* 🔄 **多设备动态调频同步机制**：[`documents/sbzr_dynamic_wordfreq_sync.md`](sbzr_dynamic_wordfreq_sync.md)
