@@ -111,3 +111,4 @@
 被一炮	500	“被”字结构在此仅接施事数量短语，尚缺动作或结果成分；类比完整句式“被一辆车撞了”，保留输入并降低孤立首选（https://files.acadsoc.com.cn/uploads/subdocument/official/20210831/31318fbe-d70c-429a-bc6d-c648f2a92808.pdf）
 股抵债	500	法院案例及金融文件使用完整法律表达“以股抵债”；本项缺少介词“以”，是句中截片，保留检索并降权（https://www.jsfy.gov.cn/article/90547.html）
 边看边	500	“边……边……”并列结构缺少第二个动作；活动词库已有完整搭配“边看边听/边看边说”，保留连打并降低孤立首选（https://res.tangce.cn/vko/web/course/ec82dad4ff9915190965d6551c781b47/teach/FB39724ACB75A673A399CC8E91891E84.pdf）
+在脖子	500	位置表达常需方位词“上”，完整短语“在脖子上”有例句，且活动词库已收录“脖子上”；保留连打并降权（https://nihao.hula.ai/vocabulary/view/?vocabulary=%E8%84%96%E5%AD%90）
