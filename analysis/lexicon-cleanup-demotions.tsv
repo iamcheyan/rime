@@ -1,4 +1,5 @@
 # text	max_weight	reason
+处罚法	500	活动记录中“处罚法”主要对应法律名称尾部；公开法令全称为“中华人民共和国行政处罚法”，另有“治安管理处罚法”，保留可续打并降低单独排序（https://hunca.miit.gov.cn/zwgk/zcwj/flfg/art/2025/art_b35d5bb0e41e4c68bee8174a3ff47cfc.html）
 英语四	500	常见完整形式为“英语四级”，全国大学英语四、六级考试的正式名称也将“四”作为级别开头；当前形式是未完成的考试名称前缀，保留续打并降低孤立排序（https://cet.neea.cn/）
 赫拉克	500	公开人名资料采用完整译名“赫拉克利特”（Heraclitus），此三字是未完音译前缀；保留续打并降低单独排序（https://www.marxists.org/chinese/marx-engels-2/26/023.htm）
 宣徽南	500	历史官职的完整名称为“宣徽南院使”；宋史职官志记载该官名及职掌，当前三字形式是未完官名，保留连打并降低孤立排序（https://zh.wikisource.org/zh-hans/%E5%AE%8B%E5%8F%B2_%28%E5%9B%9B%E5%BA%93%E5%85%A8%E4%B9%A6%E6%9C%AC%29/%E5%8D%B7162）
