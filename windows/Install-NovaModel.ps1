@@ -11,7 +11,7 @@ $package = Join-Path $PSScriptRoot 'artifacts'
 $modelUrl = 'https://github.com/nova-ime/nova-model/releases/download/v1/gpt2.gguf'
 $modelSha = 'b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3'
 $moduleFile = 'sbzr_nova_native.dll'
-$moduleSha = '0146c371e9eb877c49a8403a0094583aad63d5e25e3a9f1d1dceec5a9220a1b6'
+$moduleSha = 'a536f609f495f2e0b5769331984ba965a0836089c1cf32a90211ad1cc3d94f18'
 $luaSymbols = @('lua_createtable','lua_getfield','lua_newuserdatauv','lua_pushboolean','lua_pushcclosure','lua_pushinteger','lua_pushnil','lua_pushnumber','lua_pushvalue','lua_rawgeti','lua_rawlen','lua_rawseti','lua_setfield','lua_setmetatable','lua_settop','lua_toboolean','lua_tolstring','lua_touserdata')
 
 function Get-Sha256([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }

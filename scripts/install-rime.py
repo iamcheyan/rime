@@ -54,7 +54,7 @@ MODEL_WEIGHT = {'sbzr': 'gpt2.gguf', 'jaroomaji': 'model.gguf'}
 WINDOWS_MODELS = {
     'sbzr': {
         'module': 'sbzr_nova_native.dll',
-        'module_sha': '0146c371e9eb877c49a8403a0094583aad63d5e25e3a9f1d1dceec5a9220a1b6',
+        'module_sha': 'a536f609f495f2e0b5769331984ba965a0836089c1cf32a90211ad1cc3d94f18',
         'url': 'https://github.com/nova-ime/nova-model/releases/download/v1/gpt2.gguf',
     },
     'jaroomaji': {
