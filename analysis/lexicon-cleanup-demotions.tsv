@@ -390,3 +390,4 @@
 八一大	500	国防部文章列出南昌完整地标名“八一大道、八一广场、八一大桥”；当前词条“八一大”停在多个专名共有前缀处，不宜作为完整词优先呈现，保留后续续打并降低孤立排序（https://www.mod.gov.cn/gfbw/gfdy/16327384.html）
 硝锵水	500	教育部《重编国语辞典修订本》释“硝酸”时列出的旧称为“硝镪水”，政府化学品资料也沿用“硝镪水”；当前“硝锵水”与规范词形同音近形，未找到独立词条或权威异写依据，保留低权重检索但优先规范字形（https://dict.revised.moe.edu.tw/dictView.jsp?ID=106458&la=0&powerMode=0；https://www.xp.gov.cn/xp/c110403/202210/e24f556ba1c641da8fd07edb00dd900e/files/d65342eec4204c9cafaec676b8a85d3f.pdf#page=31）
 外浣花	500	目前检得“外浣花”仅用于成都房产介绍中的“外浣花、内光华片区”地域标签；官方及历史地名资料称浣花溪、浣花草堂等完整地名，未见“外浣花”作为独立规范地名或常用词的依据，保留地域检索并降低默认排序（https://h5.m.jia.com/zxq/chengdu/lp-59893/xqcs/；https://www.cidianwang.com/lishi/diming/0/27100cm.htm）
+水清如	500	官方报道及诗句均以完整比喻“水清如镜”使用；“水清如”是依赖后续补足的比喻前缀，不作为独立常用词优先显示，保留续打并降低孤立排序（https://www.hunan.gov.cn/hnyw/jdt2/202008/t20200824_13670481.html；https://shicizhi.com/Sentence/ad5a28e996daab5c）
