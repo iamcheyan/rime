@@ -1,18 +1,17 @@
 # 全拼方案接入 Nova 本地语言模型（GPT-2）的可行性与架构分析
 
-## 1. 现状结论
+## 1. 当前接入范围
 
-**在当前架构下，全拼方案（`sbzr_pinyin`）完全没有 Nova GPT-2 模型的参与。**
-全拼模式下的所有候选词排序与整句输出，均由 Rime 原生引擎的 `script_translator`（词库静态权重、单字频度及本地 `userdb` 历史记录）独立决定。
+`sbzr_pinyin` 已接入 Nova v1，可用 `Ctrl+Shift+F8` 切换。它对 Rime `script_translator` 已返回且覆盖整段输入的候选评分，有无前文均最多 4 条。2/4/6/8 码组句仍只用于双拼。第 2、3 节保留接入前的限制与设计讨论，第 5 节记录实际实现和隔离验证。
 
 ---
 
-## 2. 为什么当前全拼无法直接使用 Nova 模型？
+## 2. 接入前的双拼约束
 
-当前项目中的 Nova 接入层（[lua/sbzr_nova_rank.lua](file:///Users/tetsuya/chezmoi/dot_local/share/rime/lua/sbzr_nova_rank.lua) 与 [lua/sbzr_nova_sentence.lua](file:///Users/tetsuya/chezmoi/dot_local/share/rime/lua/sbzr_nova_sentence.lua)）是**深度绑定“声笔自然双拼”**的特性实现的。主要存在以下三层阻碍：
+最初的 [候选重排](../lua/sbzr_nova_rank.lua) 与 [组句](../lua/sbzr_nova_sentence.lua) 都按声笔自然双拼设计。全拼接入前有以下三项限制。
 
 ### 2.1 配置层阻碍
-- [sbzr_pinyin.schema.yaml](file:///Users/tetsuya/chezmoi/dot_local/share/rime/sbzr_pinyin.schema.yaml) 的过滤链（`filters`）中只有：
+- 当时的 [sbzr_pinyin.schema.yaml](../sbzr_pinyin.schema.yaml) 使用以下过滤链。
   ```yaml
   filters:
     - simplifier
@@ -22,7 +21,7 @@
 - 方案中既没有配置 `lua_filter@*sbzr_nova_rank`，也没有定义控制模型开启的开关 `sbzr_nova_on`。
 
 ### 2.2 Lua 过滤门禁阻碍（偶数码假设）
-在 [lua/sbzr_nova_rank.lua](file:///Users/tetsuya/chezmoi/dot_local/share/rime/lua/sbzr_nova_rank.lua#L127) 的过滤逻辑入口处，存在如下硬编码条件：
+接入前的过滤器要求偶数码长。
 ```lua
 if not env.nova or not env.engine.context:get_option('sbzr_nova_on') or #code < 4 or #code % 2 ~= 0 or not code:match('^[a-z]+$') then
   for c in input:iter() do yield(c) end
@@ -31,10 +30,10 @@ end
 ```
 - **关键限制**：`#code % 2 ~= 0`
 - **机理**：声笔自然双拼中，每个汉字严格由 **2 个字母**（声母+韵母）表示，因此有效拼音的长度必定为偶数（2, 4, 6, 8...）。
-- **影响**：全拼的编码长度是完全可变的（例如 `cheyan` 为 6 键、`nihao` 为 5 键、`zhongguo` 为 8 键）。一旦用户输入奇数键（如 `nihao`），即便挂载了过滤器，也会在第 127 行直接被抛弃跳过。
+- **影响**：全拼的编码长度是完全可变的（例如 `cheyan` 为 6 键、`nihao` 为 5 键、`zhongguo` 为 8 键）。这条旧规则会让奇数码长的输入（如 `nihao`）跳过评分。
 
 ### 2.3 底层长句解码器步长阻碍
-在组句模块 [lua/sbzr_nova_sentence.lua](file:///Users/tetsuya/chezmoi/dot_local/share/rime/lua/sbzr_nova_sentence.lua#L3) 中：
+双拼组句模块的固定切片宽度如下。
 ```lua
 local widths = {2, 4, 6, 8}
 ```
@@ -73,13 +72,9 @@ $$P(\text{候选词} \mid \text{已确认前文上下文})$$
 
 ---
 
-## 4. 性能与延迟考量（macOS）
+## 4. 性能与延迟考量
 
-1. **全拼歧义度高于双拼**：
-   - 全拼可能存在多种切分歧义（如 `xian` -> `先` vs `西·安`）。
-   - 为避免模型评分拖慢击键，必须对送入 Nova 评分的候选数量施加硬上限（建议 `max_candidates <= 4`）。
-2. **延迟指标锁定**：
-   - 在 macOS M 系列芯片上，调用 `sbzr_nova_native.so` 评估 4 个候选词的平均耗时约为 2~5ms，完全不会引起肉眼可见的按键卡顿。
+全拼可能有多种音节切分，例如 `xian` 对应「先」或「西安」。为限制每键的推理开销，全拼实现最多评分 4 条。原生评分、Rime 逐键回放和图形界面响应是不同的指标。全拼的延迟验证仍受第 5.3 节所述的测试环境限制。
 
 ---
 
@@ -99,7 +94,7 @@ $$P(\text{候选词} \mid \text{已确认前文上下文})$$
 
 ### 5.2 离线验证（Debian 隔离沙箱）
 
-同一沙箱内用 `rime_deployer` 编译全部五方案，再用真实 Nova v1 权重回放全拼：
+同一沙箱内用 `rime_deployer` 编译全部五方案，再用 Nova v1 权重回放全拼。此处记录的是 `sbzr_pinyin` 的候选首位。
 
 | 场景 | 结果 |
 |---|---|
@@ -107,7 +102,9 @@ $$P(\text{候选词} \mid \text{已确认前文上下文})$$
 | 模型开，先确认「登上山顶可以开阔」再输 `shiye` | **视野** 首位，重复 2 次一致；日志显示 `视野 -0.52` 对 `事业 -6.19` |
 | 模型关，同样前文再输 `shiye` | 事业 首位 |
 
-前文确实进入了全拼评分路径，且关闭开关后立刻回到原序。`experiments/nova-lm/test_pinyin_router.lua` 覆盖三件事：奇数长度的全拼码必须进入重排、全拼不得调用双拼组句器、双拼仍拒绝奇数码。
+这次回放显示同一段全拼前文可改变 `shiye` 的首位。无前文的 `shiye` 保持原序属于该条样本结果，全拼仍可给空前文的合格候选评分。双拼 `siye` 的两组空格提交来自另一批隔离回放。[双拼回放报告](../experiments/nova-lm/CONTEXT_RANKING_REPORT.md)
+
+回归测试覆盖全拼奇数码评分、全拼跳过双拼组句器，以及双拼仍跳过奇数码。[test_pinyin_router.lua](../experiments/nova-lm/test_pinyin_router.lua)
 
 ### 5.3 尚未验证与已知限制
 

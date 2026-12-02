@@ -78,7 +78,7 @@ xqfu	user_table	修复	1777630008
 项目使用 `core.hooksPath = .githooks` 将版本化的 Git 钩子接入日常工作流。
 
 ### 4.1 提交前自动导出 (`.githooks/pre-commit`)
-- **触发**：执行 `git commit` 或 `./push`。
+- **触发**：启用项目 Git hooks 后执行 `git commit`。参见 [Git 同步流程](git-hooks-and-sync-workflow.md)。
 - **动作**：
   1. 调用 `scripts/export-dynamic-freq.py`。
   2. 读取 `dynamic_freq.local.txt`，以当前机器主机名（`hostname`）写入 `sync/<Hostname>/dynamic_freq.txt`。

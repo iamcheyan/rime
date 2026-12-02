@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://rime.iamcheyan.com/">
   <link rel="icon" href="./mark.svg?v=7" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=14">
-  <script src="./app.js?v=18" defer></script>
+  <script src="./app.js?v=19" defer></script>
   <script src="./custom-scrollbars.js?v=1" defer></script>
   <script src="./nav.js?v=3" defer></script>
   <script type="module" src="./key-lessons.js?v=11"></script>
@@ -146,18 +146,19 @@
         <article><span class="index">日语 / 日语罗马字</span><h3>Zenz v3.2</h3><p>结合已上屏的日语前文，为当前读音的候选重新排序。同样的读音，写到桥和写到餐具时，期望的汉字就不同。</p><div class="model-example"><code>hashi</code><div lang="ja">橋 <i>／</i> 箸</div><small>同音词示意，不代表每次都会排到第一。</small></div><footer><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd><a href="./models/japanese.html">日语模型说明与试打 →</a></footer></article>
       </div>
       <p class="aside">中文 Nova 与日文 Zenzai 属于各自语言的独立模型，混输方案不接模型；双拼和全拼共享词条来源但使用不同编码入口。若感到按键延迟，可随时关闭对应模型。</p>
-      <p class="model-spec-action"><a class="button primary" href="./models/usage.html">安装与用法指南 →</a> <a class="text-action" href="./models/how-it-works.html" data-i18n="modelHowItWorksLink">系统架构与文件结构 →</a> <a class="text-action" href="./models/model-science.html" data-i18n="modelScienceLink">模型原理与参与 →</a> <a class="button" href="./models/specifications.html" data-i18n="modelSpecsLink">查看模型型号、参数与权重来源 →</a> <a class="text-action" href="./models/testing.html" data-i18n="modelTestLink">Windows 模型交互测试 →</a></p>
+      <p class="model-spec-action"><a class="text-action" href="./models/how-it-works.html" data-i18n="modelHowItWorksLink">系统架构与文件结构 →</a> <a class="text-action" href="./models/model-science.html" data-i18n="modelScienceLink">模型原理与参与 →</a> <a class="button" href="./models/specifications.html" data-i18n="modelSpecsLink">查看模型型号、参数与权重来源 →</a> <a class="text-action" href="./models/testing.html" data-i18n="modelTestLink">Windows 模型交互测试 →</a></p>
     </section>
 
     <section class="shell section extras" aria-label="词库、编辑与同步">
       <header class="section-head"><span class="index">04 / WORKFLOW</span><h2 data-i18n="workflowTitle">词库也能自己维护。</h2></header>
-      <div class="extras-grid"><article><h3>个人词库与调频</h3><p>支持自定义快捷词、用户词库和 Lua 动态调频；常选词可以逐渐靠前。主方案也可通过 OpenCC 切换繁简输出。</p></article><article><h3>三语织 · 在线输入法</h3><p>在网页上使用声笔自然双拼，也能在内置编辑器里搜索和维护词库。<a href="#webime">查看扩展与下载 →</a></p></article><article><h3>多设备同步</h3><p>可用 Rime 同步管理输入习惯。项目也支持在扩展与系统输入法之间导入、导出词频；需自行配置，不是云端推理。</p></article></div>
+      <div class="extras-grid"><article><h3>个人词库与调频</h3><p>支持自定义快捷词、用户词库和 Lua 动态调频；常选词可以逐渐靠前。主方案也可通过 OpenCC 切换繁简输出。</p></article><article><h3>三语织 · 在线输入法</h3><p>在网页输入框里使用中文输入。<a href="#webime">查看扩展与下载 →</a></p></article><article><h3>多设备同步</h3><p>可用 Rime 同步管理输入习惯。桌面 Rime 的学习记录与浏览器扩展各自独立。</p></article></div>
     </section>
     <section id="webime" class="shell section" aria-labelledby="webime-title">
-      <header class="section-head"><span class="index">WEB EXTENSION / 1.1.0</span><h2 id="webime-title" data-i18n="webimeTitle">三语织 · 在线输入法</h2></header>
-      <p data-i18n="webimeIntro">在支持的网页输入框里使用声笔自然双拼，显示候选词，并可按网站启用或关闭。扩展在浏览器本地查词，不需要云端推理，也不是 Nova 语言模型。</p>
-      <p data-i18n="webimeEditor">内置记事本支持浏览、搜索和编辑词库，也可试打。Chrome / Edge 可另装本地桥接工具与系统 Rime 同步；Firefox / Safari 的编辑保存在浏览器里。</p>
-      <p><a class="button primary" href="https://github.com/iamcheyan/rime/releases/tag/webime-v1.1.0"><span data-i18n="webimeRelease">查看 GitHub 预发布与校验文件</span> <span aria-hidden="true">↗</span></a></p>
+      <header class="section-head"><span class="index">WEB EXTENSION</span><h2 id="webime-title" data-i18n="webimeTitle">三语织 · 在线输入法</h2></header>
+      <p data-i18n="webimeIntro">主线 2.0.0 支持中文双拼和全拼，在网页输入框里查找本地候选。按 Ctrl+Shift+P 切换，按空格提交。</p>
+      <p data-i18n="webimeEditor">2.0.0 需从源码构建。下方的浏览器下载按钮提供 1.1.0 历史预发布包。</p>
+      <p><a class="button primary" href="https://github.com/iamcheyan/rime/releases/tag/webime-v1.1.0"><span data-i18n="webimeRelease">查看 1.1.0 预发布与校验文件</span> <span aria-hidden="true">↗</span></a></p>
+      <p><a class="text-action" href="./docs/readme.html#三语织-在线输入法" data-i18n="webimeBuild">查看 2.0.0 构建说明 →</a></p>
       <div class="install-option-grid">
         <article><h3>Chrome</h3><p data-i18n="webimeChromium">解压 ZIP，在 chrome://extensions 开启开发者模式，再加载解压目录。</p><a class="button" href="https://github.com/iamcheyan/rime/releases/download/webime-v1.1.0/triweave-webime-1.1.0-chrome-edge.zip" data-i18n="webimeZip">下载 Chrome 版</a></article>
         <article><h3>Microsoft Edge</h3><p data-i18n="webimeEdge">与 Chrome 共用 ZIP。解压后，在 edge://extensions 开启开发人员模式，选择「加载解压缩的扩展」。</p><a class="button" href="https://github.com/iamcheyan/rime/releases/download/webime-v1.1.0/triweave-webime-1.1.0-chrome-edge.zip" data-i18n="webimeEdgeZip">下载 Edge 版</a></article>
@@ -167,14 +168,14 @@
     </section>
     <section id="install" class="shell install" aria-labelledby="install-title">
       <div><span class="index">05 / GET STARTED</span><h2 id="install-title" data-i18n="installTitle">在自己的电脑上试试。</h2><p data-i18n="installIntro">先安装支持 Rime 的前端，再按仓库文档放入配置并重新部署。使用离线模型时，另看对应平台的依赖和安装说明。</p></div>
-      <div class="platforms"><div><b>macOS</b><span>鼠须管 / Fcitx5</span></div><div><b>Windows</b><span>小狼毫</span></div><div><b>Linux</b><span>Fcitx5 + Rime</span></div><a class="button primary" href="https://github.com/iamcheyan/rime#%E9%80%89%E6%8B%A9%E5%AE%89%E8%A3%85%E8%AF%AD%E8%A8%80">去 GitHub 看部署指南 <span aria-hidden="true">↗</span></a></div>
+      <div class="platforms"><div><b>macOS</b><span>鼠须管 / Fcitx5</span></div><div><b>Windows</b><span>小狼毫</span></div><div><b>Linux</b><span>Fcitx5 + Rime</span></div><a class="button primary" href="./models/usage.html">查看各平台安装步骤 <span aria-hidden="true">→</span></a></div>
       <div class="install-options" aria-labelledby="install-options-title">
         <h3 id="install-options-title" data-i18n="installOptionsTitle">按需选择安装内容</h3>
         <p data-i18n="installOptionsIntro">安装器只添加所选方案，并把入口追加到现有 Rime 菜单；已有方案、设置和个人词库会保留。</p>
         <div class="install-option-grid">
           <article><span class="index" data-i18n="installAllLabel">全部</span><h4 data-i18n="installAllTitle">双拼 + 全拼 + 混输 + 日语 + 英文</h4><p><code>sbzr</code> · <code>sbzr_pinyin</code> · <code>sbzr_mix</code> · <code>jaroomaji</code> · <code>easy_en</code></p></article>
           <article><span class="index" data-i18n="installChineseLabel">中文</span><h4><code>sbzr</code> · <code>sbzr_pinyin</code></h4><p data-i18n="installChineseText">双拼与普通全拼，共用词条，可用 Ctrl+Shift+P 切换；可选 Nova GPT‑2 本地重排。</p></article>
-          <article><span class="index" data-i18n="installMixLabel">混输</span><h4><code>sbzr_mix</code></h4><p data-i18n="installMixText">同一个方案内逐段选择中文双拼、日语罗马字或英文候选，不使用离线模型。</p></article>
+          <article><span class="index" data-i18n="installMixLabel">混输</span><h4><code>sbzr_mix</code></h4><p data-i18n="installMixText">随「全部」安装。同一个方案内逐段选择中文双拼、日语罗马字或英文候选，不使用离线模型。</p></article>
           <article><span class="index" data-i18n="installEnglishLabel">英文</span><h4><code>easy_en</code></h4><p data-i18n="installEnglishText">独立英文词组方案，不安装语言模型。</p></article>
           <article><span class="index" data-i18n="installJapaneseLabel">日语</span><h4><code>jaroomaji</code></h4><p data-i18n="installJapaneseText">罗马字日语方案和所需词库，可选 Zenzai 本地重排。</p></article>
         </div>

@@ -4,19 +4,20 @@ export const labels = {
   ja: { lang: 'ja', brand: '三語織', home: 'ホーム', chinese: '中国語 GPT‑2', japanese: '日本語 Zenz', skip: '本文へ移動', nav: 'モデルガイド', locale: 'サイトの言語', dark: 'ダークモードに切り替え', light: 'ライトモードに切り替え', eyebrow: 'オフラインモデル / 入力練習', how: '比較の手順', topics: '練習の目次', sources: '例文の出典（固定リビジョン）', keys: '入力キー', reading: '次にこの読みを入力', prefix: '先に入力して確定', prefixKeys: '前文のキー', target: '確認する候補', reference: '例文全体', off: 'モデル無効・記録値', on: 'モデル有効・記録値', pad: '試し打ち欄', padHint: 'インストール済みの Rime で試せます。サイト上でモデルは動作せず、入力も保存・送信しません。', reset: '試し打ち欄を消去', back: 'モデル一覧へ戻る' },
 };
 
-Object.assign(labels.zh, { baseline: '基线参考', prototype: '原型输出（未部署）', try: '到试打区 ↑', install: '当前模型安装与配置' });
-Object.assign(labels.en, { baseline: 'Baseline reference', prototype: 'Prototype output (not deployed)', try: 'Go to practice area ↑', install: 'Current model installation and setup' });
-Object.assign(labels.ja, { baseline: '基準の参照表記', prototype: '試作出力（未導入）', try: '試し打ち欄へ ↑', install: '現行のモデル導入・設定手順' });
+Object.assign(labels.zh, { baseline: '基线参考', prototype: '原型输出（未部署）', try: '到试打区 ↑', install: '当前模型安装与配置', nextCode: '再打这个编码', replayOff: 'A（模型关）· 回放提交', replayOn: 'B（模型开）· 回放提交' });
+Object.assign(labels.en, { baseline: 'Baseline reference', prototype: 'Prototype output (not deployed)', try: 'Go to practice area ↑', install: 'Current model installation and setup', nextCode: 'Then type this code', replayOff: 'A (model off) · replay commit', replayOn: 'B (model on) · replay commit' });
+Object.assign(labels.ja, { baseline: '基準の参照表記', prototype: '試作出力（未導入）', try: '試し打ち欄へ ↑', install: '現行のモデル導入・設定手順', nextCode: '次にこのコードを入力', replayOff: 'A（モデル無効）・再生での確定', replayOn: 'B（モデル有効）・再生での確定' });
 
 export const guides = {
   chinese: {
     lang: 'zh-CN', scheme: 'sbzr', shortcut: ['Ctrl', 'Shift', 'F8'], install: 'documents/sbzr_model_guide.md',
     title: ['中文模型 · Nova GPT‑2', 'Chinese model · Nova GPT‑2', '中国語モデル · Nova GPT‑2'],
-    intro: ['中文模型在本机为已有码表候选重新排序，也可以比较不同的长句切分。这里的记录用来帮助你做开关对照，不保证你的首选候选完全相同。', 'This local model reranks dictionary candidates and can compare different long-sentence segmentations. Documented results are reference points, not guaranteed rankings on your machine.', '端末上で辞書の候補を並べ替え、長文では区切り方も比較します。記録された結果は比較の目安で、手元での候補順を保証するものではありません。'],
+    intro: ['Nova 用最近已上屏的中文在本机给当前候选打分。双拼和全拼都支持上下文重排，双拼还可比较有限的长句切分。这里的按键和 A/B 回放记录针对双拼。', 'Nova uses recently committed Chinese to score candidates locally. Both double and full pinyin support context ranking, and double pinyin can also compare a limited set of sentence segmentations. The keys and A/B replay results here are for double pinyin.', 'Nova は最近確定した中国語を使って端末上で候補を採点します。双拼・全拼の両方が文脈に応じた順位付けに対応し、双拼では限られた文の区切り方も比較できます。ここでのキーと A/B 再生結果は双拼向けです。'],
     steps: [
-      ['切到「双拼」（sbzr）。请先按仓库文档安装模型；网页不会判断它是否已加载。', 'Switch to Double pinyin (sbzr). Install the model using the repository guide; this page cannot tell if it has loaded.', '「双拼」（sbzr）に切り替えます。モデルの導入はリポジトリの手順を参照してください。このページでは読み込み状態を確認できません。'],
-      ['先关模型，输入表中编码，记下首选、目标是否出现以及它排第几。清空未上屏的输入，开启模型，用同一串键重打一遍。', 'With the model off, type a code from the table and note the first result and the target’s rank. Clear the composition, turn the model on, and type the same code again.', 'モデルを無効にしてキーを入力し、先頭候補と目標の順位を確認します。未確定の入力を消し、モデルを有効にして同じキーを入力します。'],
-      ['要检查一次空格能否上屏，再单独重打一遍，不先翻候选，直接按空格。长句表列的是练习目标，不是保证能一次上屏。', 'To test a one-Space commit, retype the code in a separate pass and press Space without inspecting the menu first. Long-sentence rows are practice targets, not guaranteed commits.', '一度のスペースで確定できるか試す場合は、別に打ち直し、候補を見ずにスペースを押します。長文欄は練習目標であり、一発確定を保証しません。'],
+      ['安装 Nova 后在 F4 菜单选择「双拼」（sbzr），用上面的快捷键或菜单切换「GPT-2 关 / 开」。', 'After installing Nova, select Double pinyin (sbzr) from the F4 menu. Toggle GPT-2 with the shortcut above or the menu.', 'Nova を導入後、F4 メニューで「双拼」（sbzr）を選びます。上のショートカットかメニューで GPT-2 を切り替えます。'],
+      ['A（模型关）：先关闭 Nova。在同一输入框用 Rime 逐段打出并确认前文，别粘贴。键序中的空格表示分段。马上打目标编码，停在候选窗。', 'A (model off). Turn off Nova before typing. In one field, type and commit the prefix through Rime without pasting it. Spaces in the key sequence mark segment boundaries. Immediately type the target code and stop at the candidate menu.', 'A（モデル無効）。先に Nova を無効にします。同じ入力欄で前文を貼り付けず、Rime で区切りごとに入力・確定します。キー列の空白は区切りです。続けて対象コードを打ち、候補欄で止めます。'],
+      ['B（模型开）：取消未上屏的编码，先开启 Nova，再用 Rime 重打并确认完全相同的前文，马上重打目标编码。两轮都停在目标词上屏之前，也先不打句号。', 'B (model on). Cancel the composition and turn Nova on before retyping and committing the exact same prefix through Rime. Immediately retype the same target code. In both passes, stop before committing the target or typing punctuation.', 'B（モデル有効）。未確定のコードを取り消し、Nova を有効にしてから同じ前文を Rime で打ち直して確定します。すぐに同じ対象コードを入力します。どちらの回も対象語の確定や句読点の入力はまだ行いません。'],
+      ['记录两轮的首选、目标名次（或翻页也没找到）和「〔GPT-2〕」标记。观察后取消目标词可减少学习干扰。若还要测空格实际提交的词，另做一轮，不翻页直接按空格。长句表是独立练习，可以从空白开始连打。', 'Record the first candidate, the target’s rank or absence after paging, and whether 〔GPT-2〕 appears in each pass. Cancel the target to limit learning effects. Test the actual Space commit in a separate pass without paging. For the long-sentence practice rows, start a fresh composition and type the code continuously.', '各回で第一候補、対象語の順位（ページをめくっても見つからなければその旨）、〔GPT-2〕表示の有無を記録します。対象語を確定せずに取り消すと学習の影響を抑えられます。Space での確定結果は、別の回で改ページせずに確認します。長文練習は新しい入力でコードを続けて打ちます。']
     ],
   },
   japanese: {

@@ -7,7 +7,7 @@ const upstream = 'https://github.com/iamcheyan/rime/blob';
 const exampleRevision = '887e3d5bf85aa0320cd6b633cb1534ad59e99887';
 const langs = ['zh', 'en', 'ja'];
 const version = 14;
-const guideVersion = 15;
+const guideVersion = 16;
 const check = process.argv.includes('--check');
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const local = (value, i) => Array.isArray(value) ? value[i] : value;
@@ -16,6 +16,10 @@ const code = value => `<kbd>${esc(value)}</kbd>`;
 const text = (value, language) => `<span lang="${language}">${esc(value)}</span>`;
 const sourceLink = (source, i, ref = exampleRevision) => {
   if (!/^(?:documents|docs|experiments|scripts|resource|sbzr\.chrome\.extension)\/[\p{L}\p{N}_./-]+$/u.test(source.path) || source.path.includes('..')) throw Error(`Bad source: ${source.path}`);
+  if (source.revision !== undefined) {
+    if (!/^[0-9a-f]{40}$/.test(source.revision)) throw Error(`Bad source revision: ${source.revision}`);
+    ref = source.revision;
+  }
   const urlPath = source.path.split('/').map(encodeURIComponent).join('/');
   return `<a href="${upstream}/${ref}/${urlPath}">${esc(local(source.label, i))} ↗</a>`;
 };
@@ -23,11 +27,17 @@ function renderSection(section, exerciseLang) {
   const field = (label, html) => `<div><dt>${variant(lang => labels[lang][label])}</dt><dd>${html}</dd></div>`;
   const fieldsFor = row => {
     const fields = [];
+    if (section.kind === 'context' && row.before && row.after) {
+      const result = word => `<span lang="${exerciseLang}">${esc(row.prefix)}<strong>${esc(word)}</strong></span>`;
+      fields.push(field('replayOff', result(row.before)), field('replayOn', result(row.after)));
+      fields.push(field('prefixKeys', code(row.prefixKeys)), field(section.keyLabel ?? 'keys', code(row.keys)));
+      return fields.join('');
+    }
     if (section.kind === 'context') {
       fields.push(field('prefix', text(row.prefix, exerciseLang)));
       if (row.prefixKeys) fields.push(field('prefixKeys', code(row.prefixKeys)));
     }
-    fields.push(field(section.kind === 'context' ? 'reading' : 'keys', code(row.keys)));
+    fields.push(field(section.keyLabel ?? (section.kind === 'context' ? 'reading' : 'keys'), code(row.keys)));
     if (section.kind === 'comparison') {
       const [left, right] = section.columnLabels || ['off', 'on'];
       fields.push(field(left, text(row.before, exerciseLang)), field(right, text(row.after, exerciseLang)));
@@ -102,6 +112,8 @@ ${links}
 
 function render(which, data) {
   const guide = guides[which];
+  const leadExample = data.sections.find(section => section.id === 'chinese-model-ab');
+  const remainingSections = data.sections.filter(section => section !== leadExample);
   const windowsLink = ['Windows 小狼毫：安装与模型支持 ↗', 'Windows Weasel setup and model support ↗', 'Windows 小狼毫の導入とモデル対応 ↗'];
   const shortcut = guide.shortcut.map(code).join(' + ');
   const guideAttr = (key) => `data-guide-label="${key}" aria-label="${esc(labels.zh[key])}"`;
@@ -128,6 +140,7 @@ function render(which, data) {
 ${siteHeader(which)}
   <main class="guide shell" id="main">
     <header class="guide-lead"><p class="index">${textFor('eyebrow')} / ${esc(guide.scheme)}</p><h1>${variant((_, i) => guide.title[i])}</h1><p class="guide-muted">${variant((_, i) => guide.intro[i])}</p></header>
+${leadExample ? renderSection(leadExample, guide.lang) : ''}
     <section class="guide-section guide-setup" aria-labelledby="steps-title">
       <h2 id="steps-title">${textFor('how')}</h2>
       <p class="guide-shortcut">${shortcut}</p>
@@ -142,7 +155,7 @@ ${siteHeader(which)}
       <button class="control practice-clear" type="button" id="practice-clear" hidden>${textFor('reset')}</button>
     </section>
     <nav class="guide-toc" ${guideAttr('topics')}><strong>${textFor('topics')}</strong><ul>${data.sections.map(section => `<li><a href="#${section.id}">${variant((_, i) => section.title[i])}</a></li>`).join('')}</ul></nav>
-${data.sections.map(section => renderSection(section, guide.lang)).join('\n').trimStart()}
+${remainingSections.map(section => renderSection(section, guide.lang)).join('\n').trimStart()}
   </main>
   <footer class="shell site-footer"><a href="../#models">← ${textFor('back')}</a></footer>
 </body>
@@ -157,12 +170,19 @@ for (const [which, data] of Object.entries({chinese, japanese})) {
     if (!['comparison','context','practice'].includes(section.kind)) throw Error(`Invalid exercise kind ${section.kind}`);
     for (const row of section.rows) {
       if (!row.keys || !row.target || (section.kind === 'context' && (!row.prefix || !row.prefixKeys)) || (section.kind === 'comparison' && (!row.before || !row.after))) throw Error(`Incomplete row in ${section.id}: ${JSON.stringify(row)}`);
+      if (section.kind === 'context' && (row.before !== undefined || row.after !== undefined)) {
+        if (!row.before || !row.after || !row.sentence?.startsWith(row.prefix + row.target)) throw Error(`Incomplete contextual comparison in ${section.id}`);
+      }
     }
   }
   const out = new URL(`./${which}.html`, import.meta.url);
   const html = render(which, data);
-  if (check) {
-    if (html !== await readFile(out, 'utf8')) throw Error(`Stale page: ${which}.html`);
-  } else await writeFile(out, html);
+  if (html !== await readFile(out, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  })) {
+    if (check) throw Error(`Stale page: ${which}.html`);
+    await writeFile(out, html);
+  }
   console.log(`${which}.html: ${data.sections.length} sections, ${data.sections.reduce((n, s) => n + s.rows.length, 0)} exercises`);
 }

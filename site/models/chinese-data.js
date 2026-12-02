@@ -1,23 +1,40 @@
-// Public sources: iamcheyan/rime at 887e3d5bf85aa0320cd6b633cb1534ad59e99887.
-// Paths are relative to that commit's repository root. Localized arrays are zh, en, ja.
+// Historical sources retain the generator's default revision; newer evidence pins its own.
+// Paths are relative to the repository root. Localized arrays are zh, en, ja.
 export default {
   sections: [
     {
       id: 'chinese-model-ab',
-      title: ['GPT-2 开关对照', 'GPT-2 off/on comparison', 'GPT-2 オフ／オン比較'],
+      title: ['同一编码，换前文做开关对照', 'Same code, different context: Nova off/on', '同じコード、違う文脈で Nova を比較'],
       note: [
-        '项目指南在干净用户库下记录的五组同码首选：左为关闭，右为开启。两边都可能符合输入意图；个人词频可能改变排序。',
-        'The project guide records five same-code top-candidate pairs with a clean user dictionary: off on the left, on on the right. Either candidate can be intended, and personal word frequencies may change the ranking.',
-        'プロジェクトのガイドが学習履歴のないユーザー辞書で記録した、同じ入力コードの第一候補5組。左がオフ、右がオン。どちらも入力意図に合い得るため、個人の語彙頻度によって順位は変わります。',
+        '先上屏前文，再输入同一个双拼码 siye。隔离回放中，开启 Nova 后，两组各 6/6 次用空格提交了加粗的目标词。',
+        'Commit the prefix, then type the same double-pinyin code, siye. With Nova on, Space committed the bold target in 6/6 isolated replays for each context.',
+        '前文を確定してから、同じ双拼コード siye を入力します。隔離した再生テストでは、Nova を有効にすると両例とも6回中6回、Space で太字の語が確定しました。',
       ],
-      kind: 'comparison',
-      sources: [{ label: 'sbzr_model_guide.md · 直接对比', path: 'documents/sbzr_model_guide.md' }],
+      kind: 'context',
+      keyLabel: 'nextCode',
+      sources: [
+        { label: 'Nova · CONTEXT_RANKING_REPORT.md', path: 'experiments/nova-lm/CONTEXT_RANKING_REPORT.md', revision: 'bb2b7b328fbe5a1932577338736f51dba093d777' },
+        { label: 'sbzr_model_guide.md · A/B', path: 'documents/sbzr_model_guide.md', revision: '184acc054b30414c7f714cc6163d16352761a054' },
+      ],
       rows: [
-        { keys: 'jbds', target: '基本都是', before: '绝不等式', after: '基本都是' },
-        { keys: 'rgns', target: '如果你是', before: '如果你说', after: '如果你是' },
-        { keys: 'mgrd', target: '每个人都', before: '每个人的', after: '每个人都' },
-        { keys: 'sywm', target: '所以我们', before: '属于我们', after: '所以我们' },
-        { keys: 'hdrd', target: '很多人都', before: '活动热度', after: '很多人都' },
+        {
+          prefix: '她毕业后开始自己的', prefixKeys: 'ta2 biye hb klsi ziji de', keys: 'siye',
+          target: '事业', before: '失业', after: '事业', sentence: '她毕业后开始自己的事业。',
+          note: [
+            '前文键序来自报告。ta2 中的 2 是报告里的选字键，试打时以选到「她」为准。',
+            'The prefix sequence comes from the report. The 2 in ta2 selects a candidate in the replay. In your IME, select 她 wherever it appears.',
+            '前文のキーは報告書に記載されたものです。ta2 の 2 は再生時の候補選択キーです。手元の IME では「她」を選んでください。',
+          ],
+        },
+        {
+          prefix: '登上山顶可以开阔', prefixKeys: 'dgsh sj dy keyi kl ko', keys: 'siye',
+          target: '视野', before: '失业', after: '视野', sentence: '登上山顶可以开阔视野。',
+          note: [
+            '前文按键按「登上／山／顶／可以／开／阔」给出试打分段。报告只列出已确认的前文。',
+            'The suggested prefix keys are split as 登上／山／顶／可以／开／阔. The report gives the committed prefix for this case.',
+            '前文のキーは「登上／山／顶／可以／开／阔」に分けた練習用です。この例について報告書にあるのは確定済みの前文です。',
+          ],
+        },
       ],
     },
     {
@@ -62,9 +79,9 @@ export default {
         {
           keys: 'rgnsdycivjzdkeyicjkksomy', target: '如果你是第一次安装可以参考说明',
           note: [
-            '指南记录的历史结果：开启时得到参考目标，关闭时首选以「如果你说」开头。',
-            'In the guide’s historical result, model-on gave the reference target; model-off ranked a sentence starting with 如果你说 first.',
-            'ガイドの過去の結果では、オンで目標文が得られ、オフでは「如果你说」で始まる文が第一候補でした。',
+            '旧指南曾记录开启时命中参考目标、关闭时首选以「如果你说」开头，也记录了后来这一条的首选回退。',
+            'The historical guide records an earlier model-on hit and a model-off first candidate starting with 如果你说, followed by a later regression for this case.',
+            '旧ガイドには、オンで目標文、オフで「如果你说」から始まる文が第一候補となった記録と、その後の順位低下の両方が掲載されています。',
           ],
         },
         { keys: 'jntmxwbjzihbwomfyiqiqucifj', target: '今天下班之后我们一起去吃饭' },

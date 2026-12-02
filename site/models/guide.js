@@ -1,4 +1,4 @@
-import { labels, guides } from './guide-copy.js?v=15';
+import { labels, guides } from './guide-copy.js?v=16';
 
 const root = document.documentElement;
 const languages = ['zh', 'en', 'ja'];

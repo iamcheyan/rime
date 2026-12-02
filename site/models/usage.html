@@ -67,9 +67,10 @@
         <li>Run these commands from a regular folder, not from your Rime user directory. The last line is an example for Fcitx5 on Linux or macOS:</li>
       </ol>
       <p class="setup-command"><code>git clone https://github.com/iamcheyan/rime.git</code><br><code>cd rime</code><br><code>python3 scripts/install-rime.py --frontend fcitx5 --language all --skip-model</code></p>
-      <p>Use <code>--frontend ibus</code> for Linux IBus or <code>--frontend squirrel</code> for macOS Squirrel. On Windows, use <code>py -3 scripts/install-rime.py --frontend weasel --language all --skip-model</code>. Replace <code>all</code> with <code>chinese</code> for double and full pinyin, <code>japanese</code> for Japanese, or <code>english</code> for English. Only <code>all</code> adds mixed mode to the menu. Use <code>--dry-run</code> to check the plan without changing files, or <code>--rime-dir PATH</code> if your frontend uses a custom directory.</p>
+      <p>Use <code>--frontend ibus</code> for Linux IBus or <code>--frontend squirrel</code> for macOS Squirrel. On Windows, use <code>py -3 scripts/install-rime.py --frontend weasel --language all --skip-model --no-deploy</code>. Replace <code>all</code> with <code>chinese</code> for double and full pinyin, <code>japanese</code> for Japanese, or <code>english</code> for English. Only <code>all</code> adds mixed mode to the menu. Use <code>--rime-dir PATH</code> for a custom user directory. <code>--dry-run</code> previews the plan without writing to your Rime user directory. It may cache Japanese dictionaries.</p>
       <p>Redeploy from your frontend, then open Rime’s schema menu with <kbd>F4</kbd> (or your configured shortcut). Try <code>siye</code> in 双拼 (double pinyin), <code>nihao</code> in 全拼 (full pinyin), or <code>konnichiha</code> in 日语 (Japanese). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> switches between the two Chinese schemas. 混输 (mixed) uses double-pinyin codes, Japanese romaji and English; matching candidates can overlap.</p>
-      <p>Models are optional: Nova reranks in both Chinese schemas (<code>sbzr</code> and <code>sbzr_pinyin</code>), but full pinyin only reorders candidate groups covering the whole input; Zenzai reranks <code>jaroomaji</code> (Japanese). See <a href="./how-it-works.html#platforms">model setup by frontend</a> or the separate <a href="./specifications.html#windows">Windows PowerShell instructions</a>.</p>
+      <p>Nova reranks in both Chinese schemas. In full pinyin it only reranks candidates covering the entire input. Zenzai reranks in Japanese (<code>jaroomaji</code>).</p>
+      <p>For models on Linux Fcitx5/IBus or macOS Fcitx5, omit <code>--skip-model</code> to build the selected native modules and download weights. Model builds require CMake and a C/C++ toolchain. For Squirrel, keep <code>--skip-model</code> and install Nova separately with <code>python3 scripts/install-nova-model.py --frontend squirrel --no-reload</code>. Zenzai on macOS requires Fcitx5. Weasel can install models with the same Python command by omitting <code>--skip-model</code>. Check the <a href="./specifications.html#windows">Windows requirements and model-only options</a>.</p>
     </section>
 
     <section id="quick-start-ja" class="guide-section spec-section" aria-labelledby="quick-start-title-ja" data-locale="ja" lang="ja" hidden>
@@ -79,9 +80,10 @@
         <li>Rime のユーザーディレクトリではなく、通常のフォルダーで次のコマンドを実行します。最後の行は Linux／macOS の Fcitx5 向けです。</li>
       </ol>
       <p class="setup-command"><code>git clone https://github.com/iamcheyan/rime.git</code><br><code>cd rime</code><br><code>python3 scripts/install-rime.py --frontend fcitx5 --language all --skip-model</code></p>
-      <p>Linux の IBus では <code>--frontend ibus</code>、macOS の Squirrel では <code>--frontend squirrel</code> を指定します。Windows では <code>py -3 scripts/install-rime.py --frontend weasel --language all --skip-model</code> を実行します。<code>all</code> を <code>chinese</code>（双拼と全拼）、<code>japanese</code>（日本語）、<code>english</code>（英語）に置き換えると、必要な入力方式だけを導入できます。混輸がメニューに加わるのは <code>all</code> の場合だけです。<code>--dry-run</code> で変更せずに内容を確認でき、既定以外の導入先は <code>--rime-dir PATH</code> で指定できます。</p>
+      <p>Linux の IBus では <code>--frontend ibus</code>、macOS の Squirrel では <code>--frontend squirrel</code> を指定します。Windows では <code>py -3 scripts/install-rime.py --frontend weasel --language all --skip-model --no-deploy</code> を実行します。<code>all</code> を <code>chinese</code>（双拼と全拼）、<code>japanese</code>（日本語）、<code>english</code>（英語）に置き換えると、必要な入力方式だけを導入できます。混輸がメニューに加わるのは <code>all</code> の場合だけです。既定以外の導入先は <code>--rime-dir PATH</code> で指定します。<code>--dry-run</code> は Rime のユーザーディレクトリを変更せずに計画を表示します。日本語辞書を取得してキャッシュする場合があります。</p>
       <p>フロントエンドで再デプロイし、<kbd>F4</kbd>（または設定済みのショートカット）で方式メニューを開きます。「双拼」で <code>siye</code>、「全拼」で <code>nihao</code>、「日语」で <code>konnichiha</code> を試せます。<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> で双拼と全拼を切り替えます。「混输」は双拼コード、日本語のローマ字、英語を扱い、複数の言語の候補が同時に出ることがあります。</p>
-      <p>モデルは任意です。Nova は中国語の <code>sbzr</code>（双拼）と <code>sbzr_pinyin</code>（全拼）で候補を並べ替えます。全拼は入力全体を覆う候補だけが対象です。Zenzai は <code>jaroomaji</code>（日本語）で動作します。必要な場合は<a href="./how-it-works.html#platforms">フロントエンド別のモデル導入</a>、または<a href="./specifications.html#windows">Windows 用の PowerShell 手順</a>を参照してください。</p>
+      <p>Nova は双拼と全拼で候補を並べ替えます。全拼では入力全体を覆う候補だけが対象です。Zenzai は日本語（<code>jaroomaji</code>）で動作します。</p>
+      <p>Linux の Fcitx5／IBus と macOS の Fcitx5 でモデルを使う場合は <code>--skip-model</code> を外します。選択したモデルのネイティブモジュールをビルドし、重みを取得します。ビルドには CMake と C/C++ ツールチェーンが必要です。Squirrel では <code>--skip-model</code> を付け、Nova は <code>python3 scripts/install-nova-model.py --frontend squirrel --no-reload</code> で別途導入します。macOS で Zenzai を使うには Fcitx5 が必要です。Weasel も同じ Python コマンドから <code>--skip-model</code> を外せばモデルを導入できます。<a href="./specifications.html#windows">Windows の動作要件とモデルのみの導入手順</a>をご確認ください。</p>
     </section>
 
     <div lang="zh-CN">
@@ -156,34 +158,25 @@
 
     <section id="install" class="guide-section spec-section" aria-labelledby="install-title">
       <h2 id="install-title">安装</h2>
-      <p>先安装 Git、Python 3 和带 Lua 支持的 Rime 前端：Linux 用 Fcitx5 或 IBus，macOS 用鼠须管或 Fcitx5，Windows 用小狼毫。用 <code>git clone https://github.com/iamcheyan/rime.git</code> 获取输入法仓库，然后 <code>cd rime</code>。安装器会添加所选方案和所需的静态依赖；已有其他方案、设置和用户词库不会被清除。</p>
-      <h3>按语言选择</h3>
-      <p class="setup-command">
-        <code># 只要中文：同时安装双拼与全拼</code><br>
-        <code>python3 scripts/install-rime.py --frontend fcitx5 --language chinese --skip-model</code><br><br>
-        <code># 只要日语</code><br>
-        <code>python3 scripts/install-rime.py --frontend fcitx5 --language japanese --skip-model</code><br><br>
-        <code># 只要英文</code><br>
-        <code>python3 scripts/install-rime.py --frontend fcitx5 --language english --skip-model</code><br><br>
-        <code># 三语全部（五个方案，含混输）</code><br>
-        <code>python3 scripts/install-rime.py --frontend fcitx5 --language all --skip-model</code>
-      </p>
-      <p>以上以 Fcitx5 为例，只装方案与词库。Linux 的 IBus 改用 <code>--frontend ibus</code>，macOS 鼠须管改用 <code>--frontend squirrel</code>。Windows 用 <code>py -3 scripts/install-rime.py --frontend weasel --language all --skip-model</code>，也可改为单个语言选项。单语言安装可能带上依赖文件，不会因此把其他语言方案加入菜单。</p>
+      <p>先安装 Git、Python 3 和带 Lua 支持的 Rime 前端。Linux 可用 Fcitx5 或 IBus，macOS 可用鼠须管或 Fcitx5，Windows 用小狼毫。在 Rime 用户目录以外的普通文件夹克隆仓库。</p>
+      <p class="setup-command"><code>git clone https://github.com/iamcheyan/rime.git</code><br><code>cd rime</code><br><code>python3 scripts/install-rime.py --frontend fcitx5 --language all --skip-model</code></p>
+      <p>命令以 Fcitx5 为例，只装方案与词库。Linux 的 IBus 改用 <code>--frontend ibus</code>，macOS 鼠须管改用 <code>--frontend squirrel</code>。Windows 使用 <code>py -3 scripts/install-rime.py --frontend weasel --language all --skip-model --no-deploy</code>。</p>
+      <p><code>all</code> 安装五个方案（含混输）。也可换成 <code>chinese</code>（双拼与全拼）、<code>japanese</code>（日语）或 <code>english</code>（英文）。依赖方案的文件可能随词库安装，菜单只追加本次选择的方案。遇到不同内容的同名方案或词库文件时，安装器会停止。</p>
       <h3>常用选项</h3>
       <dl class="spec-table">
         <div><dt><code>--frontend fcitx5|ibus|squirrel|weasel</code></dt><dd>指定前端，决定<a href="./how-it-works.html#file-layout">默认 Rime 用户目录</a></dd></div>
         <div><dt><code>--rime-dir PATH</code></dt><dd>指定非默认的 Rime 用户目录</dd></div>
         <div><dt><code>--skip-model</code></dt><dd>只装方案与词库，不下载、不编译模型</dd></div>
         <div><dt><code>--no-deploy</code></dt><dd>只写文件，部署留给你手动执行</dd></div>
-        <div><dt><code>--dry-run</code></dt><dd>只打印计划，不写入任何文件</dd></div>
+        <div><dt><code>--dry-run</code></dt><dd>预览安装计划，不写入目标 Rime 用户目录。可能下载并缓存日语词库依赖</dd></div>
       </dl>
-      <p class="spec-note">Windows 小狼毫用通用安装器安装方案时请保留 <code>--skip-model</code>；如需模型，请参阅<a href="./specifications.html#windows">单独的 PowerShell 流程及兼容性限制</a>。macOS 鼠须管不能通过通用安装器安装 Zenzai，安装日语或全部方案时也请保留 <code>--skip-model</code>。</p>
+      <p class="spec-note">如需模型，请查看<a href="#models">下方的模型安装说明</a>。</p>
     </section>
 
     <section id="deploy" class="guide-section spec-section" aria-labelledby="deploy-title">
       <h2 id="deploy-title">首次部署与检查</h2>
       <ol class="guide-setup">
-        <li>安装完成后，从所用前端的 Rime 菜单重新部署。</li>
+        <li>安装器在找到 <code>rime_deployer</code> 且未指定 <code>--no-deploy</code> 时会编译配置，不重启前端。使用小狼毫或跳过自动编译时，请从前端的 Rime 菜单重新部署。</li>
         <li>按 <kbd>F4</kbd> 或自定义热键打开方案菜单，确认出现所选方案；选择 <code>all</code> 才会添加「双拼」「全拼」「混输」「日语」「英文」五项。</li>
         <li>如果安装了中文，选「双拼」并输入 <code>siye</code>，应出现「失业／视野／实业／事业」等候选；按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> 应切到「全拼」。</li>
         <li>在全拼下输入 <code>nihao</code> 应出现「你好」；输入 <code>xbls</code> 应出现「下班路上」。</li>
@@ -230,7 +223,11 @@
       <h2 id="models-title">中文与日语模型</h2>
       <p>模型在本机重排 Rime 提供的候选，不生成新词。Nova v1 接入双拼 <code>sbzr</code> 和全拼 <code>sbzr_pinyin</code>，但全拼只重排覆盖整段输入的候选组，不会生成额外组句候选；Zenzai v3.2 只接入日语 <code>jaroomaji</code>；混输和英文不使用模型。关闭模型不影响词库查询和 Rime 的用户学习。</p>
       <h3>安装</h3>
-      <p>Linux 的 Fcitx5／IBus 和 macOS Fcitx5 可以在安装所选方案时去掉 <code>--skip-model</code>，一并安装对应模型。已有方案、使用 macOS 鼠须管或 Windows 小狼毫的读者，请按<a href="./how-it-works.html#platforms">前端选择单独的模型安装路径</a>，不要使用其他前端的命令。</p>
+      <ul>
+        <li>Linux Fcitx5／IBus 和 macOS Fcitx5 可去掉 <code>--skip-model</code>，编译所选模型的原生模块并下载权重。需要 Git、CMake、C/C++ 编译工具链和匹配前端的 Lua 运行库。</li>
+        <li>macOS 鼠须管先用 <code>--skip-model</code> 安装方案，再运行 <code>python3 scripts/install-nova-model.py --frontend squirrel --no-reload</code> 单独安装 Nova。macOS 的 Zenzai 安装器只支持 Fcitx5。</li>
+        <li>Windows 小狼毫可去掉 <code>--skip-model</code>，使用预编译模块和固定版本权重。请先核对 <a href="./specifications.html#windows">Windows 兼容性要求与单独安装模型的方法</a>。</li>
+      </ul>
       <h3>开关</h3>
       <dl class="spec-table">
         <div><dt>中文 Nova（双拼／全拼）</dt><dd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F8</kbd></dd></div>
