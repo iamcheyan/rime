@@ -57,3 +57,4 @@
 新力军	教育部《国语大辞典》收录规范词“生力军”，未见“新力军”独立词义，属同音误字；删除活动视图错字并保留标准词及源表（https://dacidian.18dao.net/zh-hans/zicihao/090240094）	active-generated-views
 三个屮	该字符串仅见于古文字字形说明“把三个止写成三个屮”，不是普通词项；活动拼音视图还误注为“san ge cao”，而教育部辞典标音为 chè。删除异常短语记录，单字本身不动（https://dict.revised.moe.edu.tw/dictView.jsp?ID=8288&la=0&powerMode=0；https://www.jiagumima.cn/html/jiaguwenzidian_434.html）	active-generated-views
 会了会	对外汉语语法讲解将“会了会”列为错误表达；动词短时重叠“V了V”不适用于能愿动词“会”，属于语法误收，删除活动词条（https://www.sohu.com/a/158354884_99934746）	active-generated-views
+领使馆	“领使馆”将“事/使”错序；外交部法规使用标准名称“领事馆”，外交部领事服务页面使用“使领馆”。活动词库已有同码“领事馆”条目，删除错序词形不会影响输入正确词（https://www.fmprc.gov.cn/web/lbfw_673061/fgzl_673083/202201/t20220114_10495614.shtml；https://cs.mfa.gov.cn/zggmcgx/hzlxz_149470/）	active-generated-views
