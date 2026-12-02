@@ -392,3 +392,4 @@
 外浣花	500	目前检得“外浣花”仅用于成都房产介绍中的“外浣花、内光华片区”地域标签；官方及历史地名资料称浣花溪、浣花草堂等完整地名，未见“外浣花”作为独立规范地名或常用词的依据，保留地域检索并降低默认排序（https://h5.m.jia.com/zxq/chengdu/lp-59893/xqcs/；https://www.cidianwang.com/lishi/diming/0/27100cm.htm）
 水清如	500	官方报道及诗句均以完整比喻“水清如镜”使用；“水清如”是依赖后续补足的比喻前缀，不作为独立常用词优先显示，保留续打并降低孤立排序（https://www.hunan.gov.cn/hnyw/jdt2/202008/t20200824_13670481.html；https://shicizhi.com/Sentence/ad5a28e996daab5c）
 洪洞市	500	交通运输部行政区划代码表将临汾市所辖地区列为“洪洞县”（代码141024），文旅部景区资料也标注“山西省临汾市洪洞县”；当前“洪洞市”是把县级地名误配“市”后缀的非规范形式，保留纠错检索并降低默认排序（https://big5.mot.gov.cn/gate/big5/xxgk.mot.gov.cn/2020/jigou/syj/202006/P020240417564270916061.pdf#page=49；https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=34810）
+获工学	500	多所高校及公开履历资料均将学位完整写作“获工学学士学位”或“获工学博士学位”；当前条目停在“工学”前缀，学位类别和语义尚待后接成分补足，保留续打并降低孤立排序（https://jia-lab.xjtu.edu.cn/info/1002/1081.htm；https://jxjy.jlenu.edu.cn/info/1061/3352.htm）
