@@ -45,12 +45,18 @@ fi
 echo -e "${YELLOW}Config directory: $RIME_DIR${NC}"
 echo ""
 
-# Windows uses the native Weasel deployer via the Nova installer.
+# Windows uses the bundled prebuilt Nova DLL and native Weasel deployer via PowerShell
+# (no Python, CMake, or Visual Studio Build Tools required).
 case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*)
+        win_rime_dir="$(cygpath -w -a "$RIME_DIR")"
+        win_installer="$(cygpath -w -a "$SCRIPT_DIR/windows/Install-NovaModel.ps1")"
+        if [ -f "$SCRIPT_DIR/windows/Install-NovaModel.ps1" ] && command -v powershell.exe >/dev/null 2>&1; then
+            exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$win_installer" -RimeDir "$win_rime_dir" -Deploy
+        fi
         nova_args=()
         if [ "$#" -gt 0 ]; then
-            nova_args+=(--rime-dir "$(cygpath -w -a "$RIME_DIR")")
+            nova_args+=(--rime-dir "$win_rime_dir")
         fi
         # Keep Weasel's /deploy switch intact when Python launches the native deployer.
         MSYS2_ARG_CONV_EXCL='*' exec py -3 "$(cygpath -w -a "$SCRIPT_DIR/scripts/install-nova-model.py")" "${nova_args[@]}"
@@ -522,15 +528,24 @@ if [ "$OS_TYPE" = "Darwin" ]; then
             echo -e "${CYAN}Running rime-deploy to build schemas...${NC}"
             "$DEPLOYER_BIN" "$HOME/Library/fcitx5/lib/fcitx5/librime.so" "$RIME_DIR" "$HOME/Library/fcitx5/share/rime-data"
         fi
-        
-        echo -e "${YELLOW}Note: Fcitx5-macOS does not currently provide a CLI redeploy command${NC}"
-        echo -e "${CYAN}Recommended steps:${NC}"
-        echo -e "  1. Click the ${GREEN}Fcitx5 (penguin)${NC} icon in the menu bar"
-        echo -e "  2. Choose \"Input Method Special Action\""
-        echo -e "  3. Click \"Redeploy\""
-        echo ""
-        echo -e "${YELLOW}Or run the following command to restart Fcitx5 and force redeploy:${NC}"
-        echo -e "  killall Fcitx5 && open -a \"$FCITX5_APP\""
+
+        FCITX5_CURL="$FCITX5_APP/Contents/bin/fcitx5-curl"
+        if [ -x "$FCITX5_CURL" ] && pgrep -x Fcitx5 >/dev/null 2>&1; then
+            echo -e "${CYAN}Triggering Fcitx5-macOS Rime redeploy...${NC}"
+            if "$FCITX5_CURL" /config/addon/rime/deploy -X POST -d '{}' >/dev/null 2>&1; then
+                echo -e "${GREEN}✓ Fcitx5-macOS Rime redeploy triggered${NC}"
+            else
+                echo -e "${YELLOW}⚠ Could not trigger Fcitx5-macOS redeploy automatically; please redeploy from the menu bar${NC}"
+            fi
+        else
+            echo -e "${CYAN}Recommended steps if Fcitx5 is running:${NC}"
+            echo -e "  1. Click the ${GREEN}Fcitx5 (penguin)${NC} icon in the menu bar"
+            echo -e "  2. Choose \"Input Method Special Action\""
+            echo -e "  3. Click \"Redeploy\""
+            echo ""
+            echo -e "${YELLOW}Or run the following command to restart Fcitx5 and force redeploy:${NC}"
+            echo -e "  killall Fcitx5 && open -a \"$FCITX5_APP\""
+        fi
     else
         # 只有在没找到 Fcitx5 时才显示 Squirrel 的警告
         echo -e "${YELLOW}⚠ Squirrel.app or Fcitx5.app was not found${NC}"

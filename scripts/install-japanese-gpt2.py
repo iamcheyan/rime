@@ -36,18 +36,34 @@ LUA = {
 }
 
 
-def run(*args):
-    subprocess.run([str(a) for a in args], check=True)
+GIT_ENV_KEYS = (
+    'GIT_DIR',
+    'GIT_WORK_TREE',
+    'GIT_INDEX_FILE',
+    'GIT_OBJECT_DIRECTORY',
+    'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+    'GIT_COMMON_DIR',
+    'GIT_PREFIX',
+)
+
+
+def clean_git_env():
+    return {k: v for k, v in os.environ.items() if k not in GIT_ENV_KEYS}
+
+
+def run(*args, env=None):
+    subprocess.run([str(a) for a in args], check=True, env=env)
 
 
 def checkout(path, repo, rev):
+    env = clean_git_env()
     if not (path / '.git').exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        run('git', 'init', '-q', path)
-    result = subprocess.run(['git', '-C', str(path), 'rev-parse', 'HEAD'], capture_output=True, text=True)
+        run('git', 'init', '-q', path, env=env)
+    result = subprocess.run(['git', '-C', str(path), 'rev-parse', 'HEAD'], capture_output=True, text=True, env=env)
     if result.stdout.strip() != rev:
-        run('git', '-C', path, 'fetch', '-q', '--depth=1', f'https://github.com/{repo}.git', rev)
-        run('git', '-C', path, 'checkout', '-q', '--detach', rev)
+        run('git', '-C', path, 'fetch', '-q', '--depth=1', f'https://github.com/{repo}.git', rev, env=env)
+        run('git', '-C', path, 'checkout', '-q', '--detach', rev, env=env)
     return path
 
 

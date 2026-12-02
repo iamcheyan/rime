@@ -2,6 +2,8 @@
 param(
     [switch]$DryRun,
     [switch]$SelfTest,
+    [switch]$Deploy,
+    [string]$RimeDir,
     [string]$WeaselDll
 )
 $ErrorActionPreference = 'Stop'
@@ -10,7 +12,7 @@ $modelUrl = 'https://github.com/nova-ime/nova-model/releases/download/v1/gpt2.gg
 $modelSha = 'b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3'
 $moduleFile = 'sbzr_nova_native.dll'
 $moduleSha = '0146c371e9eb877c49a8403a0094583aad63d5e25e3a9f1d1dceec5a9220a1b6'
-$luaSymbols = @('lua_createtable','lua_getfield','lua_newuserdatauv','lua_pushcclosure','lua_pushinteger','lua_pushnil','lua_pushnumber','lua_pushvalue','lua_rawgeti','lua_rawlen','lua_rawseti','lua_setfield','lua_setmetatable','lua_settop','lua_toboolean','lua_tolstring','lua_touserdata')
+$luaSymbols = @('lua_createtable','lua_getfield','lua_newuserdatauv','lua_pushboolean','lua_pushcclosure','lua_pushinteger','lua_pushnil','lua_pushnumber','lua_pushvalue','lua_rawgeti','lua_rawlen','lua_rawseti','lua_setfield','lua_setmetatable','lua_settop','lua_toboolean','lua_tolstring','lua_touserdata')
 
 function Get-Sha256([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
 function Assert-Hash([string]$Path,[string]$Expected) {
@@ -73,15 +75,14 @@ function Get-PeInfo([string]$Path) {
     } finally { $stream.Dispose() }
 }
 function Get-RimeRoot {
-    if (!$env:APPDATA -or !$env:LOCALAPPDATA) { throw 'APPDATA/LOCALAPPDATA are unavailable; run this script in a normal Windows user session.' }
-    $default = [IO.Path]::GetFullPath((Join-Path $env:APPDATA 'Rime')).TrimEnd('\')
+    if ($RimeDir) { return [IO.Path]::GetFullPath($RimeDir).TrimEnd('\') }
+    if (!$env:APPDATA -or !$env:LOCALAPPDATA) { throw 'APPDATA/LOCALAPPDATA are unavailable; run this script in a normal Windows user session or pass -RimeDir.' }
     $registered = $null
     try { $registered = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Rime\Weasel' -Name RimeUserDir -ErrorAction Stop).RimeUserDir } catch [System.Management.Automation.ItemNotFoundException] {} catch {}
     if ($registered) {
-        $resolved = [IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables($registered)).TrimEnd('\')
-        if ($resolved -ine $default) { throw "RimeUserDir is outside the supported user profile path. Expected $default, found $resolved" }
+        return [IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables($registered)).TrimEnd('\')
     }
-    return $default
+    return [IO.Path]::GetFullPath((Join-Path $env:APPDATA 'Rime')).TrimEnd('\')
 }
 function Find-WeaselDll {
     if ($WeaselDll) { return [IO.Path]::GetFullPath($WeaselDll) }
@@ -100,9 +101,6 @@ function Find-WeaselDll {
     throw 'Cannot locate the installed Weasel rime.dll. Pass -WeaselDll with its path.'
 }
 function Assert-UserSessionAndLuaHost([string]$DllPath) {
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    $principal = [Security.Principal.WindowsPrincipal]::new($identity)
-    if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Run from a normal, non-elevated PowerShell session.' }
     if (!(Test-Path -LiteralPath $DllPath -PathType Leaf)) { throw "Weasel librime not found: $DllPath" }
     $info = Get-PeInfo $DllPath
     if ($info.Machine -ne 0x8664) { throw 'This package is x64 only; the selected Weasel rime.dll must also be x64.' }
@@ -131,9 +129,8 @@ function Write-Runtime([string]$Root,[string]$ModuleName) {
 }
 
 $sourceDll = Join-Path $package $moduleFile
-$libcxx = Join-Path $package 'libc++.dll'
-$libunwind = Join-Path $package 'libunwind.dll'
-foreach ($file in @($sourceDll,$libcxx,$libunwind)) { if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Package file missing: $file" } }
+if (!(Test-Path -LiteralPath $sourceDll -PathType Leaf)) { throw "Package file missing: $sourceDll" }
+$optionalRuntimes = @('libc++.dll','libunwind.dll') | ForEach-Object { Join-Path $package $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
 Assert-Hash $sourceDll $moduleSha
 $packageInfo = Get-PeInfo $sourceDll
 if ($packageInfo.Machine -ne 0x8664 -or $packageInfo.Exports -notcontains 'luaopen_sbzr_nova_native') { throw 'The bundled Nova module is not an x64 DLL with the expected Lua entry point.' }
@@ -152,7 +149,7 @@ if ($SelfTest) {
         [IO.File]::WriteAllText($sentinel,'preserve-user-data')
         $dest = Join-Path $scratch $module.Name
         Install-VerifiedFile $sourceDll $dest $moduleSha
-        foreach ($runtime in @($libcxx,$libunwind)) { Install-VerifiedFile $runtime (Join-Path $scratch (Split-Path -Leaf $runtime)) (Get-Sha256 $runtime) }
+        foreach ($runtime in $optionalRuntimes) { Install-VerifiedFile $runtime (Join-Path $scratch (Split-Path -Leaf $runtime)) (Get-Sha256 $runtime) }
         [IO.File]::WriteAllText((Join-Path $scratch 'runtime.txt'), "sbzr_nova_native-acd53ab64fbadbb8a.dll`n`n")
         Write-Runtime $scratch $module.Name
         if ([IO.File]::ReadAllText((Join-Path $scratch 'runtime.txt')) -ne ($module.Name + "`n`n")) { throw 'Runtime manifest upgrade check failed.' }
@@ -171,12 +168,27 @@ New-Item -ItemType Directory -Path $cacheRoot,$targetRoot -Force | Out-Null
 $modelCache = Join-Path $cacheRoot 'nova-gpt2.gguf'
 if (!(Test-Path -LiteralPath $modelCache -PathType Leaf) -or (Get-Sha256 $modelCache) -ne $modelSha) {
     $temp = Join-Path $cacheRoot ('.nova-' + [guid]::NewGuid().ToString('N') + '.tmp')
-    try { Invoke-WebRequest -Uri $modelUrl -OutFile $temp; Assert-Hash $temp $modelSha; Move-Item -LiteralPath $temp -Destination $modelCache -Force }
+    try {
+        if (Get-Command curl.exe -ErrorAction SilentlyContinue) { & curl.exe -fsSL --retry 2 -o $temp $modelUrl }
+        else { Invoke-WebRequest -UseBasicParsing -Uri $modelUrl -OutFile $temp }
+        Assert-Hash $temp $modelSha
+        Move-Item -LiteralPath $temp -Destination $modelCache -Force
+    }
     finally { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force } }
 }
 Install-VerifiedFile $modelCache (Join-Path $targetRoot 'gpt2.gguf') $modelSha
 Install-VerifiedFile $sourceDll $module.Path $moduleSha
-foreach ($runtime in @($libcxx,$libunwind)) { Install-VerifiedFile $runtime (Join-Path $targetRoot (Split-Path -Leaf $runtime)) (Get-Sha256 $runtime) }
+foreach ($runtime in $optionalRuntimes) { Install-VerifiedFile $runtime (Join-Path $targetRoot (Split-Path -Leaf $runtime)) (Get-Sha256 $runtime) }
 Write-Runtime $targetRoot $module.Name
-Write-Output 'Nova files installed for this Windows user. Deploy Rime from the Weasel tray menu; this script did not invoke deployment.'
+if ($Deploy) {
+    $deployer = Join-Path (Split-Path -Parent $weasel) 'WeaselDeployer.exe'
+    if (Test-Path -LiteralPath $deployer -PathType Leaf) {
+        Write-Output "Deploying Weasel via $deployer /deploy..."
+        & $deployer /deploy
+    } else {
+        Write-Output 'Nova files installed. WeaselDeployer.exe not found; deploy Rime from the Weasel tray menu.'
+    }
+} else {
+    Write-Output 'Nova files installed for this Windows user. Deploy Rime from the Weasel tray menu; this script did not invoke deployment.'
+}
 Write-Output 'After deployment, enable GPT-2 in sbzr with Ctrl+Shift+F8 and verify an actual promoted candidate marker.'

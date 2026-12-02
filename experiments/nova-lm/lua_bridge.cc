@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Uses Nova IME's upstream GPT-2 scorer; see README for source revision.
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
+#include <atomic>
 #include <cstdint>
 #include <chrono>
 #include <future>
@@ -179,6 +186,105 @@ int score(lua_State *L) { return score_impl(L, false); }
 int score_bounded(lua_State *L) { return score_impl(L, true); }
 int score_context(lua_State *L) { return score_impl(L, false, true); }
 
+#ifdef _WIN32
+std::wstring utf8_to_wide(const char *s, size_t n) {
+  if (!s || n == 0) return {};
+  int need = MultiByteToWideChar(CP_UTF8, 0, s, static_cast<int>(n), nullptr, 0);
+  if (need <= 0) return {};
+  std::wstring out(static_cast<size_t>(need), L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, s, static_cast<int>(n), out.data(), need);
+  return out;
+}
+
+std::wstring base64_utf16le(const std::wstring &text) {
+  static const wchar_t kTable[] =
+      L"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const unsigned char *bytes = reinterpret_cast<const unsigned char *>(text.data());
+  const size_t len = text.size() * sizeof(wchar_t);
+  std::wstring out;
+  out.reserve(((len + 2) / 3) * 4);
+  for (size_t i = 0; i < len; i += 3) {
+    unsigned int v = static_cast<unsigned int>(bytes[i]) << 16;
+    if (i + 1 < len) v |= static_cast<unsigned int>(bytes[i + 1]) << 8;
+    if (i + 2 < len) v |= static_cast<unsigned int>(bytes[i + 2]);
+    out.push_back(kTable[(v >> 18) & 63]);
+    out.push_back(kTable[(v >> 12) & 63]);
+    out.push_back(i + 1 < len ? kTable[(v >> 6) & 63] : L'=');
+    out.push_back(i + 2 < len ? kTable[v & 63] : L'=');
+  }
+  return out;
+}
+
+std::wstring ps_single_quote(const std::wstring &value) {
+  std::wstring out;
+  out.reserve(value.size() + 2);
+  out.push_back(L'\'');
+  for (wchar_t ch : value) {
+    if (ch == L'\'') out.append(L"''");
+    else out.push_back(ch);
+  }
+  out.push_back(L'\'');
+  return out;
+}
+
+int ensure_model(lua_State *L) {
+  size_t n = 0;
+  const char *dest_utf8 = luaL_checklstring(L, 1, &n);
+  static std::atomic<bool> download_started{false};
+  std::wstring wdest = utf8_to_wide(dest_utf8, n);
+  if (wdest.empty()) { lua_pushboolean(L, 0); return 1; }
+  if (GetFileAttributesW(wdest.c_str()) != INVALID_FILE_ATTRIBUTES) {
+    lua_pushboolean(L, 1);
+    return 1;
+  }
+  bool expected = false;
+  if (!download_started.compare_exchange_strong(expected, true)) {
+    lua_pushboolean(L, 0);
+    return 1;
+  }
+  std::wstring script =
+      L"$ErrorActionPreference='Stop';"
+      L"$dest=" + ps_single_quote(wdest) + L";"
+      L"$url='https://github.com/nova-ime/nova-model/releases/download/v1/gpt2.gguf';"
+      L"$sha='b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3';"
+      L"$dir=Split-Path -Parent $dest;"
+      L"New-Item -ItemType Directory -Path $dir -Force|Out-Null;"
+      L"if(Test-Path -LiteralPath $dest -PathType Leaf){exit 0};"
+      L"$cacheDir=if($env:LOCALAPPDATA){Join-Path $env:LOCALAPPDATA 'Triweave\\RimeModels'}else{$dir};"
+      L"New-Item -ItemType Directory -Path $cacheDir -Force|Out-Null;"
+      L"$cache=Join-Path $cacheDir 'nova-gpt2.gguf';"
+      L"if((Test-Path -LiteralPath $cache -PathType Leaf) -and ((Get-FileHash -LiteralPath $cache -Algorithm SHA256).Hash.ToLowerInvariant() -eq $sha)){"
+      L"Copy-Item -LiteralPath $cache -Destination $dest -Force;exit 0};"
+      L"$tmp=$dest+'.downloading.tmp';"
+      L"try{"
+      L"if(Get-Command curl.exe -ErrorAction SilentlyContinue){& curl.exe -fsSL --retry 2 --connect-timeout 15 -o $tmp $url}"
+      L"else{Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $tmp};"
+      L"if((Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sha){throw 'sha256 mismatch'};"
+      L"Move-Item -LiteralPath $tmp -Destination $dest -Force;"
+      L"try{Copy-Item -LiteralPath $dest -Destination $cache -Force}catch{}"
+      L"}finally{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue}}";
+  std::wstring cmd = L"powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand " + base64_utf16le(script);
+  STARTUPINFOW si{};
+  si.cb = sizeof(si);
+  si.dwFlags = STARTF_USESHOWWINDOW;
+  si.wShowWindow = SW_HIDE;
+  PROCESS_INFORMATION pi{};
+  BOOL ok = CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE,
+                           CREATE_NO_WINDOW | DETACHED_PROCESS, nullptr, nullptr, &si, &pi);
+  if (ok) {
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+  }
+  lua_pushboolean(L, ok ? 1 : 0);
+  return 1;
+}
+#else
+int ensure_model(lua_State *L) {
+  lua_pushboolean(L, 0);
+  return 1;
+}
+#endif
+
 std::vector<double> Scorer::evaluate(const Batch &inputs, size_t prefix_length) {
     size_t reserve = 0;
     for (const auto &ids : inputs) reserve += ids.size() - 1;
@@ -239,5 +345,7 @@ int luaopen_sbzr_nova_native(lua_State *L) {
   lua_newtable(L);
   lua_pushcfunction(L, load);
   lua_setfield(L, -2, "load");
+  lua_pushcfunction(L, ensure_model);
+  lua_setfield(L, -2, "ensure_model");
   return 1;
 }

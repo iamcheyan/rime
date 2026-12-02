@@ -2,6 +2,7 @@
 # Auto-import dynamic frequency snapshot after git rebase
 
 ROOT_DIR="$(git rev-parse --show-toplevel)"
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_PREFIX
 cd "$ROOT_DIR" || exit 1
 
 if [ -f "scripts/import-dynamic-freq.py" ]; then

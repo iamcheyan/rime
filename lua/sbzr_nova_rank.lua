@@ -1,30 +1,58 @@
 -- Opt-in filter for an isolated SBZR scheme. Missing model/module => unchanged candidates.
 local M = {}
 local shared = {}
+local native_modules = {}
 local limit = 12
 local sentence = require('sbzr_nova_sentence')
+local IS_WINDOWS = package.config:sub(1, 1) == '\\'
+local SEP = IS_WINDOWS and '\\' or '/'
+
+local function normalize_path(path)
+  if not path then return nil end
+  if IS_WINDOWS then return (path:gsub('/', '\\')) end
+  return path
+end
+
+local function trim(value)
+  if not value then return nil end
+  return (value:gsub('^%s+', ''):gsub('[\r\n%s]+$', ''))
+end
+
+local function file_exists(path)
+  if not path or path == '' then return false end
+  local f = io.open(path, 'rb')
+  if not f then return false end
+  f:close()
+  return true
+end
+
 local function diag(env, message)
   if not env.model_diagnostic then return end
   local path = env.model_diagnostic
   local file = io.open(path, 'a')
   if file then file:write(os.date('!%Y-%m-%dT%H:%M:%SZ'), '\t', message, '\n'); file:close() end
 end
+
 local function path_join(dir, name)
+  dir = normalize_path(dir)
+  name = normalize_path(name)
   if dir:sub(-1) == '/' or dir:sub(-1) == '\\' then return dir .. name end
-  return dir .. '/' .. name
+  return dir .. SEP .. name
 end
 
 local function preload_runtime(dir, report)
   -- Windows does not search the directory of a DLL loaded by package.loadlib.
   -- Preload libunwind before libc++, because libc++ imports it.
+  -- Always pass backslashes to Windows LoadLibraryExA per MSDN guidance.
   for _, name in ipairs({'libunwind.dll', 'libc++.dll'}) do
     local path = path_join(dir, name)
-    local probe = io.open(path, 'rb')
-    if probe then
-      probe:close()
-      local ok, result = pcall(package.loadlib, path, '*')
-      if not ok or not result then report('runtime_load_failed\t' .. path .. '\t' .. tostring(result))
-      else report('runtime_load_ok\t' .. path) end
+    if file_exists(path) then
+      local ok, result, err = pcall(package.loadlib, path, '*')
+      if not ok or not result then
+        report('runtime_load_failed\t' .. path .. '\t' .. tostring(err or result))
+      else
+        report('runtime_load_ok\t' .. path)
+      end
     end
   end
 end
@@ -77,6 +105,98 @@ local function remember_commit(text)
   M.last_active_time = os.time()
 end
 
+local function open_native(env, lib, lua_host)
+  lib = normalize_path(lib)
+  lua_host = normalize_path(lua_host)
+  if native_modules[lib] ~= nil then return native_modules[lib] or nil end
+  native_modules[lib] = false
+  local module_dir = lib:match('^(.*)[/\\][^/\\]+$')
+  if module_dir then preload_runtime(module_dir, function(message) diag(env, message) end) end
+  -- Fcitx may load its Rime addon locally; publish its Lua symbols before opening our module.
+  if lua_host and lua_host ~= '' then
+    local ok_host, host_err = package.loadlib(lua_host, '*')
+    if not ok_host then diag(env, 'lua_host_load_failed\t' .. lua_host .. '\t' .. tostring(host_err)); return nil end
+  end
+  local open, open_error = package.loadlib(lib, 'luaopen_sbzr_nova_native')
+  if not open then diag(env, 'module_load_failed\t' .. lib .. '\t' .. tostring(open_error)); return nil end
+  local ok_mod, mod = pcall(open)
+  if not ok_mod or type(mod) ~= 'table' then
+    diag(env, 'module_init_failed\t' .. lib .. '\t' .. tostring(mod))
+    return nil
+  end
+  native_modules[lib] = mod
+  return mod
+end
+
+local function load_scorer_from(env, lib, model, lua_host, threads)
+  lib = normalize_path(lib)
+  model = normalize_path(model)
+  local key = lib .. '\0' .. model .. '\0' .. threads
+  if shared[key] ~= nil then return shared[key] or nil end
+  local mod = open_native(env, lib, lua_host)
+  if not mod or type(mod.load) ~= 'function' then return nil end
+  shared[key] = false
+  local ok, scorer = pcall(mod.load, model, threads, true)
+  if ok and scorer then
+    shared[key] = scorer
+    diag(env, 'model_load_ok\t' .. model)
+  else
+    diag(env, 'model_load_failed\t' .. model .. '\t' .. tostring(scorer))
+  end
+  return shared[key] or nil
+end
+
+local function resolve_runtime(cfg)
+  local lib = normalize_path(trim(cfg:get_string('sbzr_nova/library')))
+  local model = normalize_path(trim(cfg:get_string('sbzr_nova/model')))
+  local lua_host = nil
+  local user_dir = normalize_path(rime_api.get_user_data_dir())
+  local local_root = path_join(user_dir, 'sbzr-nova-local')
+  local default_model = path_join(local_root, 'gpt2.gguf')
+
+  if not lib or not model then
+    local runtime = io.open(path_join(local_root, 'runtime.txt'), 'r')
+    if runtime then
+      local module = trim(runtime:read('*l'))
+      lua_host = trim(runtime:read('*l'))
+      runtime:close()
+      if module and module:match('^sbzr_nova_native%-%x+%.%a+$') then
+        lib = lib or path_join(local_root, module)
+        model = model or default_model
+      end
+    end
+  end
+
+  if IS_WINDOWS then
+    -- Zero-command Windows support: fall back directly to the prebuilt DLL shipped
+    -- in windows\artifacts\ and any already-cached gpt2.gguf weights.
+    if not lib or not file_exists(lib) then
+      local bundled = path_join(path_join(path_join(user_dir, 'windows'), 'artifacts'), 'sbzr_nova_native.dll')
+      if file_exists(bundled) then lib = bundled end
+    end
+    if not model or not file_exists(model) then
+      local candidates = {
+        default_model,
+        path_join(path_join(path_join(user_dir, 'windows'), 'artifacts'), 'gpt2.gguf'),
+      }
+      local local_app = os.getenv('LOCALAPPDATA')
+      if local_app and local_app ~= '' then
+        local cache_dir = path_join(path_join(local_app, 'Triweave'), 'RimeModels')
+        candidates[#candidates + 1] = path_join(cache_dir, 'nova-gpt2.gguf')
+        candidates[#candidates + 1] = path_join(path_join(cache_dir, 'sbzr_nova_native'), 'gpt2.gguf')
+      end
+      for _, candidate in ipairs(candidates) do
+        if file_exists(candidate) then
+          model = candidate
+          break
+        end
+      end
+    end
+  end
+
+  return lib, model, lua_host, default_model
+end
+
 function M.init(env)
   sentence.init(env)
   local cfg = env.engine.schema.config
@@ -114,38 +234,32 @@ function M.init(env)
   env.option_conn = env.engine.context.option_update_notifier:connect(function(context, name)
     if name == env.history_option and not context:get_option(name) then M.current_history = '' end
   end)
-  local lib = cfg:get_string('sbzr_nova/library')
-  local model = cfg:get_string('sbzr_nova/model')
-  local lua_host
-  if not lib or not model then
-    local root = rime_api.get_user_data_dir() .. '/sbzr-nova-local/'
-    local runtime = io.open(root .. 'runtime.txt', 'r')
-    if runtime then
-      local module = runtime:read('*l')
-      lua_host = runtime:read('*l')
-      runtime:close()
-      if module and module:match('^sbzr_nova_native%-%x+%.%a+$') then
-        lib = lib or (root .. module)
-        model = model or (root .. 'gpt2.gguf')
-      end
+  local lib, model, lua_host, download_target = resolve_runtime(cfg)
+  local threads = env.chat_profile and 6 or 4
+  if not lib then diag(env, 'missing_runtime'); return end
+  if model and file_exists(model) then
+    env.nova = load_scorer_from(env, lib, model, lua_host, threads)
+    diag(env, env.nova and 'scorer_ready' or 'scorer_unavailable')
+    return
+  end
+  -- On Windows, if the bundled DLL exists but gpt2.gguf has not been downloaded yet,
+  -- kick off a silent, SHA-256-verified background download once and hot-load it when ready.
+  if IS_WINDOWS and os.getenv('RIME_NOVA_NO_AUTO_DOWNLOAD') ~= '1' then
+    local mod = open_native(env, lib, lua_host)
+    if mod and type(mod.ensure_model) == 'function' then
+      local ok, started = pcall(mod.ensure_model, download_target)
+      diag(env, 'auto_download\t' .. tostring(ok and started) .. '\t' .. download_target)
+      env.pending_model = {
+        lib = lib,
+        model = download_target,
+        lua_host = lua_host,
+        threads = threads,
+        next_check = os.time() + 5,
+      }
+      return
     end
   end
-  if not lib or not model then diag(env, 'missing_runtime'); return end
-  local module_dir = lib:match('^(.*)[/\\][^/\\]+$')
-  if module_dir then preload_runtime(module_dir, function(message) diag(env, message) end) end
-  local threads = env.chat_profile and 6 or 4
-  local key = lib .. '\0' .. model .. '\0' .. threads
-  if shared[key] == nil then
-    shared[key] = false
-    -- Fcitx may load its Rime addon locally; publish its Lua symbols before opening our module.
-    if lua_host and lua_host ~= '' and not package.loadlib(lua_host, '*') then diag(env, 'lua_host_load_failed\t' .. lua_host); return end
-    local open, open_error = package.loadlib(lib, 'luaopen_sbzr_nova_native')
-    if not open then diag(env, 'module_load_failed\t' .. tostring(open_error)); return end
-    local ok, scorer = pcall(function() return open().load(model, threads, true) end)
-    if ok and scorer then shared[key] = scorer; diag(env, 'model_load_ok\t' .. model) else diag(env, 'model_load_failed\t' .. tostring(scorer)) end
-  end
-  env.nova = shared[key]
-  diag(env, env.nova and 'scorer_ready' or 'scorer_unavailable')
+  diag(env, 'missing_model\t' .. tostring(model or download_target))
 end
 
 function M.fini(env)
@@ -156,6 +270,19 @@ function M.fini(env)
 end
 
 function M.func(input, env)
+  if not env.nova and env.pending_model then
+    local now = os.time()
+    if now >= env.pending_model.next_check then
+      local p = env.pending_model
+      if file_exists(p.model) then
+        env.nova = load_scorer_from(env, p.lib, p.model, p.lua_host, p.threads)
+        env.pending_model = nil
+        diag(env, env.nova and 'scorer_ready' or 'scorer_unavailable')
+      else
+        p.next_check = now + 5
+      end
+    end
+  end
   local code = env.engine.context.input
   local contextual = M.current_history ~= ''
   if os.time() - M.last_active_time > 4 then

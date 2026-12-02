@@ -24,19 +24,35 @@ LUA = {'5.2': '7ea44b56a883857dc7ba28bd99406491034e254c',
        '5.4': '6e22fedb74cf0c9b6656e9fce8b7331db847c605'}
 
 
-def run(*cmd, capture=False):
-    return subprocess.run(cmd, check=True, text=True, stdout=subprocess.PIPE if capture else None).stdout
+GIT_ENV_KEYS = (
+    'GIT_DIR',
+    'GIT_WORK_TREE',
+    'GIT_INDEX_FILE',
+    'GIT_OBJECT_DIRECTORY',
+    'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+    'GIT_COMMON_DIR',
+    'GIT_PREFIX',
+)
+
+
+def clean_git_env():
+    return {k: v for k, v in os.environ.items() if k not in GIT_ENV_KEYS}
+
+
+def run(*cmd, capture=False, env=None):
+    return subprocess.run(cmd, check=True, text=True, stdout=subprocess.PIPE if capture else None, env=env).stdout
 
 
 def checkout(path, repo, rev):
+    env = clean_git_env()
     if not (path / '.git').is_dir():
         path.mkdir(parents=True, exist_ok=True)
-        run('git', 'init', '-q', path)
-    head = subprocess.run(['git', '-C', path, 'rev-parse', '--verify', 'HEAD'], capture_output=True, text=True)
+        run('git', 'init', '-q', path, env=env)
+    head = subprocess.run(['git', '-C', path, 'rev-parse', '--verify', 'HEAD'], capture_output=True, text=True, env=env)
     if head.stdout.strip() != rev:
-        run('git', '-C', path, 'fetch', '-q', '--depth=1', f'https://github.com/{repo}.git', rev)
-        run('git', '-C', path, 'checkout', '-q', '--detach', rev)
-    if run('git', '-C', path, 'status', '--porcelain', capture=True).strip():
+        run('git', '-C', path, 'fetch', '-q', '--depth=1', f'https://github.com/{repo}.git', rev, env=env)
+        run('git', '-C', path, 'checkout', '-q', '--detach', rev, env=env)
+    if run('git', '-C', path, 'status', '--porcelain', capture=True, env=env).strip():
         raise ValueError(f'Dependency checkout has local changes: {path}')
     return path
 

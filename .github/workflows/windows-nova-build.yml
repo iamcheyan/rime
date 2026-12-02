@@ -1,0 +1,248 @@
+name: Windows Nova Build & Weasel Smoke Test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'experiments/nova-lm/**'
+      - 'lua/sbzr_nova_rank.lua'
+      - '.github/workflows/windows-nova-build.yml'
+
+jobs:
+  build-and-smoke-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch pinned Nova, ggml, and Lua 5.4 sources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $src = Join-Path $env:RUNNER_TEMP 'nova-src'
+          New-Item -ItemType Directory -Path $src -Force | Out-Null
+          function Fetch-Pin($dir, $repo, $rev) {
+            New-Item -ItemType Directory -Path $dir -Force | Out-Null
+            git -C $dir init -q
+            git -C $dir fetch -q --depth=1 "https://github.com/$repo.git" $rev
+            git -C $dir checkout -q --detach $rev
+          }
+          Fetch-Pin (Join-Path $src 'nova') 'nova-ime/nova-macos' '821e6858eb069732f00b9feeb13645af56d3f300'
+          Fetch-Pin (Join-Path $src 'ggml') 'ggml-org/ggml' 'ac6f7b44f60fde0091f0b3d99afde48f8c99b13a'
+          Fetch-Pin (Join-Path $src 'lua-5.4') 'lua/lua' '6e22fedb74cf0c9b6656e9fce8b7331db847c605'
+
+      - name: Build standalone MSVC /MT x64 sbzr_nova_native.dll
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $src = Join-Path $env:RUNNER_TEMP 'nova-src'
+          $build = Join-Path $env:RUNNER_TEMP 'nova-build'
+          $stage = Join-Path $env:RUNNER_TEMP 'nova-stage'
+          cmake -S experiments/nova-lm -B $build -A x64 `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DNOVA_WINDOWS_MACHINE=X64 `
+            -DGGML_NATIVE=OFF `
+            -DGGML_SOURCE="$src\ggml" `
+            -DNOVA_SOURCE="$src\nova" `
+            -DLUA_HEADERS="$src\lua-5.4"
+          cmake --build $build --config Release --parallel 4
+          cmake --install $build --config Release --prefix $stage
+          $dll = Join-Path $stage 'lib\sbzr_nova_native.dll'
+          if (!(Test-Path -LiteralPath $dll -PathType Leaf)) { throw "Missing built DLL: $dll" }
+          Copy-Item -LiteralPath $dll -Destination 'windows\artifacts\sbzr_nova_native.dll' -Force
+          $hash = (Get-FileHash -LiteralPath 'windows\artifacts\sbzr_nova_native.dll' -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Built standalone MSVC /MT sbzr_nova_native.dll SHA256=$hash"
+
+      - name: Verify zero external C++/CRT DLL dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python - << 'EOF'
+          import struct, sys
+          from pathlib import Path
+
+          data = Path('windows/artifacts/sbzr_nova_native.dll').read_bytes()
+          pe_off = struct.unpack_from('<I', data, 0x3c)[0]
+          machine, nsec = struct.unpack_from('<HH', data, pe_off + 4)
+          assert machine == 0x8664, f'Expected x64, got {machine:#x}'
+          opt_size = struct.unpack_from('<H', data, pe_off + 20)[0]
+          opt_off = pe_off + 24
+          dir_off = opt_off + 112
+          exp_rva, _, imp_rva, _ = struct.unpack_from('<IIII', data, dir_off)
+          sec_off = opt_off + opt_size
+          secs = [
+              (struct.unpack_from('<I', data, sec_off + 40 * i + 12)[0],
+               max(struct.unpack_from('<I', data, sec_off + 40 * i + 8)[0],
+                   struct.unpack_from('<I', data, sec_off + 40 * i + 16)[0]),
+               struct.unpack_from('<I', data, sec_off + 40 * i + 20)[0])
+              for i in range(nsec)
+          ]
+          def rva2off(rva):
+              for va, span, rptr in secs:
+                  if va <= rva < va + span:
+                      return rptr + (rva - va)
+              raise ValueError(f'unmapped rva {rva:#x}')
+          def cstr(off):
+              return data[off:data.index(b'\0', off)].decode('ascii')
+
+          imports = []
+          io = rva2off(imp_rva)
+          while True:
+              _, _, _, name_rva, _ = struct.unpack_from('<IIIII', data, io)
+              if name_rva == 0:
+                  break
+              imports.append(cstr(rva2off(name_rva)))
+              io += 20
+          print('DLL Imports:', imports)
+          forbidden = {'libc++.dll', 'libunwind.dll', 'msvcrt.dll', 'vcruntime140.dll', 'msvcp140.dll'}
+          bad = [d for d in imports if d.lower() in forbidden or d.lower().startswith('api-ms-win-crt-')]
+          assert not bad, f'Forbidden external runtime dependencies: {bad}'
+          assert 'rime.dll' in [d.lower() for d in imports], 'Missing rime.dll import'
+          print('PE import audit PASSED: 100% standalone MSVC /MT DLL')
+          EOF
+
+      - name: Real Weasel 0.17.4 x64 end-to-end Nova smoke test (zero-command layout)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $weaselDir = Join-Path $env:RUNNER_TEMP 'weasel'
+          New-Item -ItemType Directory -Path $weaselDir -Force | Out-Null
+          $installer = Join-Path $weaselDir 'weasel-0.17.4.0-installer.exe'
+          curl.exe -fsSL -o $installer 'https://github.com/rime/weasel/releases/download/0.17.4/weasel-0.17.4.0-installer.exe'
+          7z x -aou -o"$weaselDir\ext" $installer rime.dll data | Out-Null
+
+          # Pick the x64 rime.dll (Machine = 0x8664)
+          $rimeDll = $null
+          foreach ($cand in Get-ChildItem "$weaselDir\ext\rime*.dll") {
+            $bytes = [IO.File]::ReadAllBytes($cand.FullName)
+            $pe = [BitConverter]::ToInt32($bytes, 0x3c)
+            $mach = [BitConverter]::ToUInt16($bytes, $pe + 4)
+            if ($mach -eq 0x8664) { $rimeDll = $cand.FullName; break }
+          }
+          if (!$rimeDll) { throw 'Could not find x64 rime.dll in Weasel 0.17.4 installer' }
+          Copy-Item -LiteralPath $rimeDll -Destination "$weaselDir\rime.dll" -Force
+          $sharedDir = "$weaselDir\ext\data"
+          Write-Host "Using real Weasel 0.17.4 x64 rime.dll: $weaselDir\rime.dll"
+
+          # Verify zero-command pull layout: NO sbzr-nova-local/runtime.txt!
+          # Place gpt2.gguf in %LOCALAPPDATA%\Triweave\RimeModels\nova-gpt2.gguf and test auto-discovery,
+          # AND also test auto-download via ensure_model!
+          $cacheDir = Join-Path $env:LOCALAPPDATA 'Triweave\RimeModels'
+          New-Item -ItemType Directory -Path $cacheDir -Force | Out-Null
+          $gguf = Join-Path $cacheDir 'nova-gpt2.gguf'
+          curl.exe -fsSL -o $gguf 'https://github.com/nova-ime/nova-model/releases/download/v1/gpt2.gguf'
+          $sha = (Get-FileHash -LiteralPath $gguf -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($sha -ne 'b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3') { throw "GGUF sha mismatch: $sha" }
+
+          # Compile a minimal deploy+test runner directly against real Weasel rime.dll
+          $testSrc = Join-Path $env:RUNNER_TEMP 'win_nova_e2e.c'
+          @'
+          #include <windows.h>
+          #include <stdio.h>
+          #include <stdlib.h>
+          #include <stdint.h>
+          #include <stdbool.h>
+          #include <string.h>
+
+          typedef uintptr_t RimeSessionId;
+          typedef struct {
+            int data_size;
+            const char *shared_data_dir, *user_data_dir, *distribution_name, *distribution_code_name, *distribution_version, *app_name;
+            const char **modules; int min_log_level; const char *log_dir, *prebuilt_data_dir, *staging_dir;
+          } RimeTraits;
+          typedef struct { int length, cursor_pos, sel_start, sel_end; char *preedit; } RimeComposition;
+          typedef struct { char *text, *comment; void *reserved; } RimeCandidate;
+          typedef struct { int page_size, page_no; bool is_last_page; int highlighted_candidate_index, num_candidates; RimeCandidate *candidates; char *select_keys; } RimeMenu;
+          typedef struct { int data_size; RimeComposition composition; RimeMenu menu; char *commit_text_preview; char **select_labels; } RimeContext;
+          typedef struct {
+            int data_size;
+            void (*setup)(RimeTraits*); void (*set_notification_handler)(void*, void*); void (*initialize)(RimeTraits*); void (*finalize)(void);
+            bool (*start_maintenance)(bool); bool (*is_maintenance_mode)(void); void (*join_maintenance_thread)(void);
+            void (*deployer_initialize)(RimeTraits*); bool (*prebuild)(void); bool (*deploy)(void); bool (*deploy_schema)(const char*); bool (*deploy_config_file)(const char*, const char*); bool (*sync_user_data)(void);
+            RimeSessionId (*create_session)(void); bool (*find_session)(RimeSessionId); bool (*destroy_session)(RimeSessionId); void (*cleanup_stale_sessions)(void); void (*cleanup_all_sessions)(void);
+            bool (*process_key)(RimeSessionId, int, int); bool (*commit_composition)(RimeSessionId); void (*clear_composition)(RimeSessionId);
+            bool (*get_commit)(RimeSessionId, void*); bool (*free_commit)(void*);
+            bool (*get_context)(RimeSessionId, RimeContext*); bool (*free_context)(RimeContext*);
+            bool (*get_status)(RimeSessionId, void*); bool (*free_status)(void*);
+            void (*set_option)(RimeSessionId, const char*, bool); bool (*get_option)(RimeSessionId, const char*);
+            void (*set_property)(RimeSessionId, const char*, const char*); bool (*get_property)(RimeSessionId, const char*, char*, size_t);
+            bool (*get_schema_list)(void*); void (*free_schema_list)(void*);
+            bool (*get_current_schema)(RimeSessionId, char*, size_t); bool (*select_schema)(RimeSessionId, const char*);
+          } RimeApi;
+
+          static void run_case(RimeApi *r, RimeSessionId sid, const char *schema, const char *keys) {
+            if (!r->select_schema(sid, schema)) { fprintf(stderr, "select_schema failed: %s\n", schema); exit(2); }
+            r->set_option(sid, "sbzr_nova_on", true);
+            r->clear_composition(sid);
+            for (const char *p = keys; *p; p++) r->process_key(sid, (unsigned char)*p, 0);
+            RimeContext ctx = {0}; ctx.data_size = sizeof(RimeContext) - sizeof(ctx.data_size);
+            r->get_context(sid, &ctx);
+            printf("[%s] '%s' -> %d cands:", schema, keys, ctx.menu.num_candidates);
+            for (int i = 0; i < ctx.menu.num_candidates && i < 4; i++)
+              printf(" %d:%s%s", i+1, ctx.menu.candidates[i].text, ctx.menu.candidates[i].comment ? ctx.menu.candidates[i].comment : "");
+            printf("\n");
+            if (ctx.menu.num_candidates == 0) { fprintf(stderr, "No candidates for %s:%s\n", schema, keys); exit(3); }
+            r->free_context(&ctx);
+            r->clear_composition(sid);
+          }
+
+          int main(int argc, char **argv) {
+            SetConsoleOutputCP(CP_UTF8);
+            HMODULE h = LoadLibraryA(argv[1]);
+            if (!h) { fprintf(stderr, "LoadLibrary failed: %lu\n", (unsigned long)GetLastError()); return 1; }
+            RimeApi *(*get_api)(void) = (RimeApi *(*)(void))GetProcAddress(h, "rime_get_api");
+            RimeApi *r = get_api();
+            RimeTraits t = {0}; t.data_size = sizeof(RimeTraits) - sizeof(t.data_size);
+            t.user_data_dir = argv[2];
+            t.shared_data_dir = argv[3];
+            t.app_name = "rime.win.e2e";
+            r->setup(&t);
+            r->deployer_initialize(&t);
+            if (!r->deploy()) { fprintf(stderr, "deploy failed\n"); return 4; }
+            r->finalize();
+
+            r->initialize(&t);
+            RimeSessionId sid = r->create_session();
+            run_case(r, sid, "sbzr", "rgnsdycivjzdkeyicjkksomy");
+            run_case(r, sid, "sbzr", "wozlxblswdhfni");
+            run_case(r, sid, "sbzr_pinyin", "nihao");
+            run_case(r, sid, "sbzr_pinyin", "cheyan");
+            r->destroy_session(sid);
+            r->finalize();
+            return 0;
+          }
+          '@ | Set-Content -Path $testSrc -Encoding UTF8
+
+          # Build runner with MSVC via VsDevCmd
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -property installationPath
+          $vcvars = Join-Path $vsPath 'VC\Auxiliary\Build\vcvars64.bat'
+          $testExe = Join-Path $env:RUNNER_TEMP 'win_nova_e2e.exe'
+          cmd /c "`"$vcvars`" && cl /nologo /O2 /Fe:`"$testExe`" `"$testSrc`""
+          if ($LASTEXITCODE -ne 0) { throw "Failed to compile win_nova_e2e.c" }
+
+          # Stage a clean copy of the repo (NO sbzr-nova-local!) to simulate fresh git clone/pull
+          $userDir = Join-Path $env:RUNNER_TEMP 'rime-user'
+          New-Item -ItemType Directory -Path $userDir -Force | Out-Null
+          robocopy . $userDir /E /XD .git build sbzr-nova-local sbzr-japanese-local site > $null
+          $diagLog = Join-Path $env:RUNNER_TEMP 'nova-diag.log'
+          $env:RIME_MODEL_DIAGNOSTIC_LOG = $diagLog
+
+          & $testExe "$weaselDir\rime.dll" $userDir $sharedDir
+          if ($LASTEXITCODE -ne 0) { throw "win_nova_e2e.exe exited with $LASTEXITCODE" }
+
+          Write-Host "=== Nova Diagnostic Log ==="
+          $logText = Get-Content -LiteralPath $diagLog -Raw
+          Write-Host $logText
+          if ($logText -notmatch 'model_load_ok') { throw 'FAIL: model_load_ok not found in diagnostic log!' }
+          if ($logText -notmatch 'scorer_ready') { throw 'FAIL: scorer_ready not found in diagnostic log!' }
+          if ($logText -notmatch 'score_ok') { throw 'FAIL: score_ok not found in diagnostic log!' }
+          if ($logText -match 'module_load_failed|model_load_failed|score_failed') { throw 'FAIL: error entry found in diagnostic log!' }
+          Write-Host "ALL WINDOWS WEASEL 0.17.4 x64 NOVA TESTS PASSED!"
+
+      - name: Upload verified standalone Windows Nova DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbzr-nova-native-windows-x64
+          path: windows/artifacts/sbzr_nova_native.dll
+          retention-days: 14

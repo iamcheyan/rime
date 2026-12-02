@@ -13,20 +13,38 @@ local function log_debug(...)
   file:close()
 end
 
+local IS_WINDOWS = package.config:sub(1, 1) == '\\'
+local SEP = IS_WINDOWS and '\\' or '/'
+
+local function normalize_path(path)
+  if not path then return nil end
+  if IS_WINDOWS then return (path:gsub('/', '\\')) end
+  return path
+end
+
+local function trim(value)
+  if not value then return nil end
+  return (value:gsub('^%s+', ''):gsub('[\r\n%s]+$', ''))
+end
+
 local function path_join(dir, name)
+  dir = normalize_path(dir)
+  name = normalize_path(name)
   if dir:sub(-1) == '/' or dir:sub(-1) == '\\' then return dir .. name end
-  return dir .. '/' .. name
+  return dir .. SEP .. name
 end
 
 local function preload_runtime(dir)
   -- Windows does not search the directory of a DLL loaded by package.loadlib.
   -- Pin the adjacent LLVM-MinGW runtimes before opening the Zenz module.
+  -- Always pass backslashes to Windows LoadLibraryExA per MSDN guidance.
   for _, name in ipairs({'libunwind.dll', 'libc++.dll'}) do
     local path = path_join(dir, name)
     local probe = io.open(path, 'rb')
     if probe then
       probe:close()
-      pcall(package.loadlib, path, '*')
+      local ok, res, err = pcall(package.loadlib, path, '*')
+      if not ok or not res then log_debug('runtime_load_failed', path, tostring(err or res)) end
     end
   end
 end
@@ -145,29 +163,34 @@ end
 
 local function load_scorer()
   local home = os.getenv('HOME') or ''
+  local user_dir = normalize_path(rime_api.get_user_data_dir())
   local roots = {
-    rime_api.get_user_data_dir() .. '/sbzr-japanese-local/',
-    home .. '/Library/Rime/sbzr-japanese-local/',
-    home .. '/.local/share/fcitx5/rime/sbzr-japanese-local/',
+    path_join(user_dir, 'sbzr-japanese-local'),
   }
+  if not IS_WINDOWS and home ~= '' then
+    roots[#roots + 1] = path_join(path_join(home, 'Library/Rime'), 'sbzr-japanese-local')
+    roots[#roots + 1] = path_join(path_join(home, '.local/share/fcitx5/rime'), 'sbzr-japanese-local')
+  end
   for _, root in ipairs(roots) do
-    local f = io.open(root .. '/runtime.txt', 'r')
+    local f = io.open(path_join(root, 'runtime.txt'), 'r')
     if f then
-      local module, host = f:read('*l'), f:read('*l')
+      local module, host = trim(f:read('*l')), trim(f:read('*l'))
       f:close()
       log_debug("load_scorer found root:", root, "module:", module)
       if module and module:match('^sbzr_japanese_native%-%x+%.%a+$') then
-        local key = root .. module .. '\0' .. root .. 'model.gguf'
+        local lib_path = path_join(root, module)
+        local model_path = path_join(root, 'model.gguf')
+        local key = lib_path .. '\0' .. model_path
         if scorers[key] == nil then
           scorers[key] = false
           preload_runtime(root)
           if host and host ~= '' then
-            pcall(package.loadlib, host, '*')
+            pcall(package.loadlib, normalize_path(host), '*')
           end
-          local open = package.loadlib(root .. module, 'luaopen_sbzr_japanese_native')
-          log_debug("load_scorer open:", tostring(open))
+          local open, open_err = package.loadlib(lib_path, 'luaopen_sbzr_japanese_native')
+          log_debug("load_scorer open:", tostring(open), tostring(open_err or ''))
           if open then
-            local ok, scorer = pcall(function() return open().load(root .. 'model.gguf', 4) end)
+            local ok, scorer = pcall(function() return open().load(model_path, 4) end)
             log_debug(ok and scorer and 'model_load_ok' or 'model_load_failed', tostring(scorer))
             if ok and scorer then scorers[key] = scorer; log_debug('scorer_ready') end
           end
