@@ -385,3 +385,4 @@
 档节目	500	央视栏目介绍和苏州市政府的广播电视阅评方案均使用完整数量结构“一档节目”；当前条目是量词短语去掉数词后的句中片段，保留组合输入并降低孤立排序（https://tv.cctv.com/2026/12/02/VIDEwnIGhGliaaE0BGw1MIXq261202.shtml；https://www.suzhou.gov.cn/szsrmzf/bmwj/202409/cfa56539dbb046afbf5351168c3e4e9c.shtml）
 傅某某	500	此形式见于法院案件材料，是被隐去真实身份后的当事人标记（河南省高院案例标题及正文均用“傅某某”）；裁判文书规则要求特定诉讼参与人姓名以“某某”等代替。它是语境性匿名称谓而非稳定常用词，保留法律检索并降低默认排序（https://www.hncourt.gov.cn/public/detail.php?id=171760；https://yh.lsfy.gov.cn/cpws/wsgkgd/2024-04-25/20425.html）
 四个没	500	厦门大学中文剧作集中的完整片段为“四个没做过梦的灵魂”；当前词条是数量结构接否定词“没”后的句中前缀，尚未给出谓词及中心语，依赖后文补足，保留续打并降低孤立排序（https://wszg.xmu.edu.cn/pdf/%E5%8E%A6%E9%97%A8%E5%A4%A7%E5%AD%A6%E4%B8%AD%E6%96%87%E6%9C%89%E6%88%8F%E6%BC%94%E5%87%BA%E5%AD%A3%E5%89%A7%E4%BD%9C%E9%9B%86%EF%BC%88%E7%AC%AC%E4%B8%80%E5%8D%B7%EF%BC%89.pdf#page=363）
+黄色心	500	Unicode CLDR 的 emoji 注释把“黄色心”列为黄色爱心符号（💛）的中文标注；该形式有界面检索用途，但更像 emoji 标签而非日常词汇，保留该标签查找并降低默认排序（https://www.unicode.org/cldr/charts/46/annotations/cjk.html）
