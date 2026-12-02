@@ -30,7 +30,12 @@ local function preload_runtime(dir, report)
 end
 
 local function eligible(c, n, min_chars)
-  if c.start ~= 0 or c._end ~= n or c.type == 'zdy' then return false end
+  if c.start ~= 0 or c._end ~= n
+    or c.type == 'zdy'
+    or c.type == 'sbzr_user_phrases'
+    or c.type == 'sbzr_learned_sentence' then
+    return false
+  end
   local chars = 0
   for ch in c.text:gmatch('[\228-\233][\128-\191][\128-\191]') do
     local a, b, d = ch:byte(1, 3)

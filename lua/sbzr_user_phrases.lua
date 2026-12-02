@@ -1,12 +1,13 @@
 -- Learn explicitly committed Han phrases as local user phrases.
--- A single commit may be one character or a whole word. Adjacent commits are
--- also joined. Entries stay in this user's LevelDB and are never written to
--- static tables.
+-- A coined phrase may come from multi-segment selection in one commit (e.g.
+-- typing ffts, selecting 分 then 桶) or from adjacent commits (e.g. 分 then 桶).
+-- Entries stay in this user's LevelDB and are never written to static tables.
 local M = {}
 local DB_NAME = 'sbzr_user_phrases'
 local DB
 local MAX_CHARS = 32
 local MAX_CODE = 96
+local JOIN_TIMEOUT = 10
 
 local function han_len(text)
   if not text or #text == 0 or #text % 3 ~= 0 then return nil end
@@ -14,6 +15,28 @@ local function han_len(text)
   for _ in text:gmatch('[\228-\233][\128-\191][\128-\191]') do count = count + 1 end
   if count * 3 ~= #text or count > MAX_CHARS then return nil end
   return count
+end
+
+local function normalize_code(input)
+  if not input or #input == 0 or not input:match("^[a-z']+$") then return nil end
+  local code = input:gsub("'", '')
+  if #code == 0 or #code > MAX_CODE then return nil end
+  return code
+end
+
+local function is_coined_composition(context)
+  local comp = context and context.composition
+  if not comp then return nil end
+  local segm = comp:toSegmentation()
+  local size = segm and segm.size or 0
+  if size == 0 then return nil end
+  if size >= 2 then return true end
+  local seg = segm:get_at(0)
+  local cand = seg and seg:get_selected_candidate()
+  if cand and (cand.type == 'sentence' or cand.type == 'nova_sentence') then
+    return true
+  end
+  return false
 end
 
 local function open_db(create, env)
@@ -31,37 +54,63 @@ end
 function M.init(env)
   env.schema = env.engine.schema.schema_id
   env.pending = nil
+  env.last_commit = nil
+  env.last_code = nil
+  env.last_coined = false
   env.update_conn = env.engine.context.update_notifier:connect(function(context)
-    -- Commit clears the composition before commit_notifier runs. Keep the last
-    -- real spelling so the commit still has a code to store.
-    local input = context and context.input or nil
-    if input and input:match('^[a-z]+$') then env.last_code = input end
+    -- Some librime builds clear the composition before commit_notifier runs.
+    -- Keep the last real spelling and composition shape so the commit still
+    -- has a code to store.
+    local code = normalize_code(context and context.input)
+    if code then
+      env.last_code = code
+      local coined = is_coined_composition(context)
+      if coined ~= nil then env.last_coined = coined end
+    end
   end)
   env.commit_conn = env.engine.context.commit_notifier:connect(function(context)
     local text = context and context:get_commit_text()
-    local input = env.last_code
+    local input = normalize_code(context and context.input) or env.last_code
+    local coined = is_coined_composition(context)
+    if coined == nil then coined = env.last_coined end
     env.last_code = nil
+    env.last_coined = false
     local chars = han_len(text)
-    if not chars or not input or not input:match('^[a-z]+$') or #input > MAX_CODE then
+    if not chars or not input then
       env.pending = nil
+      env.last_commit = nil
       return
     end
     local function remember(code, phrase)
-      if not han_len(phrase) or han_len(phrase) < 2 then return end
+      local len = han_len(phrase)
+      if not len or len < 2 or #code > MAX_CODE then return end
       local db = open_db(true, env)
       if db then db:update(env.schema .. '\t' .. code, phrase) end
     end
+    local now = os.time()
+    -- Always record a multi-segment / composed phrase under its own code,
+    -- regardless of any preceding committed text.
+    if coined and chars >= 2 then
+      remember(input, text)
+    end
+    local last = env.last_commit
+    local pair_code = nil
+    if last and now - last.time <= JOIN_TIMEOUT and last.chars + chars <= MAX_CHARS and #last.code + #input <= MAX_CODE then
+      pair_code = last.code .. input
+      remember(pair_code, last.text .. text)
+    end
     local previous = env.pending
-    local previous_chars = previous and han_len(previous.text)
-    if previous_chars and previous_chars + chars <= MAX_CHARS and #previous.code + #input <= MAX_CODE then
+    if previous and now - previous.time <= JOIN_TIMEOUT and previous.chars + chars <= MAX_CHARS and #previous.code + #input <= MAX_CODE then
       local phrase = previous.text .. text
       local code = previous.code .. input
-      remember(code, phrase)
-      env.pending = {text=phrase, code=code}
+      if code ~= pair_code then
+        remember(code, phrase)
+      end
+      env.pending = {text=phrase, code=code, chars=previous.chars + chars, time=now}
     else
-      remember(input, text)
-      env.pending = {text=text, code=input}
+      env.pending = {text=text, code=input, chars=chars, time=now}
     end
+    env.last_commit = {text=text, code=input, chars=chars, time=now}
   end)
 end
 
@@ -71,9 +120,10 @@ function M.fini(env)
 end
 
 function M.func(input, segment, env)
-  if not input or not input:match('^[a-z]+$') then return end
+  local code = normalize_code(input)
+  if not code then return end
   local db = open_db(false, env)
-  local text = db and db:fetch(env.schema .. '\t' .. input)
+  local text = db and db:fetch(env.schema .. '\t' .. code)
   if not text or #text < 6 then return end
   local candidate = Candidate('sbzr_user_phrases', segment.start, segment._end, text, '〔自造词〕')
   candidate.quality = 1000000000

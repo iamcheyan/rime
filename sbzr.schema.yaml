@@ -47,7 +47,7 @@ engine:
     - punct_translator
     - lua_translator@zdy_priority_translator
     - lua_translator@sbzr_learned_sentence
-    - lua_translator@sbzr_user_phrases
+    - lua_translator@*sbzr_user_phrases
     - table_translator
     - table_translator@easy_en
     - history_translator

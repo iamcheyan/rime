@@ -63,10 +63,23 @@ out = rerank('nihao', candidates, '今天晚上')
 assert(last_context == '今天晚上', 'committed context must be forwarded')
 assert(out[1].text == '泥壕')
 
+-- User-coined phrases at rank 1 must not be demoted by Nova.
+score_calls = 0
+candidates = {
+  Candidate('sbzr_user_phrases', 0, 7, '分桶', '〔自造词〕'),
+  Candidate('phrase', 0, 7, '粪桶', ''),
+}
+out = rerank('fentong', candidates, '')
+assert(score_calls == 0 and out[1].text == '分桶', 'user phrases must stay at rank 1')
+
 -- Double pinyin keeps its even-length gate.
 env.pinyin = false
 score_calls = 0
+candidates = {
+  Candidate('table', 0, 5, '你好', ''),
+  Candidate('table', 0, 5, '泥壕', ''),
+}
 out = rerank('nihao', candidates, '')
 assert(score_calls == 0 and out[1].text == '你好', 'double pinyin still rejects odd codes')
 
-print('Pinyin router PASS: odd lengths rerank, decoder unused, double pinyin gate kept')
+print('Pinyin router PASS: odd lengths rerank, user phrases protected, decoder unused, double pinyin gate kept')
