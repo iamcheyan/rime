@@ -40,6 +40,7 @@ jobs:
           $stage = Join-Path $env:RUNNER_TEMP 'nova-stage'
           cmake -S experiments/nova-lm -B $build -A x64 `
             -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded `
             -DNOVA_WINDOWS_MACHINE=X64 `
             -DGGML_NATIVE=OFF `
             -DGGML_SOURCE="$src\ggml" `
@@ -57,7 +58,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          python - << 'EOF'
+          @'
           import struct, sys
           from pathlib import Path
 
@@ -99,7 +100,8 @@ jobs:
           assert not bad, f'Forbidden external runtime dependencies: {bad}'
           assert 'rime.dll' in [d.lower() for d in imports], 'Missing rime.dll import'
           print('PE import audit PASSED: 100% standalone MSVC /MT DLL')
-          EOF
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw "PE import audit failed with exit $LASTEXITCODE" }
 
       - name: Real Weasel 0.17.4 x64 end-to-end Nova smoke test (zero-command layout)
         shell: pwsh

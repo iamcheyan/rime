@@ -2,12 +2,12 @@ cmake_minimum_required(VERSION 3.20)
 if(POLICY CMP0091)
   cmake_policy(SET CMP0091 NEW)
 endif()
+project(sbzr_nova_native LANGUAGES C CXX)
 if(MSVC)
   # Statically link the MSVC C/C++ runtime (/MT) just like official Weasel rime.dll
   # so sbzr_nova_native.dll is a self-contained single DLL with zero external CRT/C++ DLL dependencies.
   set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
 endif()
-project(sbzr_nova_native LANGUAGES C CXX)
 
 set(BUILD_SHARED_LIBS OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
