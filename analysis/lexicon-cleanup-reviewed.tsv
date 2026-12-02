@@ -58,3 +58,4 @@
 三个屮	该字符串仅见于古文字字形说明“把三个止写成三个屮”，不是普通词项；活动拼音视图还误注为“san ge cao”，而教育部辞典标音为 chè。删除异常短语记录，单字本身不动（https://dict.revised.moe.edu.tw/dictView.jsp?ID=8288&la=0&powerMode=0；https://www.jiagumima.cn/html/jiaguwenzidian_434.html）	active-generated-views
 会了会	对外汉语语法讲解将“会了会”列为错误表达；动词短时重叠“V了V”不适用于能愿动词“会”，属于语法误收，删除活动词条（https://www.sohu.com/a/158354884_99934746）	active-generated-views
 领使馆	“领使馆”将“事/使”错序；外交部法规使用标准名称“领事馆”，外交部领事服务页面使用“使领馆”。活动词库已有同码“领事馆”条目，删除错序词形不会影响输入正确词（https://www.fmprc.gov.cn/web/lbfw_673061/fgzl_673083/202201/t20220114_10495614.shtml；https://cs.mfa.gov.cn/zggmcgx/hzlxz_149470/）	active-generated-views
+炭蛆病	国家卫健委《炭疽诊疗方案（2023年版）》和泰安市畜牧兽医事业服务中心均使用规范病名“炭疽病”；“炭蛆病”为误收字形，从活动词库视图删除，保留正确词形及源表（https://www.nhc.gov.cn/wjw/c100378/202312/c946629db4454bc3a0766adef06306b7/files/1734003068452_36398.pdf；https://xmzx.taian.gov.cn/art/2026/4/2/art_366221_10288655.html）	active-generated-views
