@@ -13,12 +13,13 @@ schema:
 
 switches:
   - name: ascii_mode
-    reset: 0
+    reset: -1
     states: [ASCII-OFF, ASCII-ON]
 
 engine:
   processors:
     - ascii_composer
+    - lua_processor@option_state
     - key_binder
     - speller
     - recognizer

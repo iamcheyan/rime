@@ -8,19 +8,19 @@ schema:
 
 switches:
   - name: sbzr_nova_on
-    reset: 1
+    reset: -1
     states: [GPT-2 关, GPT-2 开]
   - name: ascii_mode
-    reset: 0
+    reset: -1
     states: [中文, 西文]
   - name: ascii_punct
-    reset: 0
+    reset: -1
     states: [。，, ．，]
   - name: zh_trad
-    reset: 0
+    reset: -1
     states: [简体, 繁体]
   - name: enable_en
-    reset: 1
+    reset: -1
     states: [EN关, EN开]
 
 menu:
@@ -30,6 +30,7 @@ menu:
 engine:
   processors:
     - ascii_composer
+    - lua_processor@option_state
     - recognizer
     - key_binder
     - speller
