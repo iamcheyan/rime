@@ -21,6 +21,33 @@ static int candidate_index(RimeApi *api, RimeSessionId session,
   return index;
 }
 
+static int candidate_index_comment(RimeApi *api, RimeSessionId session,
+                                   const char *text, const char *comment) {
+  RimeCandidateListIterator iterator;
+  if (!api->candidate_list_begin(session, &iterator)) return -1;
+  int index = -1;
+  while (api->candidate_list_next(&iterator)) {
+    if (strcmp(iterator.candidate.text, text) == 0 && iterator.candidate.comment &&
+        strstr(iterator.candidate.comment, comment)) {
+      index = (int)iterator.index;
+      break;
+    }
+  }
+  api->candidate_list_end(&iterator);
+  return index;
+}
+
+static int commit_equals(RimeApi *api, RimeSessionId session,
+                         const char *expected);
+
+static int commit_at_index(RimeApi *api, RimeSessionId session, int index,
+                           const char *expected) {
+  if (index < 0 || index >= 6) return 0;
+  for (int i = 0; i < index; ++i)
+    if (!api->process_key(session, 0xff09, 0)) return 0;
+  return commit_equals(api, session, expected);
+}
+
 static int commit_equals(RimeApi *api, RimeSessionId session,
                         const char *expected) {
   api->process_key(session, ' ', 0);
@@ -70,9 +97,9 @@ int main(int argc, char **argv) {
     ok &= commit_equals(api, session, "桶");
   } else {
     type(api, session, code);
-    const int index = candidate_index(api, session, "分桶");
-    printf("recall schema=%s code=%s 分桶_index=%d\n", argv[2], code, index);
-    ok &= index == 0 && commit_equals(api, session, "分桶");
+    const int index = candidate_index_comment(api, session, "分桶", "自造词");
+    printf("recall schema=%s code=%s learned_分桶_index=%d\n", argv[2], code, index);
+    ok &= commit_at_index(api, session, index, "分桶");
   }
 
   api->destroy_session(session);

@@ -39,6 +39,14 @@ local function is_coined_composition(context)
   return false
 end
 
+local function unpack_record(value)
+  if not value then return nil, 0 end
+  local count, text = value:match('^v1\t(%d+)\t(.+)$')
+  if count then return text, tonumber(count) or 1 end
+  -- Migrate old entries, which stored only the phrase text.
+  return value, 1
+end
+
 local function open_db(create, env)
   if DB and DB:loaded() then return DB end
   if not create then
@@ -85,7 +93,12 @@ function M.init(env)
       local len = han_len(phrase)
       if not len or len < 2 or #code > MAX_CODE then return end
       local db = open_db(true, env)
-      if db then db:update(env.schema .. '\t' .. code, phrase) end
+      if db then
+        local key = env.schema .. '\t' .. code
+        local previous_text, count = unpack_record(db:fetch(key))
+        if previous_text == phrase then count = count + 1 else count = 1 end
+        db:update(key, 'v1\t' .. count .. '\t' .. phrase)
+      end
     end
     local now = os.time()
     -- Always record a multi-segment / composed phrase under its own code,
@@ -123,10 +136,14 @@ function M.func(input, segment, env)
   local code = normalize_code(input)
   if not code then return end
   local db = open_db(false, env)
-  local text = db and db:fetch(env.schema .. '\t' .. code)
+  local text, count = unpack_record(db and db:fetch(env.schema .. '\t' .. code))
   if not text or #text < 6 then return end
   local candidate = Candidate('sbzr_user_phrases', segment.start, segment._end, text, '〔自造词〕')
-  candidate.quality = 1000000000
+  -- Double pinyin ranks full learned sentences at zero quality; full pinyin's
+  -- script translator starts at 1000. Keep the learned phrase at the matching
+  -- baseline, then let repeated commits earn a logarithmic frequency boost.
+  local base_quality = env.schema == 'sbzr_pinyin' and 1000 or 0
+  candidate.quality = base_quality + math.log(count) * 0.5
   yield(candidate)
 end
 

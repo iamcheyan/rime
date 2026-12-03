@@ -48,8 +48,8 @@ engine:
     - punct_translator
     - lua_translator@zdy_priority_translator
     - lua_translator@sbzr_learned_sentence
-    - lua_translator@*sbzr_user_phrases
     - table_translator
+    - lua_translator@*sbzr_user_phrases
     - table_translator@easy_en
     - history_translator
     - echo_translator

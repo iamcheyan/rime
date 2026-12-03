@@ -46,9 +46,9 @@ engine:
     - fallback_segmentor
   translators:
     - punct_translator
-    - lua_translator@*sbzr_user_phrases
     - script_translator
     - table_translator@easy_en
+    - lua_translator@*sbzr_user_phrases
     - history_translator
     - echo_translator
   filters:
