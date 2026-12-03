@@ -26,15 +26,15 @@ schema:
 switches:
   - name: ascii_mode
     states: [ あ, A ]
-    reset: 0  # 默认日语罗马字输入模式
+    reset: -1  # Preserve the user's mode when switching schemas.
   - name: full_shape
     states: [ 半角記号, 全角記号 ]
-    reset: 0  # 默认半角記号模式
+    reset: -1  # Preserve the user's shape preference when switching schemas.
   - name: enable_en
-    reset: 1
+    reset: -1
     states: [EN関, EN開]
   - name: jp_gpt2_on
-    reset: 1
+    reset: -1
     states: [Zenzオフ, Zenzオン]
 
 # # # # # # # # # # # # # # # # # # # #
@@ -43,6 +43,7 @@ switches:
 engine:
   processors:
     - ascii_composer
+    - lua_processor@option_state
     - recognizer
     - key_binder
     - speller
