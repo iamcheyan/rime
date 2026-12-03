@@ -3,6 +3,7 @@
 local M = {}
 local DB_NAME = 'sbzr_learned_sentence'
 local DB
+local recency = require('candidate_recency')
 
 local function is_han_sentence(text)
   if not text or #text < 12 or #text > 96 or #text % 3 ~= 0 then return false end
@@ -11,6 +12,14 @@ end
 
 local function valid_input(input)
   return input and #input >= 8 and #input <= 48 and #input % 2 == 0 and input:match('^[a-z]+$')
+end
+
+local function unpack_record(value)
+  if not value then return nil, 0, 0 end
+  local count, updated, text = value:match('^v2\t(%d+)\t(%d+)\t(.+)$')
+  if count then return text, tonumber(count) or 1, tonumber(updated) or 0 end
+  -- Keep older complete-sentence records but treat them as stale.
+  return value, 1, 0
 end
 
 local function open_db(create, env)
@@ -48,7 +57,11 @@ function M.init(env)
     env.input = nil
     if not valid_input(input) or not is_han_sentence(text) then return end
     local db = open_db(true, env)
-    if db then db:update(input, text) end
+    if db then
+      local previous_text, count = unpack_record(db:fetch(input))
+      if previous_text == text then count = count + 1 else count = 1 end
+      db:update(input, 'v2\t' .. count .. '\t' .. os.time() .. '\t' .. text)
+    end
   end)
 end
 
@@ -60,10 +73,10 @@ end
 function M.func(input, segment, env)
   if not valid_input(input) then return end
   local db = open_db(false, env)
-  local text = db and db:fetch(input)
+  local text, _, updated_at = unpack_record(db and db:fetch(input))
   if not is_han_sentence(text) then return end
   local candidate = Candidate('sbzr_learned_sentence', segment.start, segment._end, text, '〔学习〕')
-  candidate.quality = 1000000000
+  candidate.quality = recency.quality(1000, updated_at)
   yield(candidate)
 end
 

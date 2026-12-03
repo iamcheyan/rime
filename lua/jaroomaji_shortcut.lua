@@ -9,10 +9,10 @@ function M.init(env)
   if not file then return end
   for line in file:lines() do
     if line:sub(1, 1) ~= '#' then
-      local text, code = line:match('^([^\t]+)\t([a-z]+)\t%d+%s*$')
+      local text, code, weight = line:match('^([^\t]+)\t([a-z]+)\t(%d+)%s*$')
       if code then
         entries[code] = entries[code] or {}
-        table.insert(entries[code], text)
+        table.insert(entries[code], {text=text, weight=tonumber(weight) or 0})
       end
     end
   end
@@ -20,9 +20,14 @@ function M.init(env)
 end
 function M.func(input, seg, env)
   if seg.start ~= 0 or input ~= env.engine.context.input then return end
-  for i, text in ipairs(entries[input] or {}) do
-    local cand = Candidate('jp_shortcut', seg.start, seg._end, text, '〔略〕')
-    cand.quality = 100 - i * 0.001
+  local ranked = entries[input] or {}
+  table.sort(ranked, function(a, b)
+    if a.weight ~= b.weight then return a.weight > b.weight end
+    return a.text < b.text
+  end)
+  for _, entry in ipairs(ranked) do
+    local cand = Candidate('jp_shortcut', seg.start, seg._end, entry.text, '〔略〕')
+    cand.quality = entry.weight / 100000000
     yield(cand)
   end
 end
