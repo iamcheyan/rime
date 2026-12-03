@@ -61,7 +61,7 @@
 
 #### 记住自造词
 
-在 `sbzr` 或 `sbzr_pinyin` 中，一次上屏整段自造词，或连续上屏其中的字，都会记入该方案的本地用户词。例如输入「分桶」，或先上屏「分」再上屏「桶」，之后用双拼 `ffuots` 或全拼 `fentong` 都能找回。它会和词库候选一起排序：刚学会的词不会强制顶到首位，重复提交会逐渐提高优先级。双拼与全拼共用中文 Nova 状态，但各自按输入编码学习。记录保存在 Rime 用户目录的 `sbzr_user_phrases.userdb`，不写入仓库静态词库。
+在 `sbzr` 或 `sbzr_pinyin` 中，一次上屏整段自造词，或连续上屏其中的字，都会记入该方案的本地用户词。例如输入「分桶」，或先上屏「分」再上屏「桶」，之后用双拼 `ffuots` 或全拼 `fentong` 都能找回。它会和词库候选一起排序：刚上屏的候选会短期前移，之后按最近使用时间逐渐衰减；原生词库或更近期的用户词仍可排在前面。双拼与全拼共用中文 Nova 状态，但各自按输入编码学习。记录保存在 Rime 用户目录的 `sbzr_user_phrases.userdb`，不写入仓库静态词库。
 
 ### 混输 (sbzr_mix)
 
@@ -99,7 +99,7 @@
 │   ├── length_priority.lua       # 候选按字数排序，短词优先
 │   ├── en_switch_filter.lua      # 英文候选开关过滤
 │   ├── single_code_filter.lua    # 单码过滤
-│   ├── zdy_translator.lua        # 自定义优先级翻译器
+│   ├── zdy_translator.lua        # 自定义词表，按表内权重参与候选排序
 │   └── *_ascii_translator.lua    # 西文/大小写翻译器
 │
 ├── rime-data/                    # 桌面与扩展的共享词库

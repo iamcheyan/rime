@@ -3,6 +3,7 @@
 -- typing ffts, selecting 分 then 桶) or from adjacent commits (e.g. 分 then 桶).
 -- Entries stay in this user's LevelDB and are never written to static tables.
 local M = {}
+local recency = require('candidate_recency')
 local DB_NAME = 'sbzr_user_phrases'
 local DB
 local MAX_CHARS = 32
@@ -40,11 +41,13 @@ local function is_coined_composition(context)
 end
 
 local function unpack_record(value)
-  if not value then return nil, 0 end
-  local count, text = value:match('^v1\t(%d+)\t(.+)$')
-  if count then return text, tonumber(count) or 1 end
-  -- Migrate old entries, which stored only the phrase text.
-  return value, 1
+  if not value then return nil, 0, 0 end
+  local count, updated, text = value:match('^v2\t(%d+)\t(%d+)\t(.+)$')
+  if count then return text, tonumber(count) or 1, tonumber(updated) or 0 end
+  count, text = value:match('^v1\t(%d+)\t(.+)$')
+  if count then return text, tonumber(count) or 1, 0 end
+  -- Migrate legacy plain-text entries as old, not artificially recent.
+  return value, 1, 0
 end
 
 local function open_db(create, env)
@@ -97,7 +100,7 @@ function M.init(env)
         local key = env.schema .. '\t' .. code
         local previous_text, count = unpack_record(db:fetch(key))
         if previous_text == phrase then count = count + 1 else count = 1 end
-        db:update(key, 'v1\t' .. count .. '\t' .. phrase)
+        db:update(key, 'v2\t' .. count .. '\t' .. os.time() .. '\t' .. phrase)
       end
     end
     local now = os.time()
@@ -136,14 +139,11 @@ function M.func(input, segment, env)
   local code = normalize_code(input)
   if not code then return end
   local db = open_db(false, env)
-  local text, count = unpack_record(db and db:fetch(env.schema .. '\t' .. code))
+  local text, _, updated_at = unpack_record(db and db:fetch(env.schema .. '\t' .. code))
   if not text or #text < 6 then return end
   local candidate = Candidate('sbzr_user_phrases', segment.start, segment._end, text, '〔自造词〕')
-  -- Double pinyin ranks full learned sentences at zero quality; full pinyin's
-  -- script translator starts at 1000. Keep the learned phrase at the matching
-  -- baseline, then let repeated commits earn a logarithmic frequency boost.
-  local base_quality = env.schema == 'sbzr_pinyin' and 1000 or 0
-  candidate.quality = base_quality + math.log(count) * 0.5
+  local base_quality = 1000
+  candidate.quality = recency.quality(base_quality, updated_at)
   yield(candidate)
 end
 

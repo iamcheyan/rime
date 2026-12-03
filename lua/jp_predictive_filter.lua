@@ -100,7 +100,9 @@ function M.func(input_stream, env)
             for _, text in ipairs(predictions) do
                 if text ~= cand.text then
                     local pred_cand = Candidate("jp_predict", cand.start, cand._end, text, "〔予測〕")
-                    pred_cand.quality = (cand.quality or 100) + 1000
+                    -- Keep fixed predictions at the native candidate's quality;
+                    -- prediction alone must not leapfrog a more relevant result.
+                    pred_cand.quality = cand.quality or 0
                     yield(pred_cand)
                 end
             end
@@ -118,7 +120,7 @@ function M.func(input_stream, env)
     if not native_emitted then
         for _, text in ipairs(predictions) do
             local pred_cand = Candidate("jp_predict", 0, #raw_input, text, "〔予測〕")
-            pred_cand.quality = 1000
+            pred_cand.quality = 0
             yield(pred_cand)
         end
     end

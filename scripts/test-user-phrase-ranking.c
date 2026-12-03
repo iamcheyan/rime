@@ -57,7 +57,7 @@ static RimeApi *start(const char *dir, const char *schema, RimeSessionId *sessio
 
 int main(int argc, char **argv) {
   if (argc < 4 || argc > 5) {
-    fprintf(stderr, "usage: %s USER_DIR sbzr|sbzr_pinyin train COUNT|inspect|top\n", argv[0]);
+    fprintf(stderr, "usage: %s USER_DIR sbzr|sbzr_pinyin train COUNT|inspect\n", argv[0]);
     return 2;
   }
   const int full = strcmp(argv[2], "sbzr_pinyin") == 0;
@@ -83,7 +83,7 @@ int main(int argc, char **argv) {
     }
     return 0;
   }
-  if ((strcmp(argv[3], "inspect") && strcmp(argv[3], "top")) || argc != 4) return 2;
+  if (strcmp(argv[3], "inspect") != 0 || argc != 4) return 2;
   RimeSessionId session = 0;
   RimeApi *api = start(argv[1], argv[2], &session);
   if (!api) return 1;
@@ -93,7 +93,7 @@ int main(int argc, char **argv) {
   printf("schema=%s custom_rank=%d native_exact_rank=%d\n", argv[2], custom, native);
   api->destroy_session(session);
   api->finalize();
-  // At one learning, native candidates may rank ahead; repeated selection raises it.
-  return !strcmp(argv[3], "inspect") ? (custom > 0 ? 0 : 1)
-                                      : (custom == 0 ? 0 : 1);
+  // The freshest tagged entry should be at or immediately behind an identical
+  // native learned candidate when one is present.
+  return custom >= 0 && custom <= 1 && (native < 0 || native <= 1) ? 0 : 1;
 }
