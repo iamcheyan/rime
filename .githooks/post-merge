@@ -19,3 +19,4 @@ if [ -x "./rebuild" ]; then
     echo "[Hook: post-merge] Rebuilding Rime configuration..."
     ./rebuild
 fi
+git lfs post-merge "$@"
