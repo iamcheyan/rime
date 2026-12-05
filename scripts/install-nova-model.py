@@ -117,24 +117,41 @@ def frontend_paths(system, args):
 
 def linux_lua():
     rime = ctypes.util.find_library('rime')
+    providers = []
     if rime:
-        # Lua may be linked into librime, or installed as a separate Rime plugin.
         ctypes.CDLL(rime, mode=ctypes.RTLD_GLOBAL)
         mapped = (line.split(maxsplit=5)[-1] for line in Path('/proc/self/maps').read_text().splitlines())
-        paths = [p for p in mapped if p.startswith('/') and Path(p).name.startswith('librime.so')]
-        plugins = sorted({p for path in paths for p in Path(path).parent.glob('rime-plugins/librime-lua.so*')})
-        for provider in [rime, *plugins]:
-            lib = ctypes.CDLL(str(provider))
+        libraries = [Path(path) for path in mapped if path.startswith('/') and Path(path).name.startswith('librime.so')]
+        providers.extend(path for lib in libraries for path in lib.parent.glob('rime-plugins/librime-lua.so*'))
+        providers.extend(libraries)
+
+    # NixOS keeps frontend libraries in the store, outside ldconfig's search path.
+    # Read the running frontend's maps to find the exact Lua host used by Rime.
+    for maps_path in Path('/proc').glob('[0-9]*/maps'):
+        try:
+            if maps_path.with_name('comm').read_text().strip() not in ('fcitx5', 'ibus-daemon'):
+                continue
+            for line in maps_path.read_text().splitlines():
+                fields = line.split(maxsplit=5)
+                if len(fields) == 6 and fields[5].startswith('/'):
+                    provider = Path(fields[5].removesuffix(' (deleted)'))
+                    if provider.is_file() and provider.name.startswith('liblua.so'):
+                        providers.append(provider)
+        except OSError:
+            continue
+
+    for provider in dict.fromkeys(providers):
+        try:
+            lib = ctypes.CDLL(str(provider), mode=ctypes.RTLD_GLOBAL)
             if hasattr(lib, 'lua_newuserdatauv'):
-                lib.lua_version.argtypes = [ctypes.c_void_p]
-                lib.lua_version.restype = ctypes.c_double
-                if lib.lua_version(None) == 504:
-                    return '5.4', str(provider)
-            elif hasattr(lib, 'lua_rotate'):
-                return '5.3', str(provider)
-            elif hasattr(lib, 'lua_rawlen'):
-                return '5.2', str(provider)
-    raise ValueError('Cannot detect librime Lua ABI. Pass --lua-version and --lua-host pointing at the frontend’s librime.so or its linked liblua')
+                return '5.4', str(provider.resolve())
+            if hasattr(lib, 'lua_rotate'):
+                return '5.3', str(provider.resolve())
+            if hasattr(lib, 'lua_rawlen'):
+                return '5.2', str(provider.resolve())
+        except (OSError, AttributeError):
+            continue
+    raise ValueError('Cannot detect the frontend librime Lua ABI or Lua host library')
 
 
 def windows_machine(dll):
