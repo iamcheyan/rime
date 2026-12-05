@@ -348,13 +348,20 @@ function M.func(input, env)
           end
         end
         local p = positions[best]
-        if p > 1 and scores[best] - scores[1] >= 0.35 then
+        local model_wins = p > 1 and scores[best] - scores[1] >= 0.35
+        if model_wins then
           -- ShadowCandidate keeps the genuine candidate for Rime learning.
           local c = first[p]
           yield(ShadowCandidate(c, c.type, c.text, env.model_comment or c.comment))
         else
           p = 1
-          yield(first[1])
+          local c = first[1]
+          if best == 1 and scores[1] ~= nil then
+            -- Mark model agreement too, so later recency cannot undo it.
+            yield(ShadowCandidate(c, c.type, c.text, env.model_comment or c.comment))
+          else
+            yield(c)
+          end
         end
         if not long then
           for i, c in ipairs(first) do if i ~= p then yield(c) end end

@@ -58,6 +58,7 @@ engine:
     - lua_filter@en_switch_filter
     - uniquifier
     - lua_filter@*sbzr_nova_rank
+    - lua_filter@*recent_selection_filter
 
 speller:
   alphabet: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ

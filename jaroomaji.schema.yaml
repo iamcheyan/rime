@@ -69,6 +69,7 @@ engine:
   filters:
     - lua_filter@jp_gpt2_rank
     - uniquifier
+    - lua_filter@*recent_selection_filter
 
 # # # # # # # # # # # # # # # # # # # #
 # 文字入力の設定

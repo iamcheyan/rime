@@ -35,6 +35,108 @@ assert(emitted[1].text == 'recentword' and emitted[2].text == 'olderword')
 assert(emitted[1].quality > emitted[2].quality)
 assert(emitted[1].quality < 1000000000)
 
+-- Re-selecting a learned phrase candidate refreshes its stored recency.
+local phrase_module = dofile(os.getenv('PWD') .. '/lua/sbzr_user_phrases.lua')
+local refreshed
+local phrase_db = {
+  loaded=function() return true end,
+  fetch=function(_, key)
+    if key == 'sbzr\tffuots' then return 'v2\t1\t1\t分桶' end
+  end,
+  update=function(_, key, value) refreshed = {key=key, value=value} end,
+}
+_G.LevelDb = function() return phrase_db end
+local update_callback, commit_callback
+local phrase_context = {
+  input='ffuots',
+  composition={toSegmentation=function()
+    return {size=1, get_at=function()
+      return {get_selected_candidate=function() return {type='sbzr_user_phrases'} end}
+    end}
+  end},
+  get_commit_text=function() return '分桶' end,
+}
+local phrase_env = {
+  engine={
+    schema={schema_id='sbzr'},
+    context={
+      update_notifier={connect=function(_, callback) update_callback=callback; return {disconnect=function() end} end},
+      commit_notifier={connect=function(_, callback) commit_callback=callback; return {disconnect=function() end} end},
+    },
+  },
+}
+phrase_module.init(phrase_env)
+update_callback(phrase_context)
+commit_callback(phrase_context)
+local count, updated, text = refreshed.value:match('^v2\t(%d+)\t(%d+)\t(.+)$')
+assert(refreshed.key == 'sbzr\tffuots' and count == '2' and text == '分桶')
+assert(tonumber(updated) >= now)
+phrase_module.fini(phrase_env)
+
+-- Recent selections move ahead of static candidates, regardless of candidate type.
+_G.rime_api = {get_user_data_dir=function() return os.getenv('PWD') end}
+local records = {}
+local recent_db = {
+  loaded=function() return true end,
+  fetch=function(_, key) return records[key] end,
+  update=function(_, key, value) records[key] = value end,
+}
+_G.LevelDb = function() return recent_db end
+local recent_update, recent_commit
+local selected_type = 'table'
+local recent_context = {input='fanfun', text='反复调试'}
+function recent_context:get_commit_text() return self.text end
+recent_context.composition={toSegmentation=function()
+  return {size=1, get_at=function()
+    return {get_selected_candidate=function() return {type=selected_type} end}
+  end}
+end}
+local recent_env = {
+  engine={schema={schema_id='sbzr'}, context={
+    update_notifier={connect=function(_, callback) recent_update=callback; return {disconnect=function() end} end},
+    commit_notifier={connect=function(_, callback) recent_commit=callback; return {disconnect=function() end} end},
+  }},
+}
+local recent_filter = dofile(os.getenv('PWD') .. '/lua/recent_selection_filter.lua')
+recent_filter.init(recent_env)
+recent_update(recent_context)
+recent_commit(recent_context)
+recent_context.input, recent_context.text = 'ffuots', '分桶'
+recent_update(recent_context)
+recent_commit(recent_context)
+assert(records['sbzr\tffuots'] == 'v1\trecent\t分桶')
+local other = {type='table', start=0, _end=6, text='静态首选'}
+local selected = {type='sbzr_user_phrases', start=0, _end=6, text='分桶'}
+local model = {type='table', start=0, _end=6, text='模型候选', comment='〔GPT-2〕'}
+local tail = {type='table', start=0, _end=6, text='其他词'}
+local candidates, index = {other, selected, tail}, 0
+local recent_translation = {iter=function()
+  return function() index=index+1; return candidates[index] end
+end}
+recent_env.engine.context.input = 'ffuots'
+emitted = {}
+recent_filter.func(recent_translation, recent_env)
+assert(emitted[1] == selected and emitted[2] == other and emitted[3] == tail)
+
+-- A model-ranked candidate outranks an ordinary recent selection.
+candidates, index = {other, model, selected, tail}, 0
+emitted = {}
+recent_filter.func(recent_translation, recent_env)
+assert(emitted[1] == model and emitted[2] == other)
+
+-- An explicitly learned user phrase remains above the model candidate.
+selected_type = 'sbzr_user_phrases'
+recent_update(recent_context)
+recent_commit(recent_context)
+assert(records['sbzr\tffuots'] == 'v1\tuser\t分桶')
+candidates, index = {model, other, selected, tail}, 0
+emitted = {}
+recent_filter.func(recent_translation, recent_env)
+assert(emitted[1] == selected and emitted[2] == model)
+recent_filter.fini(recent_env)
+
+ emitted = {}
+
 emitted = {}
 _G.rime_api = {get_user_data_dir=function() return os.getenv('PWD') end}
 local shortcut = dofile(os.getenv('PWD') .. '/lua/jaroomaji_shortcut.lua')

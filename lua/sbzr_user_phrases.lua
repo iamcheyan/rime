@@ -34,7 +34,7 @@ local function is_coined_composition(context)
   if size >= 2 then return true end
   local seg = segm:get_at(0)
   local cand = seg and seg:get_selected_candidate()
-  if cand and (cand.type == 'sentence' or cand.type == 'nova_sentence') then
+  if cand and (cand.type == 'sentence' or cand.type == 'nova_sentence' or cand.type == 'sbzr_user_phrases') then
     return true
   end
   return false
