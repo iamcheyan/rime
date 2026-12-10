@@ -6,6 +6,7 @@ patch:
     - schema: jaroomaji
     - schema: easy_en
   menu/page_size: 6
+  # Persist input and model switches across restarts and schema switches.
   switcher/save_options:
     - ascii_mode
     - ascii_punct

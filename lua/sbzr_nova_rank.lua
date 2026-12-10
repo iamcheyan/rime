@@ -308,7 +308,10 @@ function M.func(input, env)
   if contextual then score_limit = math.min(score_limit, 4) end
   -- Full pinyin already requires whole-input coverage, so short results such as
   -- 你好 (2 characters) are legitimate candidates and must not be filtered out.
-  local min_chars = env.pinyin and 1 or (contextual and 1 or 4)
+  -- A complete double-pinyin syllable consumes two keys, so short inputs
+  -- cannot produce a four-character phrase. Keep the four-character floor
+  -- once the code can represent one, but admit shorter complete candidates.
+  local min_chars = (env.pinyin or contextual) and 1 or math.min(4, #code / 2)
   local per_shape = env.chat_profile and #code <= 12 and 3 or 2
   local function flush()
     if long and #texts > 0 then
@@ -328,7 +331,10 @@ function M.func(input, env)
       -- Full pinyin always scores against the (possibly empty) prefix so short
       -- whole-input words use the contextual path instead of the legacy
       -- four-character one.
-      local use_context = contextual or env.pinyin
+      -- The native legacy score() intentionally rejects texts under four
+      -- Han characters. score_context() accepts short words even with an
+      -- empty prefix, so use it when this code admits short candidates.
+      local use_context = contextual or env.pinyin or min_chars < 4
       local scorer = use_context and env.nova.score_context or env.nova.score
       local ok, scores
       if use_context then
